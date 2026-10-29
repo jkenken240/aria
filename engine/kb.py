@@ -113,7 +113,7 @@ def chunk_pages(pages: list[str], max_chars: int = 1400):
         size = 0
         for line in page.splitlines():
             h = _heading(line)
-            if h and buf and size > 200:
+            if h and buf and "".join(buf).strip():
                 yield pno, buf_section, "\n".join(buf)
                 buf, size = [], 0
             if h:
