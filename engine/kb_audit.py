@@ -32,9 +32,43 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", "", text)
 
 
+# Any line that LOOKS like a heading (written here on purpose without the labelling code's rules).
+HEAD_SHAPED = re.compile(r"^(§\s*\d+\.\d+|(?:SECTION|Section|SEC\.|Sec\.)\s+\d+|[A-Z]?\d{1,2}(?:\.\d{1,2})+)\.?\s+"
+                         r"[A-ZÀ-Ý][A-Za-zÀ-ÿ]")
+
+
+def _line_number(line: str):
+    s = re.sub(r"/g\d+", " ", line.strip())
+    s = re.sub(r"^CC(?=\d)", "C", s)
+    s = " ".join(s.split())
+    if re.search(r"\bDivision\s+[A-C]\b", s):
+        return None  # NBC page header
+    m = HEAD_SHAPED.match(s)
+    if not m:
+        return None
+    return re.sub(r"^(§|SECTION|Section|SEC\.|Sec\.)\s*", "", m.group(1)).replace(" ", "")
+
+
+def later_headings(text: str, label: str) -> list[str]:
+    """Heading-shaped lines inside a labelled part whose number is not the label's number."""
+    own = _number(label).replace(" ", "")
+    out = []
+    for ln in text.splitlines():
+        n = _line_number(ln)
+        if n and n != own:
+            out.append(n)
+    return out
+
+
 def problems(con: sqlite3.Connection) -> list[dict]:
     rows = con.execute("SELECT rowid, doc_id, doc_name, country, page, section, section_page FROM chunks "
                        "WHERE section != ''").fetchall()
+    # span check: a labelled part must not contain a later heading with another number
+    span = {}
+    for doc_id, page, sec, text in con.execute("SELECT doc_id, page, section, text FROM chunks WHERE section != ''"):
+        lh = later_headings(text, sec)
+        if lh:
+            span.setdefault((doc_id, sec), []).append((page, lh[0]))
     out = []
     # page text per (doc, page), only for pages that hold a heading
     need = {(r[1], r[6]) for r in rows if r[6]}
@@ -70,6 +104,9 @@ def problems(con: sqlite3.Connection) -> list[dict]:
             why.append("title looks like a cross-reference or a sentence")
         if not title:
             why.append("no title")
+        if (doc_id, sec) in span:
+            p, n = span[(doc_id, sec)][0]
+            why.append(f"text on page {p} contains another heading {n} under this label")
         if why:
             out.append({"country": country, "document": doc, "page": page, "section": sec, "problems": why})
     return out

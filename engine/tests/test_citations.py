@@ -324,3 +324,35 @@ def test_real_searches_no_misread_or_header_labels(country, query, forbidden, mo
         pytest.skip("index not ready")
     for h in hits:
         assert not re.search(forbidden, h["section"]), h["citation"]
+
+
+def test_blank_line_before_heading_does_not_keep_old_label():
+    body = "Upon verified complaint filed by a buyer, the Authority may suspend the license to sell."
+    pages = ["SEC. 8. Suspension of License to Sell. - " + body, " \nSEC. 9. Revocation of Registration. - " + body]
+    out = list(chunk_pages(pages))
+    assert out[-1][1] == "SEC. 9 Revocation of Registration" and "SEC. 9" in out[-1][2]
+
+
+def test_circolare_glyph_and_double_prefix_headings():
+    from engine.kb import _heading, normalize_heading_line
+    body = ["Il vento, la cui direzione si considera di regola orizzontale, esercita sulle costruzioni azioni."]
+    assert normalize_heading_line("C3.3/g3 AZIONI DEL VENTO ") == "C3.3 AZIONI DEL VENTO"
+    assert _heading("C3.3/g3 AZIONI DEL VENTO ", body) == "C3.3 AZIONI DEL VENTO"
+    assert _heading("CC4.4.8.2 VERIFICHE DI STABILITÀ", body) == "C4.4.8.2 VERIFICHE DI STABILITÀ"
+    pages = ["C3.2.3.2.1 Spettro di risposta elastico in accelerazione\n" + body[0],
+             "C3.3/g3 AZIONI DEL VENTO \n" + body[0] + "\nC3.3.1/g3 VELOCITÀ BASE DI RIFERIMENTO \n" + body[0]]
+    labels = [sec for _, sec, _ in chunk_pages(pages)]
+    assert "C3.3 AZIONI DEL VENTO" in labels and labels.count("C3.2.3.2.1 Spettro di risposta elastico in accelerazione") == 1
+
+
+def test_small_caps_join_is_safe():
+    from engine.kb import _join_small_caps
+    assert _join_small_caps("C OPRIFERRO E MINIMI DI ARMATURA") == "COPRIFERRO E MINIMI DI ARMATURA"
+    assert _join_small_caps("V ERIFICHE") == "VERIFICHE"
+    assert _join_small_caps("A ZIONI") == "A ZIONI"  # "A" can be a word: left as printed
+
+
+def test_span_check_finds_later_heading():
+    from engine.kb_audit import later_headings
+    assert later_headings("C3.2.3.2.1 Spettro\ntesto\nC3.3/g3 AZIONI DEL VENTO", "C3.2.3.2.1 Spettro") == ["C3.3"]
+    assert later_headings("9.8.8.3. Height of Guards\nDivision B 9.8.8.4.\ntext", "9.8.8.3 Height of Guards") == []

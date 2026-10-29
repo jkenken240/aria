@@ -170,7 +170,7 @@ def _is_boundary(line: str) -> bool:
 
 def _heading_kind(line: str, following: list[str] | None = None):
     """Return (label, kind) for a heading line, or None. kind: keyword | numbered | item | boundary."""
-    s = line.strip()
+    s = normalize_heading_line(line)
     if following and s.endswith("-") and following[0].strip():  # "Fall protection systems cri-" + "teria"
         s = s[:-1] + following[0].strip().split()[0]
         following = following[1:]
@@ -183,7 +183,7 @@ def _heading_kind(line: str, following: list[str] | None = None):
         if not m:
             continue
         label = " ".join(m.group(1).split())
-        title = " ".join(_clean_title(m.group(2) or "").split())
+        title = _join_small_caps(" ".join(_clean_title(m.group(2) or "").split()))
         if kind == "item":
             ok = _title_ok(title, kind) and len(title.split()) <= 8 and not title.rstrip().endswith(".")
             if ok and (following is None or not _table_like(following)):
@@ -198,9 +198,29 @@ def _heading_kind(line: str, following: list[str] | None = None):
         if following is not None and not _body_follows(following, label, kind):
             return "", "boundary"
         return f"{label} {title}".strip()[:120], kind
-    if _is_boundary(s):
+    if _is_boundary(s) or HEAD_SHAPED.match(s):
+        # Looks like a heading but is not one we trust (too long, unusual form, a reference such as
+        # "C22.2 No. 141" at the start of a line): it still ends the current section.
         return "", "boundary"
     return None
+
+
+HEAD_SHAPED = re.compile(r"^(§\s*\d+\.\d+|(?:SECTION|Section|SEC\.|Sec\.)\s+\d+|[A-Z]?\d{1,2}(?:\.\d{1,2})+)\.?\s+"
+                         r"[A-ZÀ-Ý][A-Za-zÀ-ÿ]")
+
+
+def normalize_heading_line(line: str) -> str:
+    """Undo PDF quirks before reading a heading: the Circolare prints "C3.3/g3 AZIONI DEL VENTO" (a glyph code
+    instead of a space) and "CC4.4.8.2 ..." (doubled prefix)."""
+    s = re.sub(r"/g\d+", " ", line.strip())
+    s = re.sub(r"^CC(?=\d)", "C", s)
+    return " ".join(s.split())
+
+
+def _join_small_caps(title: str) -> str:
+    """Printed small capitals split the first word: "C OPRIFERRO" -> "COPRIFERRO". Only the first word, and never
+    when the single letter is a word on its own (Italian/English A, E, I, O, U)."""
+    return re.sub(r"^([B-DF-HJ-NP-TV-Z]) ([A-ZÀ-Ý]{3,})\b", r"\1\2", title)
 
 
 RUNNING_HEADER = re.compile(r"^(\d+(\.\d+)+\.?\s+Division\s+[A-C]|Division\s+[A-C]\s+\d+(\.\d+)+\.?)\s*$")
@@ -339,13 +359,12 @@ def chunk_pages_full(pages: list[str], max_chars: int = 1400):
             hk = plan.get((pno, idx))
             if hk and hk[1] == "ignore":
                 hk = None
-            if hk and buf and "".join(buf).strip():
-                yield pno, buf_section[0], "\n".join(buf), buf_section[1]
-                buf, size = [], 0
             if hk:
+                if "".join(buf).strip():
+                    yield pno, buf_section[0], "\n".join(buf), buf_section[1]
+                buf, size = [], 0  # blank lines before a heading do not keep the old label alive
                 current = (hk[0], pno) if hk[1] in ("keyword", "numbered") else ("", pno)
-                if not buf:
-                    buf_section = label_for(pno)
+                buf_section = label_for(pno)
             buf.append(line)
             size += len(line) + 1
             if size >= max_chars:
@@ -358,7 +377,13 @@ def chunk_pages_full(pages: list[str], max_chars: int = 1400):
 def chunk_pages(pages: list[str], max_chars: int = 1400):
     """Yield (page_no, section, text)."""
     for pno, sec, text, _ in chunk_pages_full(pages, max_chars):
-        yield pno, sec, text
+        if not _too_small(text):
+            yield pno, sec, text
+
+
+def _too_small(text: str) -> bool:
+    """A part with only a page header/footer ("Division B 3.1.6.7.", "77.9. PONTI") is not worth citing."""
+    return len(re.sub(r"\s+", "", text)) < 25
 
 
 def _sources() -> dict:
@@ -394,6 +419,8 @@ def index_file(path: Path, country: str, name: str | None = None, source: str = 
         with con:
             con.execute("DELETE FROM chunks WHERE doc_id=?", (doc_id,))
             for pno, section, text, spage in chunk_pages_full(pages):
+                if _too_small(text):
+                    continue
                 con.execute("INSERT INTO chunks(text, section, doc_name, doc_id, country, page, section_page) "
                             "VALUES (?,?,?,?,?,?,?)", (text, section, name, doc_id, country, pno, spage or None))
                 n += 1
