@@ -23,7 +23,7 @@ test('installed app: launches, disclaimer, one calculation', async () => {
     await page.getByTestId('calc-run').click();
     const card = page.getByTestId('calc-output').getByTestId('result-card');
     await expect(card).toContainText('3.780');
-    await page.screenshot({ path: path.join(__dirname, '..', '..', 'docs', 'screenshots', '14-installed-app.png') });
+    await page.screenshot({ path: path.join(__dirname, '..', '..', 'docs', 'screenshots', 'e2e', '14-installed-app.png') });
     const info = await app.evaluate(({ app: a }) => ({ packaged: a.isPackaged, version: a.getVersion() }));
     expect(info.packaged).toBe(true);
   } finally {

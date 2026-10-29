@@ -8,6 +8,7 @@ __pycache__/
 venv/
 dist/
 build/
+!app/build/
 out/
 *.exe
 *.log

@@ -12,16 +12,17 @@ CODE_WORDS = re.compile(
     r"pd ?957|pd ?1096|bp ?220|dpwh|caltrans|austroads|opss|eurocode)\b", re.I)
 # Weak words: "minimum/maximum/allowed/required".
 WEAK_CODE_WORDS = re.compile(
-    r"\b(require|requires|required|requirement|requirements|allowed|allowable|permitted|minimum|maximum|min\.|max\.)",
-    re.I)
+    r"\b(require|requires|required|requirement|requirements|allowed|allowable|permitted|minimum|maximum|min\.|max\.|"
+    r"need|needs|needed)", re.I)
 # Topics that are code limits even when a size is given ("maximum slope for a 1.5 m deep trench").
 CODE_TOPICS = re.compile(
-    r"\b(slope|sloping|shoring|benching|cover|spacing|clearance|setback|headroom|lot|frontage|easement|"
+    r"\b(slope|sloping|shoring|benching|cover|spacing|clearance|setback|headroom|lot|frontage|easement|width|"
     r"right[- ]of[- ]way|guard|railing|riser|tread|ramp)", re.I)
-# Action verbs: the user wants a calculation, not a code answer.
+# Strong action verbs: the user wants a calculation, not a code answer.
 ACTION_WORDS = re.compile(
-    r"\b(compute|calculate|calc|how much|how many|takeoff|take-off|estimate|convert|conversion|export|excel|"
-    r"dxf|csv)\b", re.I)
+    r"\b(compute|calculate|calc|takeoff|take-off|estimate|convert|conversion|export|excel|dxf|csv)\b", re.I)
+# Question phrases that usually ask for a quantity ("how much concrete") but can also ask about a limit.
+QUANTITY_PHRASES = re.compile(r"\b(how much|how many)\b", re.I)
 CALC_WORDS = ACTION_WORDS  # kept for older imports
 CLAUSE_LIKE = re.compile(r"\b(Section|Sec\.|SEC\.|Clause|Article|Art\.|Rule|Table|Paragraph|Para\.)\s*[\dIVXLC]+[\d.\-A-Za-z]*|§\s*\d", re.I)
 DIM_WITH_UNIT = re.compile(r"\d+(?:\.\d+)?\s*(?:m|mm|cm|ft|in|m2|m3|ft2|ft3|yd3|kg|lb)\b", re.I)
@@ -55,7 +56,9 @@ def is_code_question(text: str) -> bool:
     if action:
         return False
     if WEAK_CODE_WORDS.search(text):
-        return bool(CODE_TOPICS.search(text)) or not dims
+        if CODE_TOPICS.search(text):  # "how much cover is required", "minimum trench width"
+            return True
+        return not dims and not QUANTITY_PHRASES.search(text)  # "how much concrete do I need" is a calculation
     return False
 
 

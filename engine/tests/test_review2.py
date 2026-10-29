@@ -94,6 +94,10 @@ def test_toc_pages_skipped():
     "What is the minimum area of a lot under PD 957?",
     "What is the required weight of rebar per code?",
     "What is the maximum slope for a 1.5 m deep trench?",
+    "How much cover is required for a 600 mm pipe?",
+    "How many risers are allowed for a 3 m stair?",
+    "What is the minimum trench width for a 600 mm pipe?",
+    "How much concrete cover does a column need?",
 ])
 def test_more_code_questions(text):
     from brain.guard import is_code_question
@@ -108,6 +112,8 @@ def test_more_code_questions(text):
     "Make an estimate with 10% contingency and 12% VAT and export to Excel.",
     "Rebar weight: 50 pcs 12 mm x 6 m and 30 pcs 16 mm x 6 m.",
     "How much concrete for 12 footings 1.5 x 1.5 x 0.4 m?",
+    "How much concrete do I need?",
+    "How many bags of cement do I need for 3.78 m3?",
 ])
 def test_calcs_are_not_code_questions(text):
     from brain.guard import is_code_question

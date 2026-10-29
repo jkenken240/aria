@@ -8,7 +8,10 @@
   --bg: #0f141b; --panel: #18202b; --text: #e6ebf2; --muted: #9aa7b7; --line: #2a3542;
   --brand: #5b9bff; --brand-2: #8ab8ff; --accent: #1d2a3c; --ok: #4fc58a; --warn-bg: #3a3014; --warn: #f0c96a;
   --err-bg: #3b1d20; --err: #ff8a8f; --code: #111821; --top: #0a0f15; --top-text: #e9eef6;
+  color-scheme: dark;
 }
+[data-theme="dark"] button.primary { color: #0b1220; font-weight: 600; }
+[data-theme="dark"] button.primary:hover { color: #0b1220; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body { font-family: var(--font); font-size: 14px; background: var(--bg); color: var(--text); display: flex; flex-direction: column; }

@@ -9,7 +9,7 @@ const http = require('http');
 
 const APP_DIR = path.resolve(__dirname, '..');
 const ROOT = path.resolve(APP_DIR, '..');
-const SHOTS = path.join(ROOT, 'docs', 'screenshots');
+const SHOTS = path.join(ROOT, 'docs', 'screenshots', 'e2e');
 const PY = path.join(ROOT, '.venv', 'Scripts', 'python.exe');
 process.env.OPENBLAS_NUM_THREADS = '1';
 process.env.OMP_NUM_THREADS = '1';

@@ -409,3 +409,26 @@ def test_ollama_adapter(monkeypatch):
     assert o.status()["model_installed"] and o.available()
     monkeypatch.setattr(httpx, "get", lambda *a, **k: Resp(200, {"models": [{"name": "qwen"}]}))
     assert not o.available()
+
+
+# ------------------------------------------------------------------ all 9 tools through chat (golden values)
+NINE = {g["tool"]: g for g in GOLD["calc_tests"] if g["id"] in
+        ("GT-01", "GT-04", "GT-05", "GT-06", "GT-07", "GT-08", "GT-09", "GT-10", "GT-13")}
+NINE_UNIT = {"tool": "unit_convert", "input": {"value": 120, "from": "m3", "to": "yd3"}, "expected": {"value": 156.954}}
+
+
+@pytest.mark.parametrize("case", list(NINE.values()) + [NINE_UNIT], ids=lambda c: c["tool"])
+def test_every_tool_through_chat(tmp_env, case):
+    def llm(system, history, tools):
+        if history[-1]["role"] == "user":
+            return call(case["tool"], case["input"])
+        r = json.loads(history[-1]["results"][0]["content"])
+        return Reply(text="Result: " + "; ".join(f"{o['name']} = {o['value']} {o['unit']}" for o in r["outputs"]))
+    a = Agent(DB(tmp_env / "data" / "t.db"), llm_factory=lambda: MockLLM(llm))
+    out = a.chat(None, f"please run {case['tool']}", country="PH")
+    res = [c["result"] for c in out["cards"] if c["type"] == "calc"][0]
+    assert res["tool"] == case["tool"]
+    for k, v in case["expected"].items():
+        if not isinstance(v, (list, dict)):
+            assert res["values"][k] == v, k
+    assert out["unverified_numbers"] == []

@@ -42,7 +42,7 @@ function resultCard(res, opts = {}) {
   div.dataset.testid = 'result-card';
   div.setAttribute('data-testid', 'result-card');
   div.dataset.tool = res.tool;
-  const ins = (res.inputs || []).map((i) => `<tr><td>${esc(i.name)}</td><td class="num">${fmtIn(i.value)}</td><td>${esc(i.unit)}</td></tr>`).join('');
+  const ins = (res.inputs || []).map((i) => `<tr><td>${esc(niceLabel(String(i.name)))}</td><td class="num">${fmtIn(i.value)}</td><td>${esc(i.unit)}</td></tr>`).join('');
   const outs = (res.outputs || []).map((o) => `<tr><td>${esc(o.name)}</td><td class="num" data-testid="out-value">${fmtNum(o.value, o.unit)}</td><td>${esc(o.unit)}</td></tr>`).join('');
   const conv = (res.conversions || []).length ? `<div class="sec-title">Unit conversions</div><ul>${res.conversions.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : '';
   const notes = (res.notes || []).length ? `<div class="sec-title">Notes</div><ul class="small">${res.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
@@ -140,7 +140,7 @@ async function sendChat(text) {
     const tag = document.createElement('div'); tag.className = 'brain-tag'; tag.textContent = `brain: ${out.brain || 'none'}`; b.appendChild(tag);
     if (out.country && out.country !== state.country) setCountry(out.country, false);
   } catch (e) {
-    $('.bubble', m).textContent = 'error: ' + e.message;
+    $('.bubble', m).textContent = `ARIA could not answer: ${e.message}. The calculators still work.`;
     m.setAttribute('data-testid', 'aria-reply');
   } finally {
     $('#chat-send').disabled = false;
@@ -359,13 +359,11 @@ function setupItems() {
   $('#item-prices').onclick = async () => {
     if (!state.country) { toast('Choose a country first.', true); return; }
     const prices = await api('/prices/' + state.country);
-    const code = prompt ? null : null; // no prompt in sandbox; show a picker instead
     const pick = document.createElement('select');
     pick.innerHTML = '<option value="">— pick a price item —</option>' + prices.map((p) => `<option value="${esc(p.item_code)}">${esc(p.item_code)} · ${esc(p.description)} · ${p.unit_price} / ${esc(p.unit)}</option>`).join('');
     pick.setAttribute('data-testid', 'price-picker');
     pick.onchange = () => { const p = prices.find((x) => x.item_code === pick.value); if (p) add({ desc: p.description, qty: '', unit: p.unit, unit_price: p.unit_price, price_unit: p.unit, price_code: p.item_code }); pick.remove(); };
     $('#items').after(pick);
-    void code;
   };
 }
 
@@ -395,7 +393,9 @@ function collectForm() {
       const lu = $('select', tr).value;
       const bar = { count: Number(c) };
       bar['length_' + lu] = Number(l);
-      if (/^#|m$/i.test(s)) bar.bar_size = s.toUpperCase(); else bar.diameter_mm = Number(s);
+      const t = s.replace(/\s+/g, '');
+      if (/^#\d+$/.test(t) || /^\d+M$/i.test(t)) bar.bar_size = t.toUpperCase();
+      else bar.diameter_mm = Number(t.replace(/mm$/i, ''));
       return bar;
     });
   }
