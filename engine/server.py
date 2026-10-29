@@ -26,7 +26,21 @@ load_dotenv(env_file(), override=False)
 
 VERSION = "1.0.0"
 app = FastAPI(title="ARIA engine", version=VERSION)
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def require_token(request: Request, call_next):
+    """The desktop app starts the engine with a random ARIA_TOKEN and sends it in X-ARIA-Token.
+    Web pages in a browser cannot know it, so they cannot use this local API."""
+    token = os.environ.get("ARIA_TOKEN")
+    if token and request.method != "OPTIONS" and request.url.path != "/health":
+        if request.headers.get("x-aria-token") != token:
+            return JSONResponse(status_code=403, content={"error": "error: forbidden"})
+    return await call_next(request)
+
+
+# Only the Electron page (file:// -> origin "null") may call from a browser context.
+app.add_middleware(CORSMiddleware, allow_origins=["null"], allow_methods=["*"], allow_headers=["*"])
 
 _state: dict = {}
 
@@ -238,6 +252,8 @@ def put_settings(body: dict = Body(...)):
 
 def _save_api_key(key: str):
     """Write ANTHROPIC_API_KEY to the .env file (never to the database or logs)."""
+    if not key or any(c in key for c in "\r\n\x00") or len(key) > 400:
+        raise ARIAError("the API key looks wrong (empty, too long or contains line breaks)")
     p = env_file()
     lines = p.read_text(encoding="utf-8").splitlines() if p.exists() else []
     lines = [ln for ln in lines if not ln.startswith("ANTHROPIC_API_KEY=")]
@@ -285,6 +301,13 @@ def kb_add(country: str = Form(...), name: str = Form(""), path: str = Form(""),
         return kb.add_document(dest, country, name or None)
     finally:
         shutil.rmtree(tmpd, ignore_errors=True)
+
+
+@app.post("/kb/import-folder")
+def kb_import_folder(body: dict = Body(...)):
+    from . import kb
+    docs = kb.import_folder(Path(body.get("path", "")))
+    return {"added": len(docs), "documents": docs}
 
 
 @app.post("/kb/reindex")
@@ -336,10 +359,12 @@ def csv_cross_sections(body: dict = Body(...)):
         text = Path(body["path"]).read_text(encoding="utf-8-sig")
     inp = parse_cross_sections(text or "")
     labels = inp.pop("labels", [])
+    notes = inp.pop("notes", [])
     if body.get("units"):
         inp["units"] = body["units"]
     res = run_tool("earthworks_average_end_area", inp)
     res["values"]["station_labels"] = labels
+    res["notes"] += notes
     return res
 
 

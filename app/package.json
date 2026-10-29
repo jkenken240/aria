@@ -1,0 +1,24 @@
+{
+  "name": "aria",
+  "productName": "ARIA",
+  "version": "1.0.0",
+  "description": "ARIA - Analysis, Review & Engineering Intelligence Assistant (Stage 1)",
+  "author": "John Kenneth Guiñez",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test:e2e": "playwright test",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55",
+    "electron": "^37.10.3",
+    "electron-builder": "^26.18.0"
+  },
+  "allowScripts": {
+    "electron@37.10.3": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

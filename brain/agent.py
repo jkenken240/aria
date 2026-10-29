@@ -202,13 +202,19 @@ class Agent:
             phrase = f"Not in my library for {c}."
             if phrase.lower()[:-1] not in reply.lower():
                 reply = phrase + "\n\n" + reply
+        # Rule: a clause/section mentioned without any library hit this turn is not allowed.
+        warnings = list(ctx.warnings)
+        if not ctx.kb_hits and guard.CLAUSE_LIKE.search(reply) and not ctx.kb_misses:
+            c = s.country or "this country"
+            reply = f"Not in my library for {c}.\n\n" + reply
+            warnings.append("ARIA's text mentions a code clause or section that did not come from the library. "
+                            "Treat it as general and unverified.")
         # Rule: every number must come from the user or the engine.
         tool_payloads = [m for m in s.history if m["role"] == "tool"]
         floats, strings = guard.allowed_numbers(user_text, tool_payloads, [r for r in s.results],
                                                 [c for c in ctx.cards], s.recent(), DISCLAIMER,
                                                 [m.get("text", "") for m in s.history if m["role"] == "user"])
         bad = guard.unverified_numbers(reply, floats, strings)
-        warnings = list(ctx.warnings)
         if bad:
             warnings.append("These numbers in ARIA's text did not come from the engine or the library and are "
                             "unverified: " + ", ".join(bad[:12]) + ". Use the result cards.")

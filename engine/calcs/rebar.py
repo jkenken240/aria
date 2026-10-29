@@ -6,7 +6,8 @@ Canadian metric bars (10M–35M): CSA G30.18 nominal mass, kg/m.
 """
 from __future__ import annotations
 
-from .common import ARIAError, Result, fmt, norm_system, number, r3
+from .common import ARIAError, Result, find_dim, fmt, norm_system, number, r3, to_decimal
+from .units import convert_value
 from .units import FT, LB
 
 IMPERIAL_BARS = {  # bar size: (nominal diameter in, weight lb/ft)
@@ -22,13 +23,25 @@ KGM_TO_LBFT = FT / LB  # 1 kg/m = 0.671969 lb/ft
 
 
 def _bar_length(bar: dict, i: int):
-    for key, unit in (("length_m", "m"), ("length_ft", "ft"), ("length_mm", "mm")):
-        if key in bar and bar[key] is not None:
-            v = number(bar, key)
-            if v <= 0:
-                raise ARIAError(f"dimension must be greater than zero: bar {i + 1} length = {fmt(v)} {unit}")
-            return v, unit
-    raise ARIAError(f"missing length (with unit) for bar {i + 1}, e.g. length_m")
+    found = find_dim(bar, "length", "length")
+    if found is None:
+        raise ARIAError(f"missing length (with unit) for bar {i + 1}, e.g. length_m: 6 or length: '6 m'")
+    raw, unit, _ = found
+    v = float(to_decimal(raw, f"bar {i + 1} length"))
+    if v <= 0:
+        raise ARIAError(f"dimension must be greater than zero: bar {i + 1} length = {fmt(v)} {unit}")
+    return v, unit
+
+
+def _bar_diameter_mm(bar: dict, i: int):
+    found = find_dim(bar, "diameter", "length")
+    if found is None:
+        return None
+    raw, unit, _ = found
+    v = float(to_decimal(raw, f"bar {i + 1} diameter"))
+    if v <= 0:
+        raise ARIAError(f"dimension must be greater than zero: bar {i + 1} diameter = {fmt(v)} {unit}")
+    return convert_value(v, unit, "mm")
 
 
 def rebar_weight(inp: dict) -> dict:
@@ -54,12 +67,11 @@ def rebar_weight(inp: dict) -> dict:
             raise ARIAError(f"bar {i + 1}: count must be at least 1")
         length, lunit = _bar_length(bar, i)
         size = str(bar.get("bar_size", "")).strip().upper()
-        if "diameter_mm" in bar and bar["diameter_mm"] is not None:
-            d = number(bar, "diameter_mm")
-            if d <= 0:
-                raise ARIAError(f"dimension must be greater than zero: bar {i + 1} diameter = {fmt(d)} mm")
+        dmm = _bar_diameter_mm(bar, i)
+        if dmm is not None:
+            d = dmm
             w_kgm = d * d / 162
-            name, native = f"Ø{fmt(d)} mm", "metric"
+            name, native = f"Ø{fmt(r3(d))} mm", "metric"
             how = f"{fmt(d)}² / 162 = {w_kgm:.4f} kg/m"
         elif size in IMPERIAL_BARS:
             d = None
@@ -76,7 +88,7 @@ def rebar_weight(inp: dict) -> dict:
                             f"(#3–#11 or 10M–35M), got '{bar.get('bar_size')}'")
         # length in the output system
         if system == "metric":
-            L = length * {"m": 1, "mm": 0.001, "ft": FT}[lunit]
+            L = convert_value(length, lunit, "m")
             if native == "metric":
                 w = w_kgm
             else:
@@ -84,7 +96,7 @@ def rebar_weight(inp: dict) -> dict:
                 res.conversion(f"{name}: {w_lbft:.3f} lb/ft = {w:.4f} kg/m")
             lu, uw = "m", "kg/m"
         else:
-            L = length * {"m": 1 / FT, "mm": 0.001 / FT, "ft": 1}[lunit]
+            L = convert_value(length, lunit, "ft")
             if native == "imperial":
                 w = w_lbft
             else:

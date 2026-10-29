@@ -31,8 +31,7 @@ CREATE TABLE IF NOT EXISTS schedules (
   created TEXT NOT NULL);
 """
 
-DEFAULT_SETTINGS = {"default_country": "", "default_units": "metric", "brain": "auto", "theme": "light",
-                    "knowledge_dir": ""}
+DEFAULT_SETTINGS = {"default_country": "", "default_units": "metric", "brain": "auto", "theme": "light"}
 
 
 def now() -> str:
@@ -69,13 +68,13 @@ class DB:
         c = normalize_country(country)
         with _lock:
             rows = self.con.execute("SELECT * FROM unit_prices WHERE country=? ORDER BY item_code", (c,)).fetchall()
-        return [{**dict(r), "unit_price": float(r["unit_price"])} for r in rows]
+        return [{**dict(r), "unit_price": float(r["unit_price"]), "unit_price_str": r["unit_price"]} for r in rows]
 
     def price(self, country: str, code: str) -> dict | None:
         c = normalize_country(country)
         with _lock:
             r = self.con.execute("SELECT * FROM unit_prices WHERE country=? AND item_code=?", (c, code)).fetchone()
-        return {**dict(r), "unit_price": float(r["unit_price"])} if r else None
+        return {**dict(r), "unit_price": float(r["unit_price"]), "unit_price_str": r["unit_price"]} if r else None
 
     def set_price(self, country: str, item: dict) -> dict:
         c = normalize_country(country)

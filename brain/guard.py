@@ -4,14 +4,20 @@ from __future__ import annotations
 import json
 import re
 
+# Strong words: the user is asking about a code/standard even if a size is mentioned ("Is a 1 m setback required?").
 CODE_WORDS = re.compile(
     r"\b(code|codes|clause|clauses|section|sections|standard|standards|regulation|regulations|irr|nbc|ncc|ntc|"
-    r"circolare|osha|cfr|by-?laws?|setbacks?|right[- ]of[- ]way|row|permit|permits|specification|specifications|"
-    r"cite|citation|require|requires|required|requirement|requirements|allowed|allowable|minimum|maximum|"
-    r"what does the law|legal)\b", re.I)
+    r"circolare|osha|cfr|by-?laws?|setbacks?|right[- ]of[- ]way|permit|permits|specification|specifications|"
+    r"cite|citation|per code|according to|what does the law|legal|mandatory)\b", re.I)
+# Weak words: a code question only when no size with a unit is given ("minimum cover" vs "minimum 6 m slab").
+WEAK_CODE_WORDS = re.compile(
+    r"\b(require|requires|required|requirement|requirements|allowed|allowable|permitted|minimum|maximum|min\.|max\.)\b",
+    re.I)
+# Words that mean "do a calculation" (a code question never needs these).
 CALC_WORDS = re.compile(
-    r"\b(compute|calculate|calc|how much|how many|volume|volumes|quantity|quantities|takeoff|take-off|estimate|"
-    r"convert|conversion|weight|weigh|area of|cost|price|excel|export|dxf|csv|trench|formwork|rebar)\b", re.I)
+    r"\b(compute|calculate|calc|how much|how many|quantity of|quantities|takeoff|take-off|estimate|"
+    r"convert|conversion|volume of|area of|weight of|cost of|price of|excel|export|dxf|csv)\b", re.I)
+CLAUSE_LIKE = re.compile(r"\b(Section|Sec\.|SEC\.|Clause|Article|Art\.|Rule|Table|Paragraph|Para\.)\s*[\dIVXLC]+[\d.\-A-Za-z]*|§\s*\d", re.I)
 DIM_WITH_UNIT = re.compile(r"\d+(?:\.\d+)?\s*(?:m|mm|cm|ft|in|m2|m3|ft2|ft3|yd3|kg|lb)\b", re.I)
 
 COUNTRY_PATTERNS = [
@@ -30,11 +36,11 @@ ONLY_MAP = {"ph": "PH", "au": "AU", "ca": "CA", "us": "US", "ae": "AE", "it": "I
 
 
 def is_code_question(text: str) -> bool:
-    if not CODE_WORDS.search(text):
+    if CALC_WORDS.search(text):
         return False
-    if CALC_WORDS.search(text) or DIM_WITH_UNIT.search(text):
-        return False
-    return True
+    if CODE_WORDS.search(text):
+        return True
+    return bool(WEAK_CODE_WORDS.search(text)) and not DIM_WITH_UNIT.search(text)
 
 
 def detect_country(text: str) -> str | None:

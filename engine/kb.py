@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS documents (
   indexed_at TEXT NOT NULL);
 CREATE VIRTUAL TABLE IF NOT EXISTS chunks USING fts5(
   text, section, doc_name, doc_id UNINDEXED, country UNINDEXED, page UNINDEXED,
-  tokenize = 'unicode61 remove_diacritics 2');
+  tokenize = 'porter unicode61 remove_diacritics 2');
 """
 
 # Lines that look like section headings in the supported documents.
@@ -43,7 +43,8 @@ HEADING_RES = [
 
 STOP = set("""a an the of for to in on at by with and or is are be what which how does do say says about
 code codes standard standards minimum maximum requirement requirements required rule rules section please
-tell me show cite give from under any there this that it its as per according""".split())
+tell me show cite give from under any there this that it its as per according allowed allowable permitted
+mandatory shall must should need needed""".split())
 
 # Simple English -> Italian glossary so English questions find Italian text (NTC 2018).
 IT_GLOSSARY = {
@@ -61,7 +62,8 @@ IT_GLOSSARY = {
 
 
 def db_path() -> Path:
-    return data_dir() / "knowledge.db"
+    import os
+    return Path(os.environ.get("ARIA_KB_DB") or (data_dir() / "knowledge.db"))
 
 
 def connect() -> sqlite3.Connection:
@@ -104,10 +106,22 @@ def extract_pages(path: Path) -> list[str]:
     raise ARIAError(f"unsupported file type '{suf}'; use PDF, TXT or MD")
 
 
+def _is_toc(page: str) -> bool:
+    """A table-of-contents page: many heading-like lines or dot leaders, little body text."""
+    lines = [ln for ln in page.splitlines() if ln.strip()]
+    if len(lines) < 8:
+        return False
+    leaders = sum(1 for ln in lines if re.search(r"\.{4,}|…{2,}", ln))
+    heads = sum(1 for ln in lines if _heading(ln) or re.match(r"^\s*\d+(\.\d+)+\.?\s+\S", ln))
+    return leaders >= 5 or heads / len(lines) > 0.5
+
+
 def chunk_pages(pages: list[str], max_chars: int = 1400):
     """Yield (page_no, section, text)."""
     section = ""
     for pno, page in enumerate(pages, start=1):
+        if _is_toc(page):
+            continue
         buf: list[str] = []
         buf_section = section
         size = 0
@@ -208,6 +222,30 @@ def add_document(src: Path, country: str, name: str | None = None, source: str =
     return index_file(dest, country, name=name, source=source or "added by user")
 
 
+def import_folder(folder: Path, progress=lambda m: None) -> list[dict]:
+    """Add every PDF/TXT/MD from <folder>/<country>/ (e.g. the project's knowledge folder)."""
+    folder = Path(folder)
+    if not folder.is_dir():
+        raise ARIAError(f"folder not found: {folder}")
+    done = []
+    for c in SUPPORTED:
+        sub = folder / c.lower()
+        if not sub.is_dir():
+            sub = folder / c
+            if not sub.is_dir():
+                continue
+        for f in sorted(sub.iterdir()):
+            if f.suffix.lower() in (".pdf", ".txt", ".md"):
+                try:
+                    done.append(add_document(f, c))
+                    progress(f"added {c} {f.name}")
+                except Exception as e:  # noqa: BLE001
+                    progress(f"FAILED {c} {f.name}: {e}")
+    if not done:
+        raise ARIAError("no documents found; the folder needs sub-folders named ph, au, ca, us, ae, it")
+    return done
+
+
 def documents(country: str | None = None) -> list[dict]:
     con = connect()
     with _lock:
@@ -228,45 +266,64 @@ def remove_document(doc_id: str) -> bool:
     return n > 0
 
 
-def _terms(query: str, country: str) -> list[str]:
+MIN_COVERAGE = 0.75  # share of query words a weak (OR) match must contain
+
+
+def _fold(s: str) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKD", s.lower()) if not unicodedata.combining(c))
+
+
+def _groups(query: str, country: str) -> list[list[str]]:
+    """One group per query word: [word, translations...]. Italian translations for IT."""
     words = re.findall(r"[\wÀ-ÿ]+", query.lower())
-    terms = [w for w in words if w not in STOP and len(w) > 1]
-    if country == "IT":
-        extra = []
-        for w in terms:
-            extra += IT_GLOSSARY.get(w, [])
-        terms += extra
-    seen, out = set(), []
-    for t in terms:
-        if t not in seen:
-            seen.add(t)
-            out.append(t)
-    return out
+    groups, seen = [], set()
+    for w in words:
+        if w in STOP or len(w) < 2 or w in seen:
+            continue
+        seen.add(w)
+        g = [w] + (IT_GLOSSARY.get(w, []) if country == "IT" else [])
+        groups.append(g)
+    return groups
+
+
+def _terms(query: str, country: str) -> list[str]:
+    return [t for g in _groups(query, country) for t in g]
+
+
+def _coverage(text: str, groups: list[list[str]]) -> float:
+    t = _fold(text)
+    # compare word stems roughly the way the porter tokenizer does (slope ~ sloping, guards ~ guard)
+    hit = sum(1 for g in groups if any(re.search(r"\b" + re.escape(_fold(w)[:max(4, len(w) - 2)]), t) for w in g))
+    return hit / len(groups)
 
 
 def search(country, query: str, limit: int = 5) -> dict:
-    """Search one country's library. Returns {"found": bool, "hits": [...]}."""
+    """Search one country's library. Returns {"found": bool, "hits": [...]}.
+
+    First all query words must match (AND). If nothing matches, a weaker search (OR) is tried, but a hit
+    is kept only if it contains at least 75% of the query words. Otherwise: "Not in my library".
+    """
     country = normalize_country(country)
     if not query or not str(query).strip():
         raise ARIAError("missing search query")
-    terms = _terms(str(query), country)
-    if not terms:
+    groups = _groups(str(query), country)
+    if not groups:
         raise ARIAError("search query has no useful words")
     con = connect()
     hits = []
-    quoted = [f'"{t}"' for t in terms]
-    tries = [" AND ".join(quoted)]
-    if len(terms) > 1:
-        tries.append(" OR ".join(quoted))
+    match = "match: all words"
+    q_and = " AND ".join("(" + " OR ".join(f'"{t}"' for t in g) + ")" for g in groups)
+    q_or = " OR ".join(f'"{t}"' for g in groups for t in g)
+    sql = ("SELECT doc_id, doc_name, section, page, snippet(chunks, 0, '[', ']', ' … ', 40) AS snip, "
+           "text, bm25(chunks, 1.0, 2.0, 0.5) AS score FROM chunks WHERE chunks MATCH ? AND country = ? "
+           "ORDER BY score LIMIT ?")
     with _lock:
-        for q in tries:
-            rows = con.execute(
-                "SELECT doc_id, doc_name, section, page, snippet(chunks, 0, '[', ']', ' … ', 40) AS snip, "
-                "text, bm25(chunks, 1.0, 2.0, 0.5) AS score FROM chunks WHERE chunks MATCH ? AND country = ? "
-                "ORDER BY score LIMIT ?", (q, country, limit)).fetchall()
-            if rows:
-                hits = rows
-                break
+        hits = con.execute(sql, (q_and, country, limit)).fetchall()
+        if not hits and len(groups) > 1:
+            match = "match: most words"
+            rows = con.execute(sql, (q_or, country, limit * 10)).fetchall()
+            hits = [r for r in rows if _coverage(f"{r['doc_name']} {r['section']} {r['text']}", groups) >= MIN_COVERAGE][:limit]
         docs = {r["doc_id"]: dict(r) for r in con.execute("SELECT * FROM documents WHERE country=?", (country,))}
     con.close()
     out = []
@@ -274,8 +331,9 @@ def search(country, query: str, limit: int = 5) -> dict:
         d = docs.get(r["doc_id"], {})
         out.append({"doc_id": r["doc_id"], "document": r["doc_name"], "section": r["section"] or "(section not detected)",
                     "page": r["page"], "snippet": r["snip"], "text": r["text"][:1500], "source": d.get("source", ""),
-                    "score": round(-r["score"], 3)})
-    return {"country": country, "query": query, "terms": terms, "found": bool(out), "hits": out,
+                    "score": round(-r["score"], 3), "match": match,
+                    "coverage": round(_coverage(f"{r['doc_name']} {r['section']} {r['text']}", groups), 2)})
+    return {"country": country, "query": query, "terms": [t for g in groups for t in g], "found": bool(out), "hits": out,
             "documents_in_library": len(docs),
             "message": "" if out else f"Not in my library for {country}."}
 

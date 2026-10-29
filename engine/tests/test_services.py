@@ -295,6 +295,7 @@ class TestCSV:
         inp = parse_cross_sections((ROOT / "sample_data" / "cross_sections_sample.csv").read_text(encoding="utf-8"))
         assert inp["stations"] == [0, 20, 40, 60, 80, 100] and inp["station_unit"] == "m"
         inp.pop("labels")
+        assert inp.pop("notes") == []
         r = run_tool("earthworks_average_end_area", inp)
         assert r["values"]["cut_volume_m3"] == 757.0 and r["values"]["fill_volume_m3"] == 342.0
 
@@ -319,7 +320,7 @@ class TestCSV:
         items = parse_items((ROOT / "sample_data" / "items_sample.csv").read_text(encoding="utf-8"))
         assert items[0] == {"desc": "Concrete (slab)", "qty": 3.78, "unit": "m3", "price_code": "CON-01"}
         two = parse_items("description,qty,unit,unit_price\nA,2,m,10\n")
-        assert two[0]["unit_price"] == 10
+        assert two[0]["unit_price"] == "10"  # exact text, turned into Decimal by the estimate
         with pytest.raises(ARIAError, match="needs columns"):
             parse_items("x,y\n1,2\n")
         with pytest.raises(ARIAError, match="row 2"):

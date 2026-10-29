@@ -48,7 +48,9 @@ def parse_cross_sections(text: str) -> dict:
     ck, fk = f"cut_area_{au}", f"fill_area_{au}"
     if ck not in cols and fk not in cols:
         raise ARIAError(f"CSV needs {ck} and/or {fk} columns")
-    out = {"stations": [], "station_unit": su, "area_unit": au, "labels": []}
+    out = {"stations": [], "station_unit": su, "area_unit": au, "labels": [], "notes": []}
+    if sk == "station":
+        out["notes"].append("CSV column 'station' has no unit; stations taken as metres (chainage 0+020 = 20 m).")
     if ck in cols:
         out["cut_areas"] = []
     if fk in cols:
@@ -56,10 +58,11 @@ def parse_cross_sections(text: str) -> dict:
     for i, r in enumerate(rows, start=2):
         try:
             out["stations"].append(_station_value(r[sk]))
-            if ck in cols:
-                out["cut_areas"].append(float(to_decimal(r[ck] or "0", ck)))
-            if fk in cols:
-                out["fill_areas"].append(float(to_decimal(r[fk] or "0", fk)))
+            for key, arr in ((ck, "cut_areas"), (fk, "fill_areas")):
+                if key in cols:
+                    if not r[key]:
+                        out["notes"].append(f"CSV row {i}: {key} is blank; taken as 0.")
+                    out[arr].append(float(to_decimal(r[key] or "0", key)))
         except ARIAError as e:
             raise ARIAError(f"CSV row {i}: {e}")
         out["labels"].append(r.get("station", ""))
@@ -78,7 +81,7 @@ def parse_items(text: str) -> list[dict]:
         try:
             it = {"desc": r[dk], "qty": float(to_decimal(r["qty"], "qty")), "unit": r["unit"]}
             if r.get("unit_price"):
-                it["unit_price"] = float(to_decimal(r["unit_price"], "unit_price"))
+                it["unit_price"] = str(to_decimal(r["unit_price"], "unit_price"))
             if r.get("item_code"):
                 it["price_code"] = r["item_code"].upper()
         except ARIAError as e:

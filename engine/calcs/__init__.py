@@ -84,9 +84,10 @@ CALC_TOOLS: dict[str, dict] = {
         "description": "Reinforcing bar weight. Metric: d²/162 kg/m. Imperial #3–#11 and Canadian 10M–35M supported.",
         "schema": {"type": "object", "properties": {
             "bars": {"type": "array", "items": {"type": "object", "properties": {
-                "diameter_mm": {"type": "number"}, "bar_size": {"type": "string", "description": "#3..#11 or 10M..35M"},
-                "count": {"type": "integer"}, "length_m": {"type": "number"}, "length_ft": {"type": "number"},
-                "length_mm": {"type": "number"}},
+                "diameter": {"type": "string", "description": "metric bar diameter with unit, e.g. '12 mm'"},
+                "bar_size": {"type": "string", "description": "#3..#11 or 10M..35M (instead of diameter)"},
+                "count": {"type": "integer"},
+                "length": {"type": "string", "description": "bar length with unit, e.g. '6 m' or '20 ft'"}},
                 "required": ["count"]}},
             "units": UNITS}, "required": ["bars"]},
     },
@@ -125,6 +126,36 @@ CALC_TOOLS: dict[str, dict] = {
 }
 
 
+# Extra names a tool accepts besides its schema properties (aliases / machine fields).
+EXTRA_KEYS = {
+    "trench": {"pipe_diameter"},
+    "curb_and_gutter": {"length"},
+    "cost_estimate": {"units"},
+    "unit_convert": {"conversions"},
+}
+ITEM_KEYS = {
+    "rebar_weight.bars": {"diameter", "bar_size", "count", "length"},
+    "cost_estimate.items": {"desc", "description", "qty", "unit", "unit_price", "price_unit", "price_code"},
+}
+
+
+def _key_ok(key: str, allowed: set[str]) -> bool:
+    from .units import UNITS
+    if key in allowed:
+        return True
+    for base in allowed:  # length_m, cut_areas_m2, diameter_mm ...
+        if key.startswith(base + "_") and key[len(base) + 1:] in UNITS:
+            return True
+    return False
+
+
+def check_keys(name: str, inp: dict, allowed: set[str], where: str = ""):
+    bad = [k for k in inp if not _key_ok(k, allowed)]
+    if bad:
+        raise ARIAError(f"unknown input {', '.join(repr(b) for b in bad)}{where} for {name}; "
+                        f"allowed: {', '.join(sorted(allowed))} (dimensions may also be written like length_m)")
+
+
 def run_tool(name: str, inp) -> dict:
     if name not in CALC_TOOLS:
         raise ARIAError(f"unknown tool '{name}'")
@@ -132,6 +163,18 @@ def run_tool(name: str, inp) -> dict:
         inp = {}
     if not isinstance(inp, (dict, list)):
         raise ARIAError("input must be an object")
+    if isinstance(inp, dict):
+        allowed = set(CALC_TOOLS[name]["schema"]["properties"]) | {"units"} | EXTRA_KEYS.get(name, set())
+        check_keys(name, inp, allowed)
+        for field in ("bars", "items"):
+            if isinstance(inp.get(field), list):
+                for i, it in enumerate(inp[field]):
+                    if isinstance(it, dict):
+                        check_keys(name, it, ITEM_KEYS[f"{name}.{field}"], f" in {field[:-1]} {i + 1}")
+    elif name == "unit_convert":
+        for it in inp:
+            if isinstance(it, dict):
+                check_keys(name, it, {"value", "from", "to"})
     return CALC_TOOLS[name]["func"](inp)
 
 

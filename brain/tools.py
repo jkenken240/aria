@@ -20,7 +20,10 @@ def summarize(result: dict) -> str:
     vals = {k: v for k, v in result.get("values", {}).items() if k not in SUMMARY_SKIP}
     if "lines" in vals and isinstance(vals["lines"], list) and len(vals["lines"]) > 20:
         vals["lines"] = vals["lines"][:20]
-    out = {k: result.get(k) for k in ("title", "formula", "inputs", "outputs", "conversions", "notes") if result.get(k)}
+    out = {k: result.get(k) for k in ("title", "formula", "inputs", "conversions", "notes") if result.get(k)}
+    # outputs as display strings (3 decimals) so the brain repeats them exactly as the card shows them
+    out["outputs"] = [{"name": o["name"], "value": (f"{o['value']:,.3f}" if isinstance(o["value"], float) else o["value"]),
+                       "unit": o["unit"]} for o in result.get("outputs", [])]
     out["values"] = vals
     if "batch" in result:
         out = {"batch": [json.loads(summarize(r)) for r in result["batch"]]}
@@ -72,7 +75,7 @@ def build_estimate_items(ctx: Context, country: str, result_ids=None) -> tuple[l
             except ARIAError as e:
                 warns.append(f"{ln['desc']}: {e}; line skipped.")
                 continue
-            items.append({"desc": ln["desc"], "qty": ln["qty"], "unit": ln["unit"], "unit_price": p["unit_price"],
+            items.append({"desc": ln["desc"], "qty": ln["qty"], "unit": ln["unit"], "unit_price": p["unit_price_str"],
                           "price_unit": p["unit"], "price_code": p["item_code"]})
     return items, warns
 
@@ -120,7 +123,11 @@ def search_code_library(ctx: Context, args: dict):
     country = args.get("country") or ctx.session.country
     if not country:
         raise ARIAError("no country set; ask the user which country (PH, AU, CA, US, AE, IT)")
-    res = kb.search(country, args.get("query", ""), limit=int(args.get("limit", 4) or 4))
+    try:
+        limit = max(1, min(10, int(args.get("limit", 4) or 4)))
+    except (TypeError, ValueError):
+        limit = 4
+    res = kb.search(country, args.get("query", ""), limit=limit)
     if res["found"]:
         ctx.kb_hits += res["hits"]
     else:
@@ -150,9 +157,11 @@ def load_cross_sections(ctx: Context, args: dict):
         raise ARIAError(f"CSV file not found: {p}")
     inp = parse_cross_sections(p.read_text(encoding="utf-8-sig"))
     inp.pop("labels", None)
+    notes = inp.pop("notes", [])
     if ctx.session.units:
         inp["units"] = ctx.session.units
     res = run_tool("earthworks_average_end_area", inp)
+    res["notes"] += notes
     ctx.session.add_result(res)
     ctx.cards.append({"type": "calc", "result": res})
     return res
@@ -206,6 +215,12 @@ def call_tool(ctx: Context, name: str, args: dict) -> tuple[str, bool]:
     except ARIAError as e:
         ctx.cards.append({"type": "error", "tool": name, "message": f"error: {e}"})
         return f"error: {e}", True
+    except Exception as e:  # noqa: BLE001 - a tool bug must not break the chat
+        import logging
+        logging.getLogger("aria").exception("tool %s failed", name)
+        msg = f"error: the {name} tool failed ({type(e).__name__}: {e})"
+        ctx.cards.append({"type": "error", "tool": name, "message": msg})
+        return msg, True
     if isinstance(res, dict) and "tool" in res:
         return summarize(res), False
     return json.dumps(res, ensure_ascii=False, default=str), False

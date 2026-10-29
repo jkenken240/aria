@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src http://127.0.0.1:*; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'">
+  <title>ARIA</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Startup: disclaimer -->
+  <div id="disclaimer-modal" class="modal" data-testid="disclaimer-modal">
+    <div class="modal-box">
+      <div class="logo big">ARIA</div>
+      <p class="sub">Analysis, Review &amp; Engineering Intelligence Assistant</p>
+      <div class="warn-box" data-testid="disclaimer-text">ARIA is an engineering assistant. All results must be checked and approved by a licensed engineer.</div>
+      <p class="muted small">All sample prices are fictional — SAMPLE, not market rates.</p>
+      <div id="engine-status" class="muted small" data-testid="engine-status">Starting the calculation engine…</div>
+      <button id="disclaimer-ok" class="primary" data-testid="disclaimer-ok" disabled>I understand</button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="logo">ARIA</div>
+    <div class="project-pill" id="project-pill" data-testid="current-project" title="Current project">No project</div>
+    <div class="spacer"></div>
+    <label class="field-inline">Country
+      <select id="country" data-testid="country-select">
+        <option value="">— select —</option>
+        <option value="PH">PH · Philippines</option>
+        <option value="AU">AU · Australia</option>
+        <option value="CA">CA · Canada</option>
+        <option value="US">US · United States</option>
+        <option value="AE">AE · UAE</option>
+        <option value="IT">IT · Italy</option>
+      </select>
+    </label>
+    <div class="seg" role="group" aria-label="Units" data-testid="units-toggle">
+      <button id="u-metric" class="on" data-units="metric" data-testid="units-metric">Metric</button>
+      <button id="u-imperial" data-units="imperial" data-testid="units-imperial">Imperial</button>
+    </div>
+    <div class="badge" id="brain-badge" data-testid="brain-badge" title="Active AI brain">Brain: …</div>
+    <button id="theme-btn" class="icon-btn" data-testid="theme-toggle" title="Light / dark mode">◐</button>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar">
+      <button class="nav on" data-page="chat" data-testid="nav-chat">💬 Chat</button>
+      <button class="nav" data-page="calc" data-testid="nav-calc">🧮 Calculators</button>
+      <button class="nav" data-page="projects" data-testid="nav-projects">📁 Projects</button>
+      <button class="nav" data-page="prices" data-testid="nav-prices">💲 Unit prices</button>
+      <button class="nav" data-page="library" data-testid="nav-library">📚 Library</button>
+      <button class="nav" data-page="settings" data-testid="nav-settings">⚙ Settings</button>
+      <div class="side-foot muted small">Active country: <b id="side-country" data-testid="active-country">not set</b><br>Units: <b id="side-units">metric</b></div>
+    </nav>
+
+    <main>
+      <!-- CHAT -->
+      <section id="page-chat" class="page on">
+        <div id="chat-log" class="chat-log" data-testid="chat-log">
+          <div class="msg aria">
+            <div class="who">ARIA</div>
+            <div class="bubble">Hello. Ask me for a takeoff or an estimate, for example:
+              <div class="chips">
+                <button class="chip" data-ex="Compute concrete for a 6 x 4 m slab, 150 mm thick, add 5% waste.">Slab concrete</button>
+                <button class="chip" data-ex="Rebar weight: 50 pcs 12 mm x 6 m and 30 pcs 16 mm x 6 m.">Rebar weight</button>
+                <button class="chip" data-ex="Trench 50 m long, 0.9 m wide, 1.5 m deep, 600 mm pipe. Excavation and backfill?">Trench</button>
+                <button class="chip" data-ex="What does the code say about minimum road right-of-way?">Code question</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-bar">
+          <textarea id="chat-input" data-testid="chat-input" rows="2" placeholder="Type a question or a calculation… (Enter to send, Shift+Enter for a new line)"></textarea>
+          <div class="chat-buttons">
+            <button id="chat-send" class="primary" data-testid="chat-send">Send</button>
+            <button id="chat-export" data-testid="chat-export" title="Export this chat's results to Excel">Export Excel</button>
+            <button id="chat-new" data-testid="chat-new" title="Start a new chat">New chat</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALCULATORS -->
+      <section id="page-calc" class="page">
+        <div class="tabs" id="calc-tabs" data-testid="calc-tabs"></div>
+        <div class="calc-grid">
+          <form id="calc-form" class="card form" data-testid="calc-form" autocomplete="off"></form>
+          <div id="calc-out" data-testid="calc-output"></div>
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section id="page-projects" class="page">
+        <div class="two-col">
+          <div class="card">
+            <h3>Projects</h3>
+            <form id="new-project" class="row-form" data-testid="new-project-form">
+              <input id="np-name" placeholder="Project name" data-testid="np-name" required>
+              <select id="np-country" data-testid="np-country">
+                <option value="PH">PH</option><option value="AU">AU</option><option value="CA">CA</option>
+                <option value="US">US</option><option value="AE">AE</option><option value="IT">IT</option>
+              </select>
+              <select id="np-units" data-testid="np-units"><option value="">default units</option><option value="metric">metric</option><option value="imperial">imperial</option></select>
+              <button class="primary" data-testid="np-create">Create</button>
+            </form>
+            <div id="project-list" data-testid="project-list"></div>
+          </div>
+          <div class="card" id="project-detail" data-testid="project-detail"><p class="muted">Open or create a project. Calculations you add from Chat or Calculators are saved in the current project.</p></div>
+        </div>
+      </section>
+
+      <!-- PRICES -->
+      <section id="page-prices" class="page">
+        <div class="card">
+          <h3>Unit prices <span class="tag sample">SAMPLE — not market rates</span></h3>
+          <div class="row-form">
+            <label class="field-inline">Country <select id="price-country" data-testid="price-country">
+              <option>PH</option><option>AU</option><option>CA</option><option>US</option><option>AE</option><option>IT</option></select></label>
+            <button id="price-add" data-testid="price-add">Add item</button>
+            <button id="price-reset" data-testid="price-reset">Reset all to sample prices</button>
+          </div>
+          <div class="table-wrap"><table class="grid" id="price-table" data-testid="price-table"></table></div>
+          <p class="muted small">Edit a cell, then press Save on that row. Estimates use these prices. If a quantity's unit is different from the price unit (for example m³ and yd³), ARIA converts it and shows the conversion on the estimate line.</p>
+        </div>
+      </section>
+
+      <!-- LIBRARY -->
+      <section id="page-library" class="page">
+        <div class="two-col">
+          <div class="card">
+            <h3>Code library</h3>
+            <p class="muted small">ARIA answers code questions only from these documents and cites document + section. Paid standards are not included.</p>
+            <div class="row-form">
+              <select id="lib-country" data-testid="lib-country"><option>PH</option><option>AU</option><option>CA</option><option>US</option><option>AE</option><option>IT</option></select>
+              <button id="lib-add" class="primary" data-testid="lib-add">Add document…</button>
+              <button id="lib-import" data-testid="lib-import" title="Add all documents from a folder with ph/au/ca/us/ae/it sub-folders">Import folder…</button>
+            </div>
+            <div id="lib-docs" data-testid="lib-docs"></div>
+            <h4>Test a search</h4>
+            <form id="lib-search" class="row-form"><input id="lib-q" placeholder="e.g. concrete cover" data-testid="lib-q"><button>Search</button></form>
+            <div id="lib-results"></div>
+          </div>
+          <div class="card">
+            <h3>Sources</h3>
+            <div id="lib-sources" class="table-wrap" data-testid="lib-sources"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="page-settings" class="page">
+        <div class="two-col">
+          <div class="card">
+            <h3>AI brain</h3>
+            <div id="brain-status" data-testid="brain-status"></div>
+            <label>Claude API key <input id="api-key" type="password" placeholder="sk-ant-…" data-testid="api-key"></label>
+            <button id="api-key-save" data-testid="api-key-save">Save key</button>
+            <p class="muted small">The key is saved in a local .env file only. It is never shown again.</p>
+            <label>Brain preference
+              <select id="brain-pref" data-testid="brain-pref"><option value="auto">Automatic (Claude, then Ollama)</option><option value="claude">Claude first</option><option value="ollama">Ollama first (offline)</option></select></label>
+          </div>
+          <div class="card">
+            <h3>Defaults</h3>
+            <label>Default country <select id="def-country" data-testid="def-country"><option value="">none (ask)</option><option>PH</option><option>AU</option><option>CA</option><option>US</option><option>AE</option><option>IT</option></select></label>
+            <label>Default units <select id="def-units" data-testid="def-units"><option value="metric">metric</option><option value="imperial">imperial</option></select></label>
+            <label>Theme <select id="def-theme" data-testid="def-theme"><option value="light">light</option><option value="dark">dark</option></select></label>
+            <button id="settings-save" class="primary" data-testid="settings-save">Save settings</button>
+            <div id="app-info" class="muted small"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer" data-testid="footer-disclaimer">⚠ ARIA is an engineering assistant. All results must be checked and approved by a licensed engineer.</footer>
+  <div id="toast" class="toast" data-testid="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

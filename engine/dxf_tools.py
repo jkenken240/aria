@@ -7,7 +7,9 @@ from pathlib import Path
 
 from .calcs.common import ARIAError, Result, fmt, r3
 
-INSUNITS = {0: ("unitless", 1.0), 1: ("in", 0.0254), 2: ("ft", 0.3048), 4: ("mm", 0.001), 5: ("cm", 0.01), 6: ("m", 1.0)}
+INSUNITS = {0: ("unitless", 1.0), 1: ("in", 0.0254), 2: ("ft", 0.3048), 3: ("mi", 1609.344), 4: ("mm", 0.001),
+            5: ("cm", 0.01), 6: ("m", 1.0), 7: ("km", 1000.0), 10: ("yd", 0.9144), 14: ("dm", 0.1),
+            15: ("dam", 10.0), 16: ("hm", 100.0), 21: ("US survey ft", 1200 / 3937)}
 
 
 def _bulge_seg(p1, p2, b):
@@ -46,7 +48,9 @@ def read_dxf(path) -> dict:
     except (IOError, ezdxf.DXFStructureError) as e:
         raise ARIAError(f"cannot read DXF: {e}")
     code = doc.header.get("$INSUNITS", 0)
-    uname, factor = INSUNITS.get(code, ("unitless", 1.0))
+    if code not in INSUNITS:
+        raise ARIAError(f"unsupported drawing units ($INSUNITS = {code}); save the DXF in m, mm, ft or in")
+    uname, factor = INSUNITS[code]
     res = Result("read_dxf", f"DXF summary — {path.name}")
     res.add_input("file", path.name)
     res.add_input("drawing units", uname)
