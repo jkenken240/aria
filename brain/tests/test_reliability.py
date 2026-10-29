@@ -185,3 +185,24 @@ def test_retry_prompt_names_the_tool(tmp_env, text, tool):
     out = a.chat(None, text)
     corr = [m for m in a.sessions[out["session_id"]].history if m.get("internal")]
     assert f"Call the tool '{tool}'" in corr[0]["text"]
+
+
+def test_number_plus_question_is_a_missed_step(tmp_env):
+    a = agent(tmp_env, [Reply(text="It is about 3.8 m3. Anything else?"), call("concrete_volume", GOOD), explain])
+    out = a.chat(None, SLAB)
+    assert out["retries"] == 1 and "3.8 m3" not in out["reply"]
+
+
+def test_checked_args_are_the_args_that_run(tmp_env, monkeypatch):
+    from brain import agent as agent_mod
+    seen = {}
+    real = agent_mod.call_tool
+
+    def spy(ctx, name, args):
+        seen["args"] = args
+        return real(ctx, name, args)
+    monkeypatch.setattr(agent_mod, "call_tool", spy)
+    steps = [call("earthworks_average_end_area", {"stations": "[0, 20]", "station_unit": "m",
+                                                  "cut_areas": "[1, 1]", "area_unit": "m2"}), explain]
+    agent(tmp_env, steps).chat(None, "Earthworks: stations 0, 20 m; cut 1, 1 m2")
+    assert seen["args"]["stations"] == [0, 20]  # the coerced (checked) list, not the raw text

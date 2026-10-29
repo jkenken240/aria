@@ -21,9 +21,12 @@ Format: what — why — alternatives.
 17. **Low-memory build fix**: icon conversion ran out of memory while Ollama was loaded, so the build uses a ready-made `app/build/icon.ico`; numpy/BLAS threads are limited to 1 in the engine to save memory.
 18. **v1.0.1 citations: when unsure, no section name.** Numbered headings are accepted only when the title has no
     figures, is not cut off, and is not followed by a column of numbers. Single-number lines ("6. Road Right-of-Way")
-    only end the previous section; they are list items, not document sections. A label older than 5 pages
-    (numbered) or 30 pages (SECTION/RULE) is dropped. Then the citation is "document, page N". — Ken: a citation
-    must never show a wrong section name. About 10 % of library text is now cited by page only.
+    only end the previous section; they are list items, not document sections. After review round 1 the rules
+    became stricter: every heading title must look like a title (capital first letter, no cross-reference such as
+    "Section 1.3 of this Rule)", no table cell), a real sentence must follow it, a numbered line followed by its
+    sibling row is a table, "Article x.x.x.x" is not a heading, GLOSSARY/ANNEX/Figure/Table lines end a section,
+    and a section name is trusted for 3 pages only. Then the citation is "document, page N". — Ken: a citation
+    must never show a wrong section name. 42 % of library text is now cited by page only; 0 suspicious names.
 19. **v1.0.1 brain checks and retries.** Every tool call is validated against its schema before running (a small
     built-in checker, no new library). After each answer ARIA checks: tool used for a calculation, numbers from the
     engine, no invented section. On a problem it adds a correction message (naming the right tool and an example)

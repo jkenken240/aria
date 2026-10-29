@@ -150,7 +150,7 @@ def test_scripted_test_brain(tmp_env, monkeypatch):
     assert s["cards"][0]["result"]["values"]["volume_with_waste_m3"] == 3.78
     sid = s["session_id"]
     assert a.chat(sid, "Convert that slab volume to cubic yards.")["cards"][0]["result"]["values"]["value"] == 4.944
-    assert a.chat(None, "convert it to yd3")["reply"].startswith("Which value")
+    assert "Which value" in a.chat(None, "convert it to yd3")["reply"]
     assert a.chat(sid, "Rebar weight please")["cards"][0]["result"]["values"]["total_weight_kg"] == 551.111
     out = a.chat(sid, "Make an estimate with 10% contingency and 12% VAT")
     assert any(c["type"] == "file" for c in out["cards"])

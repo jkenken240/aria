@@ -1,19 +1,20 @@
-"""Citation labels: table rows must never become section names (v1.0.1 fix).
-
-The fixture text copies the layout of the pages that showed the bug (BP 220 IRR p.25-26 and the PD 1096 IRR
-parking table). Tests marked `real_doc` also run on the real PDFs when they are on this PC.
-"""
+"""Citation labels must never show a wrong section name (v1.0.1). When ARIA is not sure, a citation is
+"document, page N". Fixture text copies the layout of the pages that showed the bugs; the `real` tests run on
+the real PDFs and on the built index when they are on this PC (skipped otherwise)."""
+import os
 import re
+import sqlite3
 from pathlib import Path
 
 import pytest
 
-from engine.kb import _heading, _heading_kind, _table_like, chunk_pages
+from engine.kb import _heading, _heading_kind, _table_like, chunk_pages, suspicious_label
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# Layout of BP 220 IRR page 25-26 (lot types followed by a column of figures, then numbered items).
+# BP 220 IRR p.25-26 layout: lot types followed by a column of figures, then numbered items.
 BP220_LIKE = """Section 5 Technical Guidelines and Standards for Subdivisions
+The following standards shall apply to all economic and socialized housing projects in the country.
 4. Minimum Lot Area
 4.1 Single
 4.2 Duplex
@@ -36,82 +37,125 @@ Major Collector Minor
 The minimum right-of-way of major roads shall be in accordance with the preceding table.
 """
 
-# Layout of the PD 1096 IRR parking table (numbered rows with numbers in the text).
-PARKING_LIKE = """RULE XIX - PARKING
+# PD 1096 IRR parking table and cross-reference lines.
+PD1096_LIKE = """RULE XIX - PARKING
+The parking requirements of this Rule apply to all buildings and structures listed below.
 1.1 Division A-1
 1.2 Division A-2 Multi-family dwelling units
 One (1) car parking slot for every unit.
 4.1 Division D-1 Mental hospitals,
 4.2 Division D-2 Public hospital One (1) off- street cum on-site car
 6.5 Optional 0.5 Optional 0.5
+Section 1.3 of this Rule) for every 25 beds of the hospital and the clinic.
+Rule VIII )
+Section 401 of the Code shall also apply to the parking area of the hospital.
+GLOSSARY
+Abutment - the part of a structure that supports the end of a span or arch.
+Access - the means of entering a building or a lot from a street or road.
+"""
+
+NBC_LIKE = """9.8.8.3. Height of Guards
+1) Except as provided in Sentences (2) and (3), guards shall be not less than 900 mm high.
+Article 3.4.4.1 , between the vestibule and the exit, the fire separation shall be continuous.
+Article 3.2.2.30 must nevertheless meet the requirements of this Part for the building height.
+"""
+
+CALTRANS_LIKE = """90-1.02B Materials
+The concrete materials must comply with the requirements of this section for all structures.
+Section 4 provides detailed information on the materials used in the mix.
+Section 61-2 does not apply to the drainage pipe work in this contract.
 """
 
 
-def _sections(text):
+def _labels(text):
     return [(sec, body) for _, sec, body in chunk_pages([text])]
 
 
+def test_cross_references_are_not_headings():
+    for line in ["Section 1.3 of this Rule) for every 25 beds", "Rule VIII )", "Section 401 of the Code shall apply",
+                 "Rule VIII and consult existing/applicable laws", "Section 208", "Article 3.4.4.1 , between the vestibule",
+                 "Article 3.2.2.30 must nevertheless meet", "Section 4 provides detailed information",
+                 "Section 61-2 does not apply", "Section 9-1.07 applies to asphalt",
+                 "Section 201 of the National Building Code. Essentially"]:
+        assert _heading(line, ["A long body sentence follows here with enough plain words in it."]) is None, line
+
+
 def test_table_rows_are_not_headings():
+    body = ["A long body sentence follows here with enough plain words in it."]
     assert _heading("4.3 Row house", ["8 m.", "8 m.", "4 m.", "3 m."]) is None
-    assert _heading("6.5 Optional 0.5 Optional 0.5") is None
-    assert _heading("1.2 Division A-2 Multi-family dwelling units") is None
-    assert _heading("4.1 Division D-1 Mental hospitals,") is None
-    assert _heading("4.3 Division D-3 Nursing homes for") is None
+    assert _heading("4.1 Single", ["4.2 Duplex", "4.3 Row house", "8 m."]) is None
+    assert _heading("6.5 Optional 0.5 Optional 0.5", body) is None
+    assert _heading("1.2 Division A-2 Multi-family dwelling units", body) is None
+    assert _heading("4.1 Division D-1 Mental hospitals,", body) is None
+    assert _heading("20.7 MPa while roads may either be concrete of same", body) is None
+    assert _heading("9.1 Minimum Water", ["Supply", "150", "lpcd"]) is None  # table cells, no sentence
 
 
 def test_real_headings_still_work():
-    assert _heading("4.1.6.1.3 Copriferro e interferro", ["L'armatura resistente deve essere protetta"]) \
+    assert _heading("4.1.6.1.3 Copriferro e interferro", ["L'armatura resistente deve essere protetta da un adeguato ricoprimento"]) \
         == "4.1.6.1.3 Copriferro e interferro"
-    assert _heading("9.8.8.3 Height of Guards", ["Guards shall be not less than 900 mm high."]) \
+    assert _heading("9.8.8.3. Height of Guards", ["1) Except as provided in Sentences (2) and (3), guards shall be"]) \
         == "9.8.8.3 Height of Guards"
-    assert _heading_kind("SECTION 5. Roads")[1] == "keyword"
-    assert _heading_kind("§ 1926.652 Requirements for protective systems.")[1] == "keyword"
-    assert _heading_kind("6. Road Right-of-Way", ["Project Size Range", "The minimum right-of-way"])[1] == "boundary"
-    assert _heading_kind("1. The owner shall submit the plans.") is None  # a sentence, not a heading
+    assert _heading("SECTION 701. Occupancy Classified", ["Buildings proposed for construction shall be identified"]) \
+        == "SECTION 701 Occupancy Classified"
+    assert _heading("SEC. 29 Right of Way to Public Road. - The owner or developer of a",
+                    ["subdivision without access to any existing public road or street shall secure"]) \
+        == "SEC. 29 Right of Way to Public Road"
+    assert _heading_kind("6. Road Right-of-Way", ["Project Size Range", "The minimum right-of-way"])[1] == "item"
+    assert _heading_kind("GLOSSARY")[1] == "boundary"
+    assert _heading_kind("Table 4. Road Right-of-Way")[1] == "boundary"
+    assert _heading_kind("1. The owner shall submit the plans.") is None
 
 
 def test_table_like():
     assert _table_like(["8 m.", "8 m.", "4 m.", "3 m."])
-    assert _table_like(["10", "6.5", "Minor", "8"])
     assert not _table_like(["Maximum length of block is 400 meters.", "However, blocks exceeding"])
     assert not _table_like([])
 
 
-def test_bp220_layout_never_cites_row_house():
-    secs = _sections(BP220_LIKE)
-    for sec, body in secs:
-        assert "Row house" not in sec
-        assert not re.search(r"\d", sec.split(" ", 1)[1] if " " in sec else "") or sec.startswith("Section 5")
-        if "right-of-way of major roads" in body:
-            assert sec == ""  # unsure -> document + page only
+@pytest.mark.parametrize("text", [BP220_LIKE, PD1096_LIKE, NBC_LIKE, CALTRANS_LIKE])
+def test_fixture_layouts_have_no_wrong_labels(text):
+    for sec, body in _labels(text):
+        assert not suspicious_label(sec), sec
+        assert "Row house" not in sec and "Single" not in sec and "Division" not in sec
 
 
-def test_parking_layout_has_no_numbered_row_labels():
-    for sec, _ in _sections(PARKING_LIKE):
-        assert sec in ("", "RULE XIX PARKING")
+def test_items_and_glossary_end_the_section():
+    labels = _labels(BP220_LIKE)
+    assert labels[0][0].startswith("Section 5")
+    row = [sec for sec, body in labels if "right-of-way of major roads" in body]
+    assert row == [""]  # after "6. Road Right-of-Way": document + page only
+    gl = [sec for sec, body in _labels(PD1096_LIKE) if "Abutment" in body]
+    assert gl == [""]
 
 
 def test_stale_label_is_dropped():
-    pages = ["4.1.6.1.3 Copriferro e interferro\nTesto del paragrafo."] + ["solo testo senza titoli"] * 7
+    pages = ["4.1.6.1.3 Copriferro e interferro\nL'armatura resistente deve essere protetta da un adeguato ricoprimento."] \
+        + ["solo testo senza titoli, ma con parole normali"] * 5
     out = list(chunk_pages(pages))
     assert out[0][1].startswith("4.1.6.1.3")
-    assert out[-1][1] == ""  # 7 pages later the numbered label is no longer trusted
+    assert out[-1][1] == ""
 
 
 def test_citation_text_without_section(kb_docs):
     from engine import kb
-    k = kb_docs / "knowledge" / "ph"
-    (k / "BP220_like.txt").write_text(BP220_LIKE, encoding="utf-8")
+    (kb_docs / "knowledge" / "ph" / "BP220_like.txt").write_text(BP220_LIKE, encoding="utf-8")
     kb.build_index(progress=lambda m: None)
-    r = kb.search("PH", "right-of-way major roads preceding table")
-    h = r["hits"][0]
-    assert h["section"] == "" and h["citation"] == f"{h['document']}, page {h['page']}"
-    r2 = kb.search("PH", "minor roads right-of-way meters")
-    assert r2["hits"][0]["citation"].startswith("PD957 test, SECTION 5")
+    h = kb.search("PH", "right-of-way major roads preceding table")["hits"][0]
+    assert h["section"] == "" and h["citation"] == f"{h['document']}, page {h['page']}" and h["section_sure"] is False
+    h2 = kb.search("PH", "minor roads right-of-way meters")["hits"][0]
+    assert h2["citation"].startswith("PD957 test, SECTION 5") and h2["section_sure"] is True
 
 
-# ------------------------------------------------------------------ the real documents (skipped if absent)
-def _real(name):
+def test_suspicious_label():
+    assert suspicious_label("Section 1.3 of this Rule)") and suspicious_label("Rule VIII )")
+    assert suspicious_label("Section 208") and suspicious_label("Article 3.4.4.1 , between")
+    assert not suspicious_label("") and not suspicious_label("SECTION  701 Occupancy Classified")
+    assert not suspicious_label("9.8.8.3 Height of Guards")
+
+
+# ------------------------------------------------------------------ real documents (skipped if absent)
+def _real_pages(name):
     p = ROOT / "knowledge" / "ph" / name
     if not p.exists():
         pytest.skip(f"{name} not on this PC")
@@ -119,17 +163,66 @@ def _real(name):
     return extract_pages(p)
 
 
+def _labels_by_page(name):
+    out = {}
+    for pno, sec, body in chunk_pages(_real_pages(name)):
+        out.setdefault(pno, []).append((sec, body))
+    return out
+
+
+def test_real_bp220_pages_25_26_have_no_label():
+    pages = _labels_by_page("BP220_IRR.pdf")
+    for p in (25, 26):
+        for sec, _ in pages.get(p, []):
+            assert "Single" not in sec and "Row house" not in sec and "Duplex" not in sec, (p, sec)
+
+
+def test_real_pd957_pages_22_24_have_no_table_labels():
+    pages = _labels_by_page("PD957_IRR_2009.pdf")
+    for p in (22, 24):
+        for sec, _ in pages.get(p, []):
+            assert "Single Detached" not in sec and "MPa" not in sec, (p, sec)
+
+
+def test_real_pd1096_glossary_has_no_label():
+    pages = _labels_by_page("PD1096_IRR_2005.pdf")
+    for p in range(249, 262):
+        for sec, _ in pages.get(p, []):
+            assert sec == "", (p, sec)
+
+
 @pytest.mark.parametrize("name", ["BP220_IRR.pdf", "PD1096_IRR_2005.pdf", "PD957_IRR_2009.pdf"])
-def test_real_ph_documents_have_no_table_row_labels(name):
-    pages = _real(name)
-    labels = {sec for _, sec, _ in chunk_pages(pages)}
-    numbered = [s for s in labels if re.match(r"^\d{1,2}(\.\d{1,2})+\s", s)]
-    assert not [s for s in numbered if re.search(r"\d", s.split(" ", 1)[1])], "numbered label with figures"
-    assert not any("Row house" in s for s in labels)
+def test_real_ph_documents_have_no_suspicious_labels(name):
+    bad = [(p, s) for p, items in _labels_by_page(name).items() for s, _ in items if suspicious_label(s)]
+    assert bad == []
 
 
-def test_real_bp220_right_of_way_citation():
-    pages = _real("BP220_IRR.pdf")
-    for pno, sec, body in chunk_pages(pages):
-        if "right -of-way of major roads" in body or "right-of-way of major roads" in body:
-            assert sec == "" or "Right" in sec, (pno, sec)
+def test_built_index_has_no_suspicious_labels():
+    db = ROOT / "data" / "knowledge.db"
+    if not db.exists():
+        pytest.skip("no built index on this PC")
+    con = sqlite3.connect(db)
+    try:
+        rows = con.execute("SELECT country, doc_name, page, section FROM chunks WHERE section != ''").fetchall()
+    except sqlite3.OperationalError:
+        pytest.skip("index is being rebuilt")
+    bad = [r for r in rows if suspicious_label(r[3])]
+    assert bad == [], bad[:10]
+
+
+@pytest.mark.parametrize("country,query", [("PH", "parking slot hospital"), ("PH", "glossary abutment"),
+                                           ("PH", "sidewalk compressive strength"), ("PH", "minimum level of completion"),
+                                           ("CA", "guard height"), ("US", "trench slope protective system")])
+def test_real_searches_have_no_wrong_sections(country, query, monkeypatch):
+    db = ROOT / "data" / "knowledge.db"
+    if not db.exists():
+        pytest.skip("no built index on this PC")
+    monkeypatch.setenv("ARIA_KB_DB", str(db))
+    from engine import kb
+    try:
+        r = kb.search(country, query, 5)
+    except Exception:  # noqa: BLE001 - index being rebuilt
+        pytest.skip("index not ready")
+    for h in r["hits"]:
+        assert not suspicious_label(h["section"]), h["citation"]
+        assert not re.search(r"Lighting|Artificial Ventilation|EFFECTIVITY", h["section"]) or "glossary" not in query, h

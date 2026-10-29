@@ -31,17 +31,6 @@ CREATE VIRTUAL TABLE IF NOT EXISTS chunks USING fts5(
   tokenize = 'porter unicode61 remove_diacritics 2');
 """
 
-# Lines that look like section headings in the supported documents.
-HEADING_RES = [
-    re.compile(r"^(§\s*\d{3,4}\.\d+[a-z]?)\s+(.{3,90})$"),                                      # OSHA § 1926.651
-    re.compile(r"^((?:SECTION|Section|SEC\.|Sec\.)\s+[\dIVXLC]+(?:[\.\-]\d+)*[A-Z]?)\.?\s*[-–:.]?\s*(.{0,90})$"),
-    re.compile(r"^((?:RULE|Rule|ARTICLE|Article|Art\.|CHAPTER|Chapter|CAPITOLO|Capitolo|PART|Part)\s+[\dIVXLC]+(?:\.\d+)*)\.?\s*[-–:.]?\s*(.{0,90})$"),
-    re.compile(r"^(\d{1,2}(?:\.\d{1,2}){1,6})\.?\s+([A-ZÀ-Ý][^\n]{2,90})$"),                     # 4.1.6.1.3 Copriferro
-    re.compile(r"^(\d{2,3}-\d+\.\d{2}[A-Z]?(?:\(\d+\))?)\s+(.{2,90})$"),                         # Caltrans 90-1.02B
-    re.compile(r"^([A-Z]\d(?:\.\d+){1,4})\s+([A-Z][^\n]{2,90})$"),                               # NCC A5.2 / NBC 9.10.1
-    re.compile(r"^(\d{1,2})\.\s+([A-Z][^\n]{2,60})$"),                                           # 6. Road Right-of-Way
-]
-
 STOP = set("""a an the of for to in on at by with and or is are be what which how does do say says about
 code codes standard standards minimum maximum requirement requirements required rule rules section please
 tell me show cite give from under any there this that it its as per according allowed allowable permitted
@@ -74,24 +63,38 @@ def connect() -> sqlite3.Connection:
     return con
 
 
-# Which HEADING_RES entries are bare numbers ("4.3 Row house") — these need extra checks,
-# because table rows often look exactly like numbered headings.
-NUMBERED = {3, 5, 6}
-SINGLE = 6  # "6. Road Right-of-Way": only short Title Case lines count (not list sentences)
-
-
-def _title_case_heading(title: str) -> bool:
-    if title.rstrip().endswith((".", ":", ";", ",")):
-        return False
-    words = title.split()
-    if not 1 <= len(words) <= 8:
-        return False
-    big = [w for w in words if len(re.sub(r"[^\w]", "", w)) >= 4]
-    return bool(big) and sum(1 for w in big if w[0].isupper()) / len(big) >= 0.6
-CONNECTORS = {"for", "of", "and", "or", "the", "with", "to", "in", "on", "by", "a", "an", "per", "cum", "e", "di"}
+# Section headings. A section name is shown in a citation ONLY when ARIA is sure; otherwise the citation is
+# "document, page N". Rules (v1.0.1, after review):
+#   - the heading line must match a named pattern below;
+#   - its title must look like a title (capital first letter, not a cross-reference such as
+#     "Section 1.3 of this Rule)" or "Article 3.4.4.1 , between ...", not a table cell, no figures for numbered ones);
+#   - a real sentence must follow within the next lines (a table row is followed by figures or more rows);
+#   - a numbered line followed by a sibling row ("4.1 Single" then "4.2 Duplex") is a table/list, not a heading;
+#   - "items" ("6. Road Right-of-Way"), ALL-CAPS lines (GLOSSARY, ANNEX ...) and Figure/Table captions only END
+#     the current section (the text after them is cited by page);
+#   - a section name is trusted for at most STALE_PAGES pages after its heading.
+HEADINGS = [
+    ("osha", re.compile(r"^(§\s*\d{3,4}\.\d+[a-z]?)\s+(.{3,90})$"), "keyword"),
+    ("section", re.compile(r"^((?:SECTION|Section|SEC\.|Sec\.)\s+[\dIVXLC]+(?:[\.\-]\d+)*[A-Z]?)\.?\s*[-–:.]?\s*(.{0,90})$"),
+     "keyword"),
+    ("rule", re.compile(r"^((?:RULE|Rule|CHAPTER|Chapter|CAPITOLO|Capitolo|PART|Part)\s+[\dIVXLC]+(?:\.\d+)*)\.?\s*[-–:.]?\s*(.{0,90})$"),
+     "keyword"),
+    ("caltrans", re.compile(r"^(\d{2,3}-\d+\.\d{2}[A-Z]?(?:\(\d+\))?)\s+(.{2,90})$"), "keyword"),
+    ("decimal", re.compile(r"^(\d{1,2}(?:\.\d{1,2}){1,6})\.?\s+(\S[^\n]{1,90})$"), "numbered"),
+    ("letter_decimal", re.compile(r"^([A-Z]\d(?:\.\d+){1,4})\.?\s+(\S[^\n]{1,90})$"), "numbered"),
+    ("item", re.compile(r"^(\d{1,2})\.\s+([A-Z][^\n]{2,60})$"), "item"),
+]
+DECIMAL = re.compile(r"^\s*(\d{1,2}(?:\.\d{1,2}){1,6})\.?\s+\S")
+CAPTION = re.compile(r"^(Figure|Fig\.|Table|Tabella|Tab\.|Annex|Appendix|Allegato)\s*[\dA-Z]", re.I)
+CAPS_WORDS = re.compile(r"^(GLOSSARY|ANNEX(ES)?|APPENDIX|APPENDICES|CERTIFICATION|REFERENCES|INDEX|FORMS?|"
+                        r"SCHEDULE|DEFINITION OF TERMS|ALLEGATO|APPENDICE)\b", re.I)
+CONNECTORS = {"for", "of", "and", "or", "the", "with", "to", "in", "on", "by", "a", "an", "per", "cum", "e", "di", "as",
+              "at", "from", "into", "than", "that", "which", "where", "when", "between", "under", "see", "also",
+              "shall", "must", "may", "will", "is", "are", "be", "was", "does", "do", "applies", "apply", "includes",
+              "include", "provides", "provide", "provided", "required", "requires", "except", "if", "not", "no"}
+UNITS_START = re.compile(r"^(MPa|GPa|kPa|kN|mm|cm|m|m2|m²|m3|kg|psi|ksi|lb|ft|in|%)\b")
 NUMERIC_LINE = re.compile(r"[\d\s.,:;%()\-–/x×]*(m|mm|cm|m2|m²|sq\.?\s?m|has?\.?|ha|%|kg|kn|mpa)?\.?", re.I)
-# A section label older than this many pages is no longer trusted (numbered / keyword headings).
-STALE_PAGES = {"numbered": 5, "keyword": 30}
+STALE_PAGES = 3
 
 
 def _table_like(following: list[str]) -> bool:
@@ -103,55 +106,106 @@ def _table_like(following: list[str]) -> bool:
     return numeric >= 3 or numeric / len(nxt) >= 0.5
 
 
-def _numbered_title_ok(title: str) -> bool:
-    if re.search(r"\d", title):  # "6.5 Optional 0.5 Optional 0.5", "1.2 Division A-2 ..." are table rows
+def _is_sentence(line: str) -> bool:
+    words = line.split()
+    return len(words) >= 6 and sum(1 for c in line if c.islower()) >= 10 and not NUMERIC_LINE.fullmatch(line.strip())
+
+
+def _body_follows(following: list[str], label: str, kind: str) -> bool:
+    """A real heading is followed by text. A table row is followed by figures or by its sibling row."""
+    nxt = [ln.strip() for ln in following if ln.strip()][:5]
+    if _table_like(nxt):
         return False
-    words = re.findall(r"[^\W\d_]+", title)
-    if not any(len(w) >= 3 for w in words):
+    depth = label.count(".")
+    for ln in nxt:
+        m = DECIMAL.match(ln)
+        if kind == "numbered" and m and m.group(1).count(".") == depth and not _is_sentence(ln):
+            return False  # "4.1 Single" then "4.2 Duplex": a list or table
+        if _is_sentence(ln):
+            return True
+    return False
+
+
+def _clean_title(title: str) -> str:
+    # keep the title only: "Right of Way to Public Road. - The owner or developer ..." -> "Right of Way to Public Road"
+    t = re.split(r"\.\s+[-–]?\s*|\s+[-–]\s+(?=[A-Z])", title, maxsplit=1)[0]
+    return t.strip(" .:-–")
+
+
+def _title_ok(title: str, kind: str) -> bool:
+    t = title.strip()
+    if not t or not (t[0].isupper() or t[0] in "ÀÈÉÌÒÙ"):
+        return False  # "of this Rule)", ", between the vestibule", "provides detailed information"
+    if t.count(")") > t.count("("):
+        return False  # "Rule VIII )"
+    if UNITS_START.match(t):
+        return False  # "MPa while roads may ..."
+    words = re.findall(r"[^\W\d_]+", t)
+    if not words or not any(len(w) >= 3 for w in words) or len(t.split()) > 14:
         return False
-    if title.rstrip().endswith((",", ";", "-", "–", "(", "/")):
+    if words[0].lower() in CONNECTORS or words[-1].lower() in CONNECTORS:
         return False
-    if words and words[-1].lower() in CONNECTORS:  # "Nursing homes for" — cut-off table text
+    if t.endswith((",", ";", "-", "–", "(", "/")):
         return False
+    if kind != "keyword" and re.search(r"\d", t):
+        return False  # "6.5 Optional 0.5 Optional 0.5", "1.2 Division A-2 ..."
     return True
 
 
-def _heading_kind(line: str, following: list[str] | None = None):
-    """Return (label, kind) for a section heading line, or None.
-
-    kind = "keyword" (SECTION / RULE / Article / § / Caltrans numbers) or "numbered" (4.1.6.1.3 Title).
-    Numbered headings are rejected when they look like a table row.
-    """
+def _is_boundary(line: str) -> bool:
     s = line.strip()
-    if len(s) < 4 or len(s) > 120 or re.search(r"\.{4,}", s):  # too short/long or a table-of-contents line
+    if not s or len(s) > 70:
+        return False
+    if CAPTION.match(s) or CAPS_WORDS.match(s):
+        return True
+    letters = [c for c in s if c.isalpha()]
+    words = s.split()
+    return (2 <= len(words) <= 8 and len(letters) >= 6 and not re.search(r"\d", s)
+            and sum(c.isupper() for c in letters) / len(letters) >= 0.8)
+
+
+def _heading_kind(line: str, following: list[str] | None = None):
+    """Return (label, kind) for a heading line, or None. kind: keyword | numbered | item | boundary."""
+    s = line.strip()
+    if len(s) < 4 or len(s) > 120 or re.search(r"\.{4,}", s):
         return None
-    for i, rx in enumerate(HEADING_RES):
+    for name, rx, kind in HEADINGS:
         m = rx.match(s)
         if not m:
             continue
-        label = m.group(1).strip()
-        title = (m.group(2) or "").strip(" .:-–")
-        if i in NUMBERED:
-            if not _numbered_title_ok(title):
-                return None
-            if i == SINGLE:
-                if not _title_case_heading(title):
-                    return None
-                # A boundary only: it ends the previous section, but "6. Road Right-of-Way" is an item number,
-                # not a section of the document, so the text after it is cited by document + page only.
-                if following is not None and _table_like(following):
-                    return None
-                return f"{label}. {title}".strip()[:120], "boundary"
-            if following is not None and _table_like(following):
-                return None
-            return f"{label} {title}".strip()[:120], "numbered"
-        return f"{label} {title}".strip()[:120], "keyword"
+        label = " ".join(m.group(1).split())
+        title = " ".join(_clean_title(m.group(2) or "").split())
+        if kind == "item":
+            ok = _title_ok(title, kind) and len(title.split()) <= 8 and not title.rstrip().endswith(".")
+            if ok and (following is None or not _table_like(following)):
+                return f"{label}. {title}", "item"
+            return None
+        if not _title_ok(title, kind):
+            return ("", "boundary") if _is_boundary(s) else None
+        if following is not None and not _body_follows(following, label, kind):
+            return None
+        return f"{label} {title}".strip()[:120], kind
+    if _is_boundary(s):
+        return "", "boundary"
     return None
 
 
 def _heading(line: str, following: list[str] | None = None):
     h = _heading_kind(line, following)
-    return h[0] if h else None
+    return h[0] if h and h[1] in ("keyword", "numbered") else None
+
+
+def suspicious_label(section: str) -> bool:
+    """Quality check used by the tests: a label that looks like a cross-reference or a table cell."""
+    if not section:
+        return False
+    parts = section.split(None, 1)
+    if parts[0] in ("SECTION", "Section", "SEC.", "Sec.", "RULE", "Rule", "CHAPTER", "Chapter", "PART", "Part", "Article", "§"):
+        parts = section.split(None, 2)[1:]
+    title = parts[1] if len(parts) > 1 else ""
+    if not title:
+        return True
+    return not _title_ok(title, "keyword") or ("Row house" in section)
 
 
 def extract_pages(path: Path) -> list[str]:
@@ -192,7 +246,7 @@ def chunk_pages(pages: list[str], max_chars: int = 1400):
 
     def label_for(pno):
         lab, hp, kind = current
-        if not lab or pno - hp > STALE_PAGES[kind]:
+        if not lab or pno - hp > STALE_PAGES:
             return ""
         return lab
 
@@ -209,7 +263,7 @@ def chunk_pages(pages: list[str], max_chars: int = 1400):
                 yield pno, buf_section, "\n".join(buf)
                 buf, size = [], 0
             if hk:
-                current = ("", pno, "keyword") if hk[1] == "boundary" else (hk[0], pno, hk[1])
+                current = ("", pno, hk[1]) if hk[1] in ("item", "boundary") else (hk[0], pno, hk[1])
                 if not buf:
                     buf_section = current[0]
             buf.append(line)
@@ -420,7 +474,8 @@ def search(country, query: str, limit: int = 5) -> dict:
         d = docs.get(r["doc_id"], {})
         sec = r["section"] or ""
         cite = f"{r['doc_name']}, {sec}, page {r['page']}" if sec else f"{r['doc_name']}, page {r['page']}"
-        out.append({"doc_id": r["doc_id"], "document": r["doc_name"], "section": sec, "citation": cite,
+        sure = bool(sec)
+        out.append({"doc_id": r["doc_id"], "document": r["doc_name"], "section": sec, "citation": cite, "section_sure": sure,
                     "page": r["page"], "snippet": r["snip"], "text": r["text"][:1500], "source": d.get("source", ""),
                     "score": round(-r["score"], 3), "match": match,
                     "coverage": 1.0 if match == "match: all words"

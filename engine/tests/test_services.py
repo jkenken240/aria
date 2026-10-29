@@ -143,7 +143,7 @@ class TestKB:
         from engine import kb
         pdf = tmp_env / "knowledge" / "us"
         pdf.mkdir()
-        _make_pdf(pdf / "test.pdf", ["§ 1926.651 Specific excavation requirements.", "Protective systems are required."])
+        _make_pdf(pdf / "test.pdf", ["§ 1926.651 Specific excavation requirements.", "Protective systems are required for every employee in an excavation."])
         docs = kb.build_index(progress=lambda m: None)
         assert docs and docs[0]["pages"] == 1
         assert kb.search("US", "protective systems")["hits"][0]["section"].startswith("§ 1926.651")
@@ -160,7 +160,8 @@ class TestKB:
 
     def test_long_page_chunking(self):
         from engine.kb import chunk_pages
-        page = "SECTION 1. A\n" + ("word " * 100 + "\n") * 10 + "SECTION 2. B\nmore text\n"
+        page = ("SECTION 1. Alpha\n" + ("word " * 100 + "\n") * 10 +
+                "SECTION 2. Beta\nmore text follows here in a normal sentence form\n")
         chunks = list(chunk_pages([page], max_chars=600))
         assert len(chunks) > 2
         assert chunks[-1][1].startswith("SECTION 2")

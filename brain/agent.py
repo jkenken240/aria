@@ -180,7 +180,10 @@ class Agent:
         # A tool was used if it ran, or if the engine rejected the input (the brain then explains the error).
         made_calc = any(c["type"] == "calc" or (c["type"] == "error" and c.get("tool") in CALC_TOOLS)
                         for c in ctx.cards)
-        if guard.is_calc_request(user_text) and not made_calc and "?" not in reply:
+        # A question back to the user ("Which thickness?") is fine — but only if it ends with "?" and carries
+        # no number that did not come from the user ("3.8 m3. Anything else?" is a missed step).
+        asks_back = reply.rstrip().endswith("?") and not self._unverified(s, ctx, user_text, reply)
+        if guard.is_calc_request(user_text) and not made_calc and not asks_back:
             hint = guard.suggest_tool(user_text)
             which = (f"Call the tool '{hint[0]}' now (example input: {hint[1]}), using the user's own sizes and units. "
                      if hint else "Call the correct tool now, with every dimension and its unit. ")
@@ -224,8 +227,9 @@ class Agent:
                 return "\n\n".join(t for t in texts if t.strip()) or "Done."
             results = []
             for c in r.tool_calls:
-                errs = check_call(BRAIN_TOOLS, c["name"], coerce_args(BRAIN_TOOLS.get(c["name"], {}).get("schema", {}),
-                                                                      c.get("input") or {}))
+                raw = c.get("input") or {}
+                args = coerce_args(BRAIN_TOOLS[c["name"]]["schema"], raw) if c["name"] in BRAIN_TOOLS and isinstance(raw, dict) else raw
+                errs = check_call(BRAIN_TOOLS, c["name"], args)  # the same args are checked and run
                 if errs:
                     # Invalid call: do not run it; tell the model exactly what is wrong so it can fix it.
                     ctx.invalid_calls += 1
@@ -233,7 +237,7 @@ class Agent:
                                ". Fix the call and try again.")
                     results.append({"id": c["id"], "name": c["name"], "content": content, "is_error": True})
                     continue
-                content, is_err = call_tool(ctx, c["name"], c.get("input") or {})
+                content, is_err = call_tool(ctx, c["name"], args)
                 results.append({"id": c["id"], "name": c["name"], "content": content, "is_error": is_err})
             s.history.append({"role": "tool", "results": results})
             if ctx.invalid_calls > MAX_RETRIES:

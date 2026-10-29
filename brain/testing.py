@@ -38,7 +38,7 @@ def scripted(system, history, tools):
                             v = json.loads(r["content"])["values"].get("volume_with_waste_m3")
                             if v is not None:
                                 return _call("unit_convert", {"value": v, "from": "m3", "to": "yd3"})
-            return Reply(text="Which value should I convert? Please run a calculation first.")
+            return Reply(text="Please run a calculation first. Which value should I convert?")
         if "rebar" in t:
             return _call("rebar_weight", {"bars": [{"diameter": "12 mm", "count": 50, "length": "6 m"},
                                                    {"diameter": "16 mm", "count": 30, "length": "6 m"}]})

@@ -7,7 +7,7 @@ Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.
 | Test group | Result |
 |---|---|
 | Golden tests (`test_cases/golden_tests.json`) — 14 calculations + 6 bad inputs | **20 / 20 pass** |
-| Python tests (engine + brain, all) | **338 pass, 0 fail** |
+| Python tests (engine + brain, all) | **354 pass, 0 fail** |
 | Code coverage (engine + brain, test files not counted) | **97 %** (goal: 90 %) |
 | Behavior tests BT-01 to BT-06 with a fake (mocked) AI | **all pass** |
 | Desktop end-to-end tests (Playwright, real app + real engine) | **15 / 15 pass** |
@@ -17,15 +17,23 @@ Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.
 
 ## New in 1.0.1
 
-**Citations (`engine/tests/test_citations.py`, 11 tests).** Text copied in the layout of the pages that showed the
-bug (BP 220 IRR p.25–26: "4.3 Row house" followed by a column of figures; PD 1096 IRR parking table rows such as
-"1.2 Division A-2 …" and "6.5 Optional 0.5 Optional 0.5"). Checks: table rows are never section names; real headings
-still work (NTC 4.1.6.1.3, NBC 9.8.8.3, OSHA § 1926.652, SECTION/RULE); an old section label (more than 5 pages back)
-is dropped; a citation without a sure section reads "document, page N". The same checks also run on the real
-PH PDFs on this PC (BP 220, PD 1096, PD 957): **0 numbered labels with figures** remain. In the full rebuilt
-library, 10 % of text parts are cited by document + page only.
+**Citations (`engine/tests/test_citations.py`, 25 tests).** Text copied in the layout of the pages that showed
+the bugs, and the same checks on the real PH PDFs and on the full built library:
+- table rows are never section names ("4.3 Row house", "4.1 Single", "1.2 Division A-2 …", "6.5 Optional 0.5 …",
+  "20.7 MPa while roads …");
+- cross-references are never section names ("Section 1.3 of this Rule)", "Rule VIII )", "Section 401 of the Code …",
+  "Article 3.4.4.1 , between …", "Section 4 provides …");
+- a section name is only trusted for 3 pages, and GLOSSARY / ANNEX / Figure / Table lines end it
+  (the PD 1096 glossary, p.249–261, is cited by page only);
+- real headings still work (NTC 4.1.6.1.3, NBC 9.8.8.3, OSHA § 1926.652, PD 1096 SECTION 701, PD 957 SEC. 29).
 
-**Brain reliability (`brain/tests/test_reliability.py`, 26 tests).** With a fake AI:
+**Library audit** (`scripts/citation_audit.py` on the full rebuilt library, 26,244 text parts):
+**0 suspicious section names**. 42 % of text parts are cited by document + page only, because ARIA was not sure of
+the section. The searches that showed the bugs ("parking slot hospital", "glossary abutment",
+"sidewalk compressive strength", "minimum level of completion", "guard height", "trench slope") now give either a
+correct section or document + page only.
+
+**Brain reliability (`brain/tests/test_reliability.py`, 28 tests).** With a fake AI:
 - every tool call is checked against the tool's rules before it runs (missing or unknown names, wrong types,
   values not allowed); a wrong call is not run and the AI is told exactly what to fix;
 - wrong tool input 3 times → clear message "ARIA could not finish this request…";
@@ -33,7 +41,9 @@ library, 10 % of text parts are cited by document + page only.
   still no tool → clear message, and the unchecked number is not shown;
 - numbers not from the engine → retry; still there → a clear warning at the top of the answer;
 - a section not from the library → retry;
-- asking the user for a missing size, or an engine error message, is not counted as a missed step.
+- asking the user for a missing size (a question with no new numbers), or an engine error message, is not
+  counted as a missed step; "3.8 m³. Anything else?" is a missed step;
+- the arguments that were checked are exactly the arguments that run.
 
 **Live check after the change.** 9/9 tools pass with Ollama. Curb and gutter needed 2 corrections and formwork 1;
 unit conversion gave the right result card but its text kept an unchecked number, so ARIA showed the warning.

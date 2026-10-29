@@ -39,7 +39,7 @@ Screenshots: see `docs/screenshots/` (for example `02-chat-calculation.png`, `03
 ## 2. Test results
 
 - Golden tests: **20 / 20** pass.
-- Python tests: **338** pass, 0 fail. Code coverage **97 %** (goal 90 %).
+- Python tests: **354** pass, 0 fail. Code coverage **97 %** (goal 90 %).
 - Desktop end-to-end tests: **15 / 15** pass.
 - Live chat with the Ollama brain, one message per tool: **9 / 9** pass.
 - Installer test: pass.
@@ -52,8 +52,9 @@ Details: `TEST_REPORT.md`.
    Claude first and Ollama if Claude fails.
 2. **No documents for Australia (AU) and the UAE (AE).** Their websites block automatic download or need a login.
    ARIA answers "Not in my library for AU/AE" until you add the PDFs.
-3. **Some citations show only document + page.** This is on purpose (v1.0.1): about 1 in 10 library sections has
-   no certain section name, so ARIA does not guess one. Open the page to see the heading.
+3. **Many citations show only document + page.** This is on purpose (v1.0.1): when ARIA is not sure of the section
+   name (42 % of library text), it does not guess one. The app says "section not sure — check the page".
+   A check of the whole library found 0 suspicious section names.
 4. **The local AI (llama3.1) is small.** It sometimes misses a tool call. ARIA now catches this and asks it to
    correct itself (in the last live check, 2 of 9 tools needed a correction and then passed). If it still fails,
    you get a clear message, never an unchecked number. Claude should need fewer corrections.
