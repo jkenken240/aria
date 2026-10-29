@@ -432,3 +432,13 @@ def test_every_tool_through_chat(tmp_env, case):
         if not isinstance(v, (list, dict)):
             assert res["values"][k] == v, k
     assert out["unverified_numbers"] == []
+
+
+def test_coerce_list_text_from_small_models():
+    from brain.tools import coerce_args
+    from engine.calcs import CALC_TOOLS
+    s = CALC_TOOLS["earthworks_average_end_area"]["schema"]
+    out = coerce_args(s, {"stations": "[0, 20, 40]", "cut_areas": "1, 2, 3", "station_unit": "m", "fill_areas": "x"})
+    assert out["stations"] == [0, 20, 40] and out["cut_areas"] == ["1", "2", "3"] and out["fill_areas"] == "x"
+    r = coerce_args(CALC_TOOLS["rebar_weight"]["schema"], {"bars": '[{"diameter": "12 mm", "count": 1, "length": "6 m"}]'})
+    assert r["bars"][0]["count"] == 1

@@ -1,0 +1,125 @@
+{
+  "brain": "Ollama (llama3.1, local)",
+  "cases": [
+    {
+      "tool": "concrete_volume",
+      "message": "Compute concrete for a 6 x 4 m slab, 150 mm thick, add 5% waste.",
+      "tools_called": [
+        "concrete_volume"
+      ],
+      "value": 3.78,
+      "expected": 3.78,
+      "ok": true,
+      "seconds": 55.0,
+      "unverified_numbers": [],
+      "errors": []
+    },
+    {
+      "tool": "earthworks_average_end_area",
+      "message": "Earthworks by average end area: stations 0, 20, 40, 60 m; cut areas 12.5, 15, 9.5, 0 m2; fill areas 0, 2, 4, 6.5 m2.",
+      "tools_called": [
+        "earthworks_average_end_area"
+      ],
+      "value": 615.0,
+      "expected": 615.0,
+      "ok": true,
+      "seconds": 44.1,
+      "unverified_numbers": [],
+      "errors": []
+    },
+    {
+      "tool": "earthworks_prismoidal",
+      "message": "Prismoidal volume: length 40 m, end areas 12.5 m2 and 9.5 m2, mid area 15 m2.",
+      "tools_called": [
+        "earthworks_prismoidal"
+      ],
+      "value": 546.667,
+      "expected": 546.667,
+      "ok": true,
+      "seconds": 34.4,
+      "unverified_numbers": [],
+      "errors": []
+    },
+    {
+      "tool": "trench",
+      "message": "Trench 50 m long, 0.9 m wide, 1.5 m deep with a 600 mm pipe, no bedding. Excavation and backfill?",
+      "tools_called": [
+        "trench"
+      ],
+      "value": 53.363,
+      "expected": 53.363,
+      "ok": true,
+      "seconds": 30.1,
+      "unverified_numbers": [],
+      "errors": []
+    },
+    {
+      "tool": "pavement",
+      "message": "Concrete road pavement 100 m long, 6 m wide, 200 mm thick on 150 mm base course.",
+      "tools_called": [
+        "pavement"
+      ],
+      "value": 120.0,
+      "expected": 120.0,
+      "ok": true,
+      "seconds": 31.7,
+      "unverified_numbers": [],
+      "errors": []
+    },
+    {
+      "tool": "curb_and_gutter",
+      "message": "Curb and gutter on both sides of a 100 m road.",
+      "tools_called": [
+        "curb_and_gutter"
+      ],
+      "value": 200.0,
+      "expected": 200.0,
+      "ok": true,
+      "seconds": 22.7,
+      "unverified_numbers": [],
+      "errors": []
+    },
+    {
+      "tool": "rebar_weight",
+      "message": "Rebar weight: 50 bars of 12 mm x 6 m and 30 bars of 16 mm x 6 m.",
+      "tools_called": [
+        "rebar_weight"
+      ],
+      "value": 551.111,
+      "expected": 551.111,
+      "ok": true,
+      "seconds": 75.4,
+      "unverified_numbers": [],
+      "errors": []
+    },
+    {
+      "tool": "formwork_area",
+      "message": "Formwork for a 6 x 4 m slab, 150 mm thick, including edges.",
+      "tools_called": [
+        "formwork_area"
+      ],
+      "value": 27.0,
+      "expected": 27.0,
+      "ok": true,
+      "seconds": 44.6,
+      "unverified_numbers": [],
+      "errors": []
+    },
+    {
+      "tool": "unit_convert",
+      "message": "Convert 120 m3 to cubic yards.",
+      "tools_called": [
+        "unit_convert"
+      ],
+      "value": 156.954,
+      "expected": 156.954,
+      "ok": true,
+      "seconds": 22.7,
+      "unverified_numbers": [
+        "1.30795"
+      ],
+      "errors": []
+    }
+  ],
+  "passed": 9
+}

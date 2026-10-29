@@ -43,9 +43,28 @@ class Context:
 
 
 # ------------------------------------------------------------------ handlers
+def coerce_args(schema: dict, args: dict) -> dict:
+    """Small local models often send a list or object as JSON text ("[0, 20, 40]").
+    Turn such text back into a real list/object when the schema expects one. Nothing else is changed."""
+    props = schema.get("properties", {})
+    out = dict(args)
+    for k, v in args.items():
+        want = props.get(k, {}).get("type")
+        if want in ("array", "object") and isinstance(v, str):
+            try:
+                parsed = json.loads(v)
+            except ValueError:
+                parsed = None
+            if want == "array" and parsed is None and "," in v:
+                parsed = [x.strip() for x in v.strip("[] ").split(",") if x.strip()]
+            if (want == "array" and isinstance(parsed, list)) or (want == "object" and isinstance(parsed, dict)):
+                out[k] = parsed
+    return out
+
+
 def _calc_handler(name):
     def handler(ctx: Context, args: dict):
-        args = dict(args or {})
+        args = coerce_args(CALC_TOOLS[name]["schema"], dict(args or {}))
         if name not in ("unit_convert", "cost_estimate") and "units" not in args and ctx.session.units:
             args["units"] = ctx.session.units
         if name == "cost_estimate":
