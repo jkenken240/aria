@@ -24,7 +24,7 @@ def _dec(x) -> Decimal:
     if isinstance(x, Decimal):
         return x
     if isinstance(x, float):
-        return Decimal(repr(x))
+        return Decimal(repr(float(x)))
     return Decimal(str(x))
 
 

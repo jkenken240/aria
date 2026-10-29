@@ -8,11 +8,13 @@
       "issuer": "DPWH",
       "covers": "Building permits, occupancy, setbacks, light and ventilation, structural and site rules",
       "free": "yes",
-      "url": "https://www.dpwh.gov.ph/DPWH/files/nbc/IRR.pdf",
+      "url": "https://dpwh.gov.ph/DPWH/files/nbc/IRR.pdf",
       "page_url": "https://dpwh.gov.ph/DPWH/nbc",
       "file": "PD1096_IRR_2005.pdf",
-      "status": "download failed",
-      "error": "server did not return a PDF (got 212 bytes, starts b'<html'); probably blocked or needs a browser"
+      "status": "downloaded",
+      "sha256": "3ef79ba604db453ee7e736f1fb49745d6a30f6c75715014d335089e5542eb679",
+      "size_bytes": 112085493,
+      "downloaded_at": "2026-10-30T01:36:45"
     },
     {
       "id": "PH-NBC-LAW",
@@ -168,10 +170,13 @@
       "covers": "Model building code (Parts 1–10)",
       "free": "yes",
       "url": "https://publications.gc.ca/collections/collection_2022/cnrc-nrc/NR24-28-2020-eng.pdf",
+      "prime_url": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2022%2Fcnrc-nrc%2FNR24-28-2020-eng.pdf",
       "page_url": "https://nrc.canada.ca/en/certifications-evaluations-standards/codes-canada/codes-canada-publications/national-building-code-canada-2020",
       "file": "NBC2020.pdf",
-      "status": "download failed",
-      "error": "server did not return a PDF (got 18533 bytes, starts b'<!DOC'); probably blocked or needs a browser"
+      "status": "downloaded",
+      "sha256": "a34fe0a2bcd843f426bc6108ccfed9859d30efcd1d0212531b695322bdc3ef9d",
+      "size_bytes": 24528397,
+      "downloaded_at": "2026-10-30T01:37:07"
     },
     {
       "id": "CA-OPSS",
@@ -275,7 +280,7 @@
       "issuer": "Dubai Municipality",
       "covers": "Building design and construction in Dubai",
       "free": "yes",
-      "url": "https://www.dm.gov.ae/wp-content/uploads/2021/12/Dubai%20Building%20Code_English_2021%20Edition_compressed.pdf",
+      "url": "https://dm.gov.ae/wp-content/uploads/2021/12/Dubai%20Building%20Code_English_2021%20Edition_compressed.pdf",
       "alt_url": "https://u.ae/-/media/Documents-2023/Dubai-Building-Code_English_2021-Edition_compressed-(1).pdf",
       "page_url": "https://www.dm.gov.ae/business/dubai-building-code/",
       "file": "Dubai_Building_Code_2021.pdf",

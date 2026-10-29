@@ -19,11 +19,19 @@ KNOW = ROOT / "knowledge"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 
 
-def _curl(url: str, out: Path) -> tuple[bool, str]:
+def _curl(url: str, out: Path, prime: str = "") -> tuple[bool, str]:
+    """Download url to out. `prime` = a page to visit first (sets the cookie some archives need)."""
     tmp = out.with_suffix(out.suffix + ".part")
+    jar = out.with_suffix(".cookies")
+    extra = ["-c", str(jar), "-b", str(jar)]
     try:
-        r = subprocess.run(["curl", "-sSL", "--fail", "-A", UA, "--max-time", "600", "--retry", "2",
+        if prime:
+            subprocess.run(["curl", "-sSL", "-A", UA, "--max-time", "60", *extra, "-o", "nul" if sys.platform == "win32" else "/dev/null",
+                            prime], capture_output=True, timeout=90)
+            extra += ["-e", prime]
+        r = subprocess.run(["curl", "-sSL", "--fail", "-A", UA, "--max-time", "600", "--retry", "2", *extra,
                             "-o", str(tmp), url], capture_output=True, text=True, timeout=700)
+        jar.unlink(missing_ok=True)
     except subprocess.TimeoutExpired:
         tmp.unlink(missing_ok=True)
         return False, "timeout"
@@ -65,7 +73,7 @@ def main(only: list[str] | None = None) -> int:
             if dest.exists() and dest.read_bytes()[:4] == b"%PDF":
                 ok, msg = True, "already downloaded"
             else:
-                ok, msg = _curl(s["url"], dest)
+                ok, msg = _curl(s["url"], dest, s.get("prime_url", ""))
                 if not ok and s.get("alt_url"):
                     ok, msg2 = _curl(s["alt_url"], dest)
                     msg = msg2 if ok else f"{msg}; alt: {msg2}"

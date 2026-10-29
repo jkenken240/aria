@@ -1,0 +1,108 @@
+"""Safety checks around the LLM: code-question detection, country detection, number verification."""
+from __future__ import annotations
+
+import json
+import re
+
+CODE_WORDS = re.compile(
+    r"\b(code|codes|clause|clauses|section|sections|standard|standards|regulation|regulations|irr|nbc|ncc|ntc|"
+    r"circolare|osha|cfr|by-?laws?|setbacks?|right[- ]of[- ]way|row|permit|permits|specification|specifications|"
+    r"cite|citation|require|requires|required|requirement|requirements|allowed|allowable|minimum|maximum|"
+    r"what does the law|legal)\b", re.I)
+CALC_WORDS = re.compile(
+    r"\b(compute|calculate|calc|how much|how many|volume|volumes|quantity|quantities|takeoff|take-off|estimate|"
+    r"convert|conversion|weight|weigh|area of|cost|price|excel|export|dxf|csv|trench|formwork|rebar)\b", re.I)
+DIM_WITH_UNIT = re.compile(r"\d+(?:\.\d+)?\s*(?:m|mm|cm|ft|in|m2|m3|ft2|ft3|yd3|kg|lb)\b", re.I)
+
+COUNTRY_PATTERNS = [
+    ("PH", r"\b(philippines?|philippine|filipino|pd ?957|pd ?1096|bp ?220|dpwh)\b"),
+    ("AU", r"\b(australia|australian|ncc|austroads|nsw)\b"),
+    ("CA", r"\b(canada|canadian|nbc canada|ontario|opss)\b"),
+    ("US", r"\b(united states|usa|u\.s\.|american|osha|caltrans|fhwa)\b|\bUS\b"),
+    ("AE", r"\b(uae|u\.a\.e\.|emirates|dubai|abu dhabi)\b"),
+    ("IT", r"\b(italy|italia|italian|ntc|circolare)\b"),
+]
+ONLY_COUNTRY = re.compile(r"^\s*(?:it'?s\s+|for\s+|in\s+|the\s+)?(ph|au|ca|us|ae|it|uae|philippines|australia|canada|"
+                          r"united states|usa|italy|dubai|emirates)\s*[.!]?\s*$", re.I)
+ONLY_MAP = {"ph": "PH", "au": "AU", "ca": "CA", "us": "US", "ae": "AE", "it": "IT", "uae": "AE", "philippines": "PH",
+            "australia": "AU", "canada": "CA", "united states": "US", "usa": "US", "italy": "IT", "dubai": "AE",
+            "emirates": "AE"}
+
+
+def is_code_question(text: str) -> bool:
+    if not CODE_WORDS.search(text):
+        return False
+    if CALC_WORDS.search(text) or DIM_WITH_UNIT.search(text):
+        return False
+    return True
+
+
+def detect_country(text: str) -> str | None:
+    found = []
+    for code, pat in COUNTRY_PATTERNS:
+        flags = 0 if code == "US" else re.I
+        if code == "US":
+            if re.search(r"\b(united states|usa|u\.s\.|american|osha|caltrans|fhwa)\b", text, re.I) or re.search(r"\bUS\b", text):
+                found.append(code)
+        elif re.search(pat, text, flags):
+            found.append(code)
+    return found[0] if len(found) == 1 else None
+
+
+def only_country(text: str) -> str | None:
+    m = ONLY_COUNTRY.match(text)
+    return ONLY_MAP[m.group(1).lower()] if m else None
+
+
+# ------------------------------------------------------------------ numbers
+NUM = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)*")
+
+
+def _tokens(text: str) -> list[str]:
+    return [m.group(0).rstrip(".,") for m in NUM.finditer(text)]
+
+
+def _as_float(tok: str):
+    t = tok.replace(",", "")
+    if t.count(".") > 1:
+        return None
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+
+def allowed_numbers(*sources) -> tuple[set[float], set[str]]:
+    floats, strings = set(), set()
+    for s in sources:
+        text = s if isinstance(s, str) else json.dumps(s, ensure_ascii=False, default=str)
+        for t in _tokens(text):
+            strings.add(t)
+            f = _as_float(t)
+            if f is not None:
+                floats.add(round(f, 6))
+    return floats, strings
+
+
+def unverified_numbers(reply: str, floats: set[float], strings: set[str]) -> list[str]:
+    """Numbers in the reply that are not in the user message, tool inputs/outputs or citations."""
+    bad = []
+    for t in _tokens(reply):
+        if t in strings:
+            continue
+        f = _as_float(t)
+        if f is None:  # section-like 4.1.6.1.3 not found in sources
+            bad.append(t)
+            continue
+        if f.is_integer() and f < 10:  # list markers, "2 sides", "1 item" etc.
+            continue
+        if any(abs(f - a) < 1e-9 or (a != 0 and abs(f - a) / abs(a) < 1e-9) for a in floats):
+            continue
+        # 3.78 vs 3.780 etc. is covered by float compare; a percentage of an allowed number is not allowed.
+        bad.append(t)
+    seen, out = set(), []
+    for b in bad:
+        if b not in seen:
+            seen.add(b)
+            out.append(b)
+    return out
