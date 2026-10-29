@@ -177,7 +177,7 @@ def find_dim(inp: dict, name: str, kind: str = "length", aliases=()):
         if nm in inp and inp[nm] is not None:
             v, u = _parse_value_unit(inp[nm], nm)
             if UNITS[u][0] != kind:
-                raise ARIAError(f"{nm} must be a {kind}, got unit '{u}'")
+                raise ARIAError(f"{nm} needs a {kind} unit, got '{u}'")
             return v, u, nm
     return None
 
