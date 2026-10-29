@@ -32,3 +32,4 @@ engine/build/
 test-results/
 playwright-report/
 *.part
+install-test/

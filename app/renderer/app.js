@@ -474,7 +474,7 @@ async function renderProject() {
     <label class="field-inline">Units <select id="pd-units">${['metric', 'imperial'].map((u) => `<option ${u === p.units ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
     <button id="pd-save" class="small">Save</button></div>
     <div class="sec-title">Calculations in this project (${results.length})</div>
-    <div data-testid="project-results">${results.map((r) => `<div class="pitem"><div><b>${esc(r.title)}</b><div class="small muted">${esc((r.outputs || []).slice(0, 4).map((o) => `${o.name} = ${typeof o.value === 'number' ? fmtNum(o.value, o.unit) : o.value} ${o.unit}`).join(' · '))}</div></div><button class="small danger" data-rm="${esc(r.id)}">Remove</button></div>`).join('') || '<p class="muted">Nothing yet. Use “＋ Add to project” on any result.</p>'}</div>
+    <div class="plist" data-testid="project-results">${results.map((r) => `<div class="pitem"><div><b>${esc(r.title)}</b><div class="small muted">${esc((r.outputs || []).slice(0, 4).map((o) => `${o.name} = ${typeof o.value === 'number' ? fmtNum(o.value, o.unit) : o.value} ${o.unit}`).join(' · '))}</div></div><button class="small danger" data-rm="${esc(r.id)}">Remove</button></div>`).join('') || '<p class="muted">Nothing yet. Use “＋ Add to project” on any result.</p>'}</div>
     <h4>Estimate</h4>
     <div class="row-form">
       <label class="field-inline">Contingency % <input id="pe-cont" type="number" step="any" value="${est.contingency_pct != null ? est.contingency_pct : 10}" style="width:80px" data-testid="pe-cont"></label>

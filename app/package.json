@@ -20,5 +20,49 @@
   "allowScripts": {
     "electron@37.10.3": true,
     "electron-winstaller@5.4.0": true
+  },
+  "build": {
+    "appId": "com.jkenken240.aria",
+    "productName": "ARIA",
+    "copyright": "John Kenneth Guiñez",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../engine/dist/aria-engine",
+        "to": "engine"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ARIA",
+      "artifactName": "ARIA-Setup-${version}.exe",
+      "uninstallDisplayName": "ARIA"
+    }
   }
 }
