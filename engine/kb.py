@@ -291,10 +291,21 @@ def _terms(query: str, country: str) -> list[str]:
     return [t for g in _groups(query, country) for t in g]
 
 
+SUFFIXES = ("ations", "ation", "ingly", "edly", "ings", "ing", "ies", "ied", "ed", "es", "s", "e")
+
+
+def _stem(w: str) -> str:
+    """Small suffix stripper (slope ~ sloping, guards ~ guard; cover is not covenant)."""
+    w = _fold(w)
+    for suf in SUFFIXES:
+        if w.endswith(suf) and len(w) - len(suf) >= 3:
+            return w[: -len(suf)]
+    return w
+
+
 def _coverage(text: str, groups: list[list[str]]) -> float:
-    t = _fold(text)
-    # compare word stems roughly the way the porter tokenizer does (slope ~ sloping, guards ~ guard)
-    hit = sum(1 for g in groups if any(re.search(r"\b" + re.escape(_fold(w)[:max(4, len(w) - 2)]), t) for w in g))
+    words = {_stem(x) for x in re.findall(r"[\wÀ-ÿ]+", text)}
+    hit = sum(1 for g in groups if any(_stem(w) in words for w in g))
     return hit / len(groups)
 
 
@@ -332,7 +343,8 @@ def search(country, query: str, limit: int = 5) -> dict:
         out.append({"doc_id": r["doc_id"], "document": r["doc_name"], "section": r["section"] or "(section not detected)",
                     "page": r["page"], "snippet": r["snip"], "text": r["text"][:1500], "source": d.get("source", ""),
                     "score": round(-r["score"], 3), "match": match,
-                    "coverage": round(_coverage(f"{r['doc_name']} {r['section']} {r['text']}", groups), 2)})
+                    "coverage": 1.0 if match == "match: all words"
+                    else round(_coverage(f"{r['doc_name']} {r['section']} {r['text']}", groups), 2)})
     return {"country": country, "query": query, "terms": [t for g in groups for t in g], "found": bool(out), "hits": out,
             "documents_in_library": len(docs),
             "message": "" if out else f"Not in my library for {country}."}

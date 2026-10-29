@@ -8,15 +8,21 @@ import re
 CODE_WORDS = re.compile(
     r"\b(code|codes|clause|clauses|section|sections|standard|standards|regulation|regulations|irr|nbc|ncc|ntc|"
     r"circolare|osha|cfr|by-?laws?|setbacks?|right[- ]of[- ]way|permit|permits|specification|specifications|"
-    r"cite|citation|per code|according to|what does the law|legal|mandatory)\b", re.I)
-# Weak words: a code question only when no size with a unit is given ("minimum cover" vs "minimum 6 m slab").
+    r"cite|citation|per code|according to|what does the law|legal|mandatory|"
+    r"pd ?957|pd ?1096|bp ?220|dpwh|caltrans|austroads|opss|eurocode)\b", re.I)
+# Weak words: "minimum/maximum/allowed/required".
 WEAK_CODE_WORDS = re.compile(
-    r"\b(require|requires|required|requirement|requirements|allowed|allowable|permitted|minimum|maximum|min\.|max\.)\b",
+    r"\b(require|requires|required|requirement|requirements|allowed|allowable|permitted|minimum|maximum|min\.|max\.)",
     re.I)
-# Words that mean "do a calculation" (a code question never needs these).
-CALC_WORDS = re.compile(
-    r"\b(compute|calculate|calc|how much|how many|quantity of|quantities|takeoff|take-off|estimate|"
-    r"convert|conversion|volume of|area of|weight of|cost of|price of|excel|export|dxf|csv)\b", re.I)
+# Topics that are code limits even when a size is given ("maximum slope for a 1.5 m deep trench").
+CODE_TOPICS = re.compile(
+    r"\b(slope|sloping|shoring|benching|cover|spacing|clearance|setback|headroom|lot|frontage|easement|"
+    r"right[- ]of[- ]way|guard|railing|riser|tread|ramp)", re.I)
+# Action verbs: the user wants a calculation, not a code answer.
+ACTION_WORDS = re.compile(
+    r"\b(compute|calculate|calc|how much|how many|takeoff|take-off|estimate|convert|conversion|export|excel|"
+    r"dxf|csv)\b", re.I)
+CALC_WORDS = ACTION_WORDS  # kept for older imports
 CLAUSE_LIKE = re.compile(r"\b(Section|Sec\.|SEC\.|Clause|Article|Art\.|Rule|Table|Paragraph|Para\.)\s*[\dIVXLC]+[\d.\-A-Za-z]*|§\s*\d", re.I)
 DIM_WITH_UNIT = re.compile(r"\d+(?:\.\d+)?\s*(?:m|mm|cm|ft|in|m2|m3|ft2|ft3|yd3|kg|lb)\b", re.I)
 
@@ -36,11 +42,21 @@ ONLY_MAP = {"ph": "PH", "au": "AU", "ca": "CA", "us": "US", "ae": "AE", "it": "I
 
 
 def is_code_question(text: str) -> bool:
-    if CALC_WORDS.search(text):
-        return False
+    """True when the message asks what a code / standard says.
+
+    Order: strong code words win (unless the user clearly asks for a calculation with sizes);
+    then 'minimum/maximum/required' questions about a code topic; then other 'minimum/maximum'
+    questions without sizes. Plain calculations are never code questions.
+    """
+    action = bool(ACTION_WORDS.search(text))
+    dims = bool(DIM_WITH_UNIT.search(text))
     if CODE_WORDS.search(text):
-        return True
-    return bool(WEAK_CODE_WORDS.search(text)) and not DIM_WITH_UNIT.search(text)
+        return not (action and dims)
+    if action:
+        return False
+    if WEAK_CODE_WORDS.search(text):
+        return bool(CODE_TOPICS.search(text)) or not dims
+    return False
 
 
 def detect_country(text: str) -> str | None:

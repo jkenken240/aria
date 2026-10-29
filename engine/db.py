@@ -48,6 +48,15 @@ class DB:
             if not self.con.execute("SELECT 1 FROM unit_prices LIMIT 1").fetchone():
                 self.load_sample_prices()
 
+    def close(self):
+        try:
+            self.con.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+    def __del__(self):
+        self.close()
+
     # ------------------------------------------------------------ prices
     def load_sample_prices(self, path: Path | None = None) -> int:
         """Reset prices to the sample files (Ken's sample + ARIA-generated extras such as asphalt)."""

@@ -33,7 +33,7 @@ function engineCommand() {
 }
 
 function engineEnv() {
-  const env = { ...process.env, ARIA_PORT: String(port), ARIA_TOKEN: token, PYTHONUTF8: '1' };
+  const env = { ...process.env, ARIA_PORT: String(port), ARIA_TOKEN: token, PYTHONUTF8: '1', OPENBLAS_NUM_THREADS: '1', OMP_NUM_THREADS: '1' };
   if (app.isPackaged) {
     const ud = app.getPath('userData');
     env.ARIA_DATA_DIR = env.ARIA_DATA_DIR || path.join(ud, 'data');

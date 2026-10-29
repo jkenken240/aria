@@ -54,6 +54,9 @@ class Agent:
 
     # ------------------------------------------------------------ brains
     def brains(self):
+        if os.environ.get("ARIA_TEST_BRAIN") == "scripted":  # end-to-end tests only
+            from .testing import test_brain
+            return [test_brain()], None
         pref = (self.db.settings().get("brain") or "auto") if self.db else "auto"
         claude, ollama = ClaudeLLM(), OllamaLLM()
         order = {"claude": [claude, ollama], "ollama": [ollama, claude]}.get(pref, [claude, ollama])

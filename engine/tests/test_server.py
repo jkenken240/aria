@@ -15,6 +15,7 @@ def client(tmp_env, monkeypatch):
     server._state.clear()
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setenv("OLLAMA_URL", "http://127.0.0.1:9")
+    monkeypatch.setenv("ARIA_DEV_OPEN", "1")  # these tests check the routes, not the lock
     return TestClient(server.app)
 
 

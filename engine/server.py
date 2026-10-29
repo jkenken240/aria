@@ -5,7 +5,9 @@ Run: python -m engine.server --port 8765
 from __future__ import annotations
 
 import argparse
+import hmac
 import os
+import secrets
 import shutil
 import tempfile
 import threading
@@ -32,11 +34,19 @@ app = FastAPI(title="ARIA engine", version=VERSION)
 async def require_token(request: Request, call_next):
     """The desktop app starts the engine with a random ARIA_TOKEN and sends it in X-ARIA-Token.
     Web pages in a browser cannot know it, so they cannot use this local API."""
-    token = os.environ.get("ARIA_TOKEN")
-    if token and request.method != "OPTIONS" and request.url.path != "/health":
-        if request.headers.get("x-aria-token") != token:
+    if request.method != "OPTIONS" and request.url.path != "/health" and os.environ.get("ARIA_DEV_OPEN") != "1":
+        given = request.headers.get("x-aria-token", "")
+        if not hmac.compare_digest(given.encode(), server_token().encode()):
             return JSONResponse(status_code=403, content={"error": "error: forbidden"})
     return await call_next(request)
+
+
+def server_token() -> str:
+    """ARIA_TOKEN from the desktop app; if missing, a random one (fail closed: nobody can call the API)."""
+    tok = os.environ.get("ARIA_TOKEN")
+    if not tok:
+        tok = _state.setdefault("token", secrets.token_hex(24))
+    return tok
 
 
 # Only the Electron page (file:// -> origin "null") may call from a browser context.
@@ -396,7 +406,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=int(os.environ.get("ARIA_PORT", "8765")))
     ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--dev", action="store_true", help="open API without a token (development only)")
     a = ap.parse_args()
+    if a.dev:
+        os.environ["ARIA_DEV_OPEN"] = "1"
+    elif not os.environ.get("ARIA_TOKEN"):
+        print(f"ARIA_TOKEN not set; API locked. Use header X-ARIA-Token: {server_token()}", flush=True)
     uvicorn.run(app, host=a.host, port=a.port, log_level="warning")
 
 

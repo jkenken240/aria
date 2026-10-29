@@ -91,6 +91,9 @@ def test_toc_pages_skipped():
     "What slope is allowed for a trench in OSHA?",
     "What size of rebar for a column per code in Canada?",
     "Is a 1 m setback required?",
+    "What is the minimum area of a lot under PD 957?",
+    "What is the required weight of rebar per code?",
+    "What is the maximum slope for a 1.5 m deep trench?",
 ])
 def test_more_code_questions(text):
     from brain.guard import is_code_question
@@ -101,10 +104,44 @@ def test_more_code_questions(text):
     "Compute rebar weight for 50 pcs 12 mm x 6 m",
     "Trench 50 m long, 0.9 m wide, 1.5 m deep. Excavation?",
     "Convert 120 m3 to yd3",
+    "Compute concrete for a 6 x 4 m slab, 150 mm thick, add 5% waste.",
+    "Make an estimate with 10% contingency and 12% VAT and export to Excel.",
+    "Rebar weight: 50 pcs 12 mm x 6 m and 30 pcs 16 mm x 6 m.",
+    "How much concrete for 12 footings 1.5 x 1.5 x 0.4 m?",
 ])
 def test_calcs_are_not_code_questions(text):
     from brain.guard import is_code_question
     assert not is_code_question(text)
+
+
+def test_coverage_stems():
+    from engine.kb import _coverage, _stem
+    assert _stem("sloping") == _stem("slope") and _stem("guards") == _stem("guard")
+    assert _stem("cover") != _stem("covenant")
+    assert _coverage("the covenant", [["cover"]]) == 0
+    assert _coverage("Sloping of trenches", [["slope"], ["trench"]]) == 1
+
+
+def test_scripted_test_brain(tmp_env, monkeypatch):
+    """The deterministic brain used by the end-to-end tests."""
+    from brain.agent import Agent
+    from engine.db import DB
+    monkeypatch.setenv("ARIA_TEST_BRAIN", "scripted")
+    a = Agent(DB(tmp_env / "data" / "t.db"))
+    assert a.status()["active"] == "Test brain (scripted)"
+    s = a.chat(None, "Compute concrete for a 6 x 4 m slab, 150 mm thick, add 5% waste.", country="PH")
+    assert s["cards"][0]["result"]["values"]["volume_with_waste_m3"] == 3.78
+    sid = s["session_id"]
+    assert a.chat(sid, "Convert that slab volume to cubic yards.")["cards"][0]["result"]["values"]["value"] == 4.944
+    assert a.chat(None, "convert it to yd3")["reply"].startswith("Which value")
+    assert a.chat(sid, "Rebar weight please")["cards"][0]["result"]["values"]["total_weight_kg"] == 551.111
+    out = a.chat(sid, "Make an estimate with 10% contingency and 12% VAT")
+    assert any(c["type"] == "file" for c in out["cards"])
+    imp = a.chat(None, "Compute concrete for a 20 x 15 ft slab, 6 in thick, add 10% waste.", units="imperial")
+    assert imp["cards"][0]["result"]["values"]["volume_with_waste_yd3"] == 6.111
+    assert "test brain" in a.chat(None, "hello")["reply"]
+    bad = a.chat(None, "Compute concrete for a 0 x 4 m slab, 150 mm thick")
+    assert "engine said" in bad["reply"]
 
 
 def test_clause_backstop(tmp_env):
@@ -199,7 +236,19 @@ def locked(tmp_env, monkeypatch):
     from engine import server
     server._state.clear()
     monkeypatch.setenv("ARIA_TOKEN", "secret-123")
+    monkeypatch.delenv("ARIA_DEV_OPEN", raising=False)
     return TestClient(server.app)
+
+
+def test_fails_closed_without_token(tmp_env, monkeypatch):
+    from engine import server
+    server._state.clear()
+    monkeypatch.delenv("ARIA_TOKEN", raising=False)
+    monkeypatch.delenv("ARIA_DEV_OPEN", raising=False)
+    c = TestClient(server.app)
+    assert c.get("/settings").status_code == 403
+    assert c.get("/settings", headers={"X-ARIA-Token": server.server_token()}).status_code == 200
+    assert c.get("/health").status_code == 200
 
 
 def test_token_required(locked):
