@@ -1,0 +1,50 @@
+{
+  "code": "AE",
+  "name": "United Arab Emirates",
+  "currency": "AED",
+  "currency_symbol": "AED",
+  "default_units": "metric",
+  "rebar_system": "metric (mm)",
+  "date_format": "DD/MM/YYYY",
+  "language": "en",
+  "units_note": "metric default; imperial supported",
+  "tax": {
+    "name": "VAT",
+    "rate_pct": 5,
+    "editable": true,
+    "label": "SAMPLE default - user must confirm"
+  },
+  "references": [
+    {
+      "id": "AE-DBC-2021",
+      "name": "Dubai Building Code 2021 (English)",
+      "issuer": "Dubai Municipality",
+      "covers": "Building design and construction in Dubai",
+      "free": "yes",
+      "url": "https://www.dm.gov.ae/wp-content/uploads/2021/12/Dubai%20Building%20Code_English_2021%20Edition_compressed.pdf",
+      "page_url": "https://www.dm.gov.ae/business/dubai-building-code/",
+      "note": ""
+    },
+    {
+      "id": "AE-RTA",
+      "name": "Dubai RTA road design manuals",
+      "issuer": "Roads and Transport Authority, Dubai",
+      "covers": "Road geometric design",
+      "free": "yes",
+      "url": "",
+      "page_url": "https://www.rta.ae/",
+      "note": "No stable direct link found. Download by hand."
+    },
+    {
+      "id": "AE-ADM",
+      "name": "Abu Dhabi Road Geometric Design Manual",
+      "issuer": "Abu Dhabi ITC",
+      "covers": "Road geometric design",
+      "free": "yes",
+      "url": "",
+      "page_url": "https://itc.gov.ae/",
+      "note": "No stable direct link found. Download by hand."
+    }
+  ],
+  "free_verified_note": "'free' was checked on the issuer's website when this profile was built (2026-10). See knowledge/sources.json for download status."
+}

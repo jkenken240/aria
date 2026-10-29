@@ -1,0 +1,50 @@
+{
+  "code": "CA",
+  "name": "Canada",
+  "currency": "CAD",
+  "currency_symbol": "C$",
+  "default_units": "metric",
+  "rebar_system": "metric (10M-35M) and imperial",
+  "date_format": "YYYY-MM-DD",
+  "language": "en",
+  "units_note": "metric default; imperial supported",
+  "tax": {
+    "name": "GST",
+    "rate_pct": 5,
+    "editable": true,
+    "label": "SAMPLE default - provincial HST/PST varies"
+  },
+  "references": [
+    {
+      "id": "CA-NBC-2020",
+      "name": "National Building Code of Canada 2020",
+      "issuer": "National Research Council Canada (NRC)",
+      "covers": "Model building code (Parts 1–10)",
+      "free": "yes",
+      "url": "https://publications.gc.ca/collections/collection_2022/cnrc-nrc/NR24-28-2020-eng.pdf",
+      "page_url": "https://nrc.canada.ca/en/certifications-evaluations-standards/codes-canada/codes-canada-publications/national-building-code-canada-2020",
+      "note": ""
+    },
+    {
+      "id": "CA-OPSS",
+      "name": "Ontario Provincial Standards (OPSS / OPSD)",
+      "issuer": "Ontario Provincial Standards",
+      "covers": "Road and municipal construction specifications and drawings",
+      "free": "yes",
+      "url": "",
+      "page_url": "https://www.library.mto.gov.on.ca/",
+      "note": "Documents are behind a search portal. Download by hand."
+    },
+    {
+      "id": "CA-CSA",
+      "name": "CSA Standards (e.g. A23.1, A23.3, S6)",
+      "issuer": "CSA Group",
+      "covers": "Concrete, bridges and other standards",
+      "free": "no",
+      "url": "",
+      "page_url": "https://www.csagroup.org/store/",
+      "note": "Paid, not included."
+    }
+  ],
+  "free_verified_note": "'free' was checked on the issuer's website when this profile was built (2026-10). See knowledge/sources.json for download status."
+}

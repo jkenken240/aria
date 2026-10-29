@@ -1,0 +1,70 @@
+{
+  "code": "AU",
+  "name": "Australia",
+  "currency": "AUD",
+  "currency_symbol": "A$",
+  "default_units": "metric",
+  "rebar_system": "metric (mm)",
+  "date_format": "DD/MM/YYYY",
+  "language": "en",
+  "units_note": "metric default; imperial supported",
+  "tax": {
+    "name": "GST",
+    "rate_pct": 10,
+    "editable": true,
+    "label": "SAMPLE default - user must confirm"
+  },
+  "references": [
+    {
+      "id": "AU-NCC-V1",
+      "name": "National Construction Code 2022 — Volume One",
+      "issuer": "Australian Building Codes Board (ABCB)",
+      "covers": "Building Code of Australia, Class 2–9 buildings",
+      "free": "yes",
+      "url": "https://ncc.abcb.gov.au/system/files/ncc/ncc2022-volume-one-20230501b_0.pdf",
+      "page_url": "https://ncc.abcb.gov.au/editions/ncc-2022",
+      "note": ""
+    },
+    {
+      "id": "AU-NCC-V2",
+      "name": "National Construction Code 2022 — Volume Two",
+      "issuer": "Australian Building Codes Board (ABCB)",
+      "covers": "Building Code of Australia, Class 1 and 10 buildings",
+      "free": "yes",
+      "url": "https://ncc.abcb.gov.au/system/files/ncc/ncc2022-volume-two-20230501b.pdf",
+      "page_url": "https://ncc.abcb.gov.au/editions/ncc-2022",
+      "note": ""
+    },
+    {
+      "id": "AU-AUSTROADS",
+      "name": "Austroads Guides (Road Design, Pavement Technology)",
+      "issuer": "Austroads",
+      "covers": "Road design and pavement guides",
+      "free": "read-only",
+      "url": "",
+      "page_url": "https://austroads.gov.au/publications",
+      "note": "Free download needs an Austroads account. Download by hand."
+    },
+    {
+      "id": "AU-TFNSW",
+      "name": "Transport for NSW QA Specifications",
+      "issuer": "Transport for NSW",
+      "covers": "Road construction specifications (e.g. R44 earthworks, R83 concrete pavement)",
+      "free": "yes",
+      "url": "",
+      "page_url": "https://standards.transport.nsw.gov.au/",
+      "note": "Documents are behind a search portal. Download by hand."
+    },
+    {
+      "id": "AU-AS",
+      "name": "Australian Standards (AS / AS/NZS)",
+      "issuer": "Standards Australia",
+      "covers": "Concrete, steel, loading and other standards",
+      "free": "no",
+      "url": "",
+      "page_url": "https://www.standards.org.au/",
+      "note": "Paid, not included."
+    }
+  ],
+  "free_verified_note": "'free' was checked on the issuer's website when this profile was built (2026-10). See knowledge/sources.json for download status."
+}

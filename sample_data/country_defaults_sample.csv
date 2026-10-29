@@ -1,0 +1,7 @@
+country,name,currency,default_units,tax_name,tax_pct,rebar_system,note
+PH,Philippines,PHP,metric,VAT,12,metric (mm),SAMPLE default - user must confirm
+AU,Australia,AUD,metric,GST,10,metric (mm),SAMPLE default - user must confirm
+CA,Canada,CAD,metric (imperial option),GST,5,metric (10M-35M) and imperial,SAMPLE default - provincial HST/PST varies
+US,United States,USD,imperial,Sales tax,0,imperial (#3-#11),SAMPLE default - varies by state
+AE,United Arab Emirates,AED,metric,VAT,5,metric (mm),SAMPLE default - user must confirm
+IT,Italy,EUR,metric,IVA,22,metric (mm),SAMPLE default - reduced rates may apply to construction

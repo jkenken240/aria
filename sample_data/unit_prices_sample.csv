@@ -1,0 +1,55 @@
+country,currency,item_code,description,unit,unit_price,note
+PH,PHP,CON-01,Ready-mix concrete 3000 psi,m3,6500,SAMPLE - not market rates
+PH,PHP,REB-01,Reinforcing steel bars (supplied and placed),kg,65,SAMPLE - not market rates
+PH,PHP,FRM-01,Formwork (supplied and installed),m2,450,SAMPLE - not market rates
+PH,PHP,EXC-01,Common excavation,m3,350,SAMPLE - not market rates
+PH,PHP,EMB-01,Embankment fill (compacted),m3,420,SAMPLE - not market rates
+PH,PHP,BAS-01,Aggregate base course,m3,1400,SAMPLE - not market rates
+PH,PHP,PCC-01,Portland cement concrete pavement,m3,7200,SAMPLE - not market rates
+PH,PHP,CRB-01,Curb and gutter,lm,850,SAMPLE - not market rates
+PH,PHP,PIP-01,RCPC 600 mm dia (laid),lm,2800,SAMPLE - not market rates
+AU,AUD,CON-01,Ready-mix concrete 32 MPa,m3,330,SAMPLE - not market rates
+AU,AUD,REB-01,Reinforcement (supplied and fixed),kg,3.2,SAMPLE - not market rates
+AU,AUD,FRM-01,Formwork,m2,95,SAMPLE - not market rates
+AU,AUD,EXC-01,Bulk excavation,m3,28,SAMPLE - not market rates
+AU,AUD,EMB-01,Engineered fill (compacted),m3,45,SAMPLE - not market rates
+AU,AUD,BAS-01,Crushed rock base course,m3,70,SAMPLE - not market rates
+AU,AUD,PCC-01,Concrete pavement,m3,420,SAMPLE - not market rates
+AU,AUD,CRB-01,Kerb and channel,lm,75,SAMPLE - not market rates
+AU,AUD,PIP-01,RCP 600 mm dia (laid),lm,420,SAMPLE - not market rates
+CA,CAD,CON-01,Ready-mix concrete 32 MPa,m3,250,SAMPLE - not market rates
+CA,CAD,REB-01,Reinforcing steel (supplied and placed),kg,3.0,SAMPLE - not market rates
+CA,CAD,FRM-01,Formwork,m2,85,SAMPLE - not market rates
+CA,CAD,EXC-01,Common excavation,m3,22,SAMPLE - not market rates
+CA,CAD,EMB-01,Granular fill (compacted),m3,40,SAMPLE - not market rates
+CA,CAD,BAS-01,Granular base course,m3,55,SAMPLE - not market rates
+CA,CAD,PCC-01,Concrete pavement,m3,260,SAMPLE - not market rates
+CA,CAD,CRB-01,Curb and gutter,lm,45,SAMPLE - not market rates
+CA,CAD,PIP-01,Concrete pipe 600 mm dia (laid),lm,380,SAMPLE - not market rates
+US,USD,CON-01,Ready-mix concrete 4000 psi,yd3,165,SAMPLE - not market rates
+US,USD,REB-01,Reinforcing steel (supplied and placed),lb,1.10,SAMPLE - not market rates
+US,USD,FRM-01,Formwork,ft2,9,SAMPLE - not market rates
+US,USD,EXC-01,Common excavation,yd3,14,SAMPLE - not market rates
+US,USD,EMB-01,Structural fill (compacted),yd3,28,SAMPLE - not market rates
+US,USD,BAS-01,Aggregate base course,yd3,38,SAMPLE - not market rates
+US,USD,PCC-01,Concrete pavement,yd3,190,SAMPLE - not market rates
+US,USD,CRB-01,Curb and gutter,lf,28,SAMPLE - not market rates
+US,USD,PIP-01,RCP 24 in dia (laid),lf,95,SAMPLE - not market rates
+AE,AED,CON-01,Ready-mix concrete C40,m3,330,SAMPLE - not market rates
+AE,AED,REB-01,Reinforcing steel (supplied and fixed),kg,4.2,SAMPLE - not market rates
+AE,AED,FRM-01,Formwork,m2,60,SAMPLE - not market rates
+AE,AED,EXC-01,Excavation in sand,m3,18,SAMPLE - not market rates
+AE,AED,EMB-01,Compacted fill,m3,30,SAMPLE - not market rates
+AE,AED,BAS-01,Aggregate base course,m3,85,SAMPLE - not market rates
+AE,AED,PCC-01,Concrete pavement,m3,420,SAMPLE - not market rates
+AE,AED,CRB-01,Kerb and channel,lm,70,SAMPLE - not market rates
+AE,AED,PIP-01,GRP pipe 600 mm dia (laid),lm,450,SAMPLE - not market rates
+IT,EUR,CON-01,Calcestruzzo C25/30 (ready-mix concrete),m3,140,SAMPLE - not market rates
+IT,EUR,REB-01,Acciaio B450C (reinforcing steel),kg,1.6,SAMPLE - not market rates
+IT,EUR,FRM-01,Casseforme (formwork),m2,32,SAMPLE - not market rates
+IT,EUR,EXC-01,Scavo (excavation),m3,12,SAMPLE - not market rates
+IT,EUR,EMB-01,Rilevato compattato (compacted fill),m3,20,SAMPLE - not market rates
+IT,EUR,BAS-01,Misto granulare (granular base),m3,30,SAMPLE - not market rates
+IT,EUR,PCC-01,Pavimentazione in calcestruzzo (concrete pavement),m3,165,SAMPLE - not market rates
+IT,EUR,CRB-01,Cordolo (curb),lm,35,SAMPLE - not market rates
+IT,EUR,PIP-01,Tubo in cls DN600 (concrete pipe),lm,150,SAMPLE - not market rates
