@@ -1,29 +1,19 @@
 # ARIA Stage 1 — Progress
 
-## Done
-- M1 Engine: 9 calculation tools, 6 country profiles, golden tests pass (20/20). Reviewer rounds 1 done.
-- M2 Services: SQLite (projects, unit prices, settings, schedules table for Stage 3), FTS5 knowledge search
-  (porter stemming, relevance check, document + section + page citations), Excel export (5 sheets, live formulas),
-  DXF reader + sample DXF, CSV import. 8 public documents downloaded and indexed (PH 3, CA 1, US 2, IT 2).
-- M3 Brain: Claude (main) + Ollama (fallback) + Mock (tests); rule-based code-question routing; "Not in my
-  library"; clause backstop; number check. Reviewer rounds 1–2 done.
-- API server (FastAPI) locked with a per-launch token.
-- M4 Desktop app (Electron): chat, calculators (9 tools + DXF), projects, unit prices, library (Add document,
-  Import folder), settings (API key, brain, defaults), light/dark, disclaimer on startup and in footer.
-- M5 Playwright: 15 end-to-end tests pass (incl. one live Ollama chat); screenshots in docs/screenshots.
-- M6 Packaging: PyInstaller engine + NSIS installer (app/dist/ARIA-Setup-1.0.0.exe). Install → launch →
-  calculate → uninstall test passed.
-- Docs: README, docs/DEMO_SCRIPT.md, docs/CV_LINES.md drafted.
+## Done (Stage 1 complete)
+- M1 Engine: 9 calculation tools, 6 country profiles, golden tests 20/20.
+- M2 Services: SQLite, FTS5 code library with citations, Excel export, DXF, CSV; 8 public documents indexed.
+- M3 Brain: Claude (main) + Ollama (fallback); rule-based code-question routing; number and clause checks.
+- M4 Desktop app (Electron) with all pages, light/dark, disclaimer everywhere.
+- M5 Tests: 301 Python tests (97% coverage), 15/15 Playwright, live Ollama chat 9/9, installer test pass.
+- M6 Installer (NSIS) + GitHub Release v1.0.0; README, DEMO_SCRIPT, CV_LINES, TEST_REPORT, REPORT.
+- Reviewer: M1 1 round; M2/M3 2 rounds; M4/M5 2 rounds (no MUST FIX left).
 
-## In progress
-- Reviewer for M4/M5 (app, e2e, installer).
-
-## Next
-- Fix reviewer items; live chat check of all 9 tools with Ollama (scripts/live_chat_check.py).
-- TEST_REPORT.md, GitHub Release v1.0.0 with the installer, REPORT.md.
+## Next (Stage 2)
+- See REPORT.md section 6 (voice). Before that: add the Claude API key and AU/AE documents (BLOCKERS.md).
 
 ## Known issues
 - No Claude API key yet (Ken's choice). Claude brain tested with a fake model only.
 - AU and AE have no documents in the library (downloads blocked) — see BLOCKERS.md.
-- Some section labels in citations come from table rows (e.g. BP 220 "4.3 Row house"); the page number and
-  text are right, the label can be off. Check the page when citing.
+- Some citation section labels come from table rows; page and text are right.
+- The small local model (llama3.1) can occasionally miss a tool call.

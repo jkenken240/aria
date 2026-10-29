@@ -13,7 +13,11 @@ CODE_WORDS = re.compile(
 # Weak words: "minimum/maximum/allowed/required".
 WEAK_CODE_WORDS = re.compile(
     r"\b(require|requires|required|requirement|requirements|allowed|allowable|permitted|minimum|maximum|min\.|max\.|"
-    r"need|needs|needed)", re.I)
+    r"need|needs|needed|must|shall|how wide|how deep|how high)", re.I)
+NEED_WORDS = re.compile(r"\b(need|needs|needed)\b", re.I)
+# Materials: "how much gravel do I need" is a quantity question, not a code question.
+MATERIALS = re.compile(r"\b(gravel|concrete|cement|sand|paint|bags?|soil|asphalt|aggregate|fill|steel|blocks?|bricks?|"
+                       r"tiles?|lumber|plywood|m3|yd3)\b", re.I)
 # Topics that are code limits even when a size is given ("maximum slope for a 1.5 m deep trench").
 CODE_TOPICS = re.compile(
     r"\b(slope|sloping|shoring|benching|cover|spacing|clearance|setback|headroom|lot|frontage|easement|width|"
@@ -55,10 +59,19 @@ def is_code_question(text: str) -> bool:
         return not (action and dims)
     if action:
         return False
+    qty = QUANTITY_PHRASES.search(text)
+    # "how much (concrete) cover ..." -> asking about a code limit
+    if qty and re.search(r"\b(how much|how many)\s+(\w+\s+){0,2}" + CODE_TOPICS.pattern[2:], text, re.I):
+        return True
+    material = MATERIALS.search(re.sub(r"concrete cover", "cover", text, flags=re.I))
+    if (qty or NEED_WORDS.search(text)) and material:
+        return False  # "how much gravel do I need"
     if WEAK_CODE_WORDS.search(text):
+        if NEED_WORDS.search(text) and not WEAK_CODE_WORDS.search(NEED_WORDS.sub("", text)) and dims:
+            return False  # "total width needed for 3 lanes of 3.5 m"
         if CODE_TOPICS.search(text):  # "how much cover is required", "minimum trench width"
             return True
-        return not dims and not QUANTITY_PHRASES.search(text)  # "how much concrete do I need" is a calculation
+        return not dims and not qty  # "how much concrete do I need" is a calculation
     return False
 
 

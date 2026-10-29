@@ -98,6 +98,8 @@ def test_toc_pages_skipped():
     "How many risers are allowed for a 3 m stair?",
     "What is the minimum trench width for a 600 mm pipe?",
     "How much concrete cover does a column need?",
+    "How wide must a trench be?",
+    "How much concrete cover for a 300 mm column?",
 ])
 def test_more_code_questions(text):
     from brain.guard import is_code_question
@@ -114,10 +116,19 @@ def test_more_code_questions(text):
     "How much concrete for 12 footings 1.5 x 1.5 x 0.4 m?",
     "How much concrete do I need?",
     "How many bags of cement do I need for 3.78 m3?",
+    "How much gravel do I need for the lot?",
+    "Total width needed for 3 lanes of 3.5 m",
 ])
 def test_calcs_are_not_code_questions(text):
     from brain.guard import is_code_question
     assert not is_code_question(text)
+
+
+def test_comma_list_text_with_bad_item_is_rejected():
+    from brain.tools import coerce_args
+    s = CALC_TOOLS["earthworks_average_end_area"]["schema"]
+    args = coerce_args(s, {"stations": "0, x, 40", "station_unit": "m", "cut_areas": "1, 2, 3", "area_unit": "m2"})
+    assert "stations must be a number" in err("earthworks_average_end_area", args)
 
 
 def test_coverage_stems():

@@ -65,7 +65,7 @@
       "specs": [
         {
           "title": "live: chat with the Ollama brain (BT-01)",
-          "ok": false,
+          "ok": true,
           "tags": [],
           "tests": [
             {
@@ -78,42 +78,18 @@
                 {
                   "workerIndex": 0,
                   "parallelIndex": 0,
-                  "status": "failed",
-                  "duration": 51231,
-                  "error": {
-                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('aria-reply').last().getByTestId('result-card').first()\nExpected string: \u001b[32m\"3.780\"\u001b[39m\nReceived: <element(s) not found>\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" with timeout 30000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('aria-reply').last().getByTestId('result-card').first()\u001b[22m\n",
-                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('aria-reply').last().getByTestId('result-card').first()\nExpected string: \u001b[32m\"3.780\"\u001b[39m\nReceived: <element(s) not found>\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" with timeout 30000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('aria-reply').last().getByTestId('result-card').first()\u001b[22m\n\n    at E:\\ARIA\\app\\tests\\aria.e2e.spec.js:273:56",
-                    "location": {
-                      "file": "E:\\ARIA\\app\\tests\\aria.e2e.spec.js",
-                      "column": 56,
-                      "line": 273
-                    },
-                    "snippet": "\u001b[0m \u001b[90m 271 |\u001b[39m     \u001b[36mawait\u001b[39m expect(p\u001b[33m.\u001b[39mgetByTestId(\u001b[32m'brain-badge'\u001b[39m))\u001b[33m.\u001b[39mtoContainText(\u001b[32m'Ollama'\u001b[39m\u001b[33m,\u001b[39m { timeout\u001b[33m:\u001b[39m \u001b[35m30000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 272 |\u001b[39m     \u001b[36mconst\u001b[39m r \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m chat(p\u001b[33m,\u001b[39m \u001b[32m'Compute concrete for a 6 x 4 m slab, 150 mm thick, add 5% waste.'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 273 |\u001b[39m     \u001b[36mawait\u001b[39m expect(r\u001b[33m.\u001b[39mgetByTestId(\u001b[32m'result-card'\u001b[39m)\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoContainText(\u001b[32m'3.780'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 274 |\u001b[39m     \u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mscreenshot({ path\u001b[33m:\u001b[39m path\u001b[33m.\u001b[39mjoin(\u001b[33mSHOTS\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'13-live-ollama-chat.png'\u001b[39m) })\u001b[33m;\u001b[39m\n \u001b[90m 275 |\u001b[39m   } \u001b[36mfinally\u001b[39m { \u001b[36mawait\u001b[39m a\u001b[33m.\u001b[39mclose()\u001b[33m;\u001b[39m }\n \u001b[90m 276 |\u001b[39m })\u001b[33m;\u001b[39m\u001b[0m"
-                  },
-                  "errors": [
-                    {
-                      "location": {
-                        "file": "E:\\ARIA\\app\\tests\\aria.e2e.spec.js",
-                        "column": 56,
-                        "line": 273
-                      },
-                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('aria-reply').last().getByTestId('result-card').first()\nExpected string: \u001b[32m\"3.780\"\u001b[39m\nReceived: <element(s) not found>\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" with timeout 30000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('aria-reply').last().getByTestId('result-card').first()\u001b[22m\n\n\n  271 |     await expect(p.getByTestId('brain-badge')).toContainText('Ollama', { timeout: 30000 });\n  272 |     const r = await chat(p, 'Compute concrete for a 6 x 4 m slab, 150 mm thick, add 5% waste.');\n> 273 |     await expect(r.getByTestId('result-card').first()).toContainText('3.780');\n      |                                                        ^\n  274 |     await p.screenshot({ path: path.join(SHOTS, '13-live-ollama-chat.png') });\n  275 |   } finally { await a.close(); }\n  276 | });\n    at E:\\ARIA\\app\\tests\\aria.e2e.spec.js:273:56"
-                    }
-                  ],
+                  "status": "passed",
+                  "duration": 34889,
+                  "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-29T19:01:35.248Z",
+                  "startTime": "2026-10-29T19:26:22.305Z",
                   "annotations": [],
-                  "attachments": [],
-                  "errorLocation": {
-                    "file": "E:\\ARIA\\app\\tests\\aria.e2e.spec.js",
-                    "column": 56,
-                    "line": 273
-                  }
+                  "attachments": []
                 }
               ],
-              "status": "unexpected"
+              "status": "expected"
             }
           ],
           "id": "c0711d8b61c8cc04c1e6-2cbb8e77f7fa443e0f93",
@@ -145,16 +121,16 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2302,
+                      "duration": 2298,
                       "errors": [],
                       "stdout": [],
                       "stderr": [
                         {
-                          "text": "(node:24124) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n"
+                          "text": "(node:7016) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n"
                         }
                       ],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:20.335Z",
+                      "startTime": "2026-10-29T19:26:07.453Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -183,12 +159,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 451,
+                      "duration": 414,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:23.495Z",
+                      "startTime": "2026-10-29T19:26:10.529Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -217,12 +193,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 54,
+                      "duration": 65,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:23.956Z",
+                      "startTime": "2026-10-29T19:26:10.956Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -251,7 +227,7 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1606,
+                      "duration": 1564,
                       "errors": [],
                       "stdout": [],
                       "stderr": [
@@ -260,7 +236,7 @@
                         }
                       ],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:24.022Z",
+                      "startTime": "2026-10-29T19:26:11.032Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -289,12 +265,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 102,
+                      "duration": 64,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:25.638Z",
+                      "startTime": "2026-10-29T19:26:12.608Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -323,12 +299,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 321,
+                      "duration": 314,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:25.751Z",
+                      "startTime": "2026-10-29T19:26:12.683Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -357,12 +333,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 192,
+                      "duration": 167,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:26.082Z",
+                      "startTime": "2026-10-29T19:26:13.016Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -391,12 +367,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 171,
+                      "duration": 177,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:26.284Z",
+                      "startTime": "2026-10-29T19:26:13.199Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -425,12 +401,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 272,
+                      "duration": 288,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:26.474Z",
+                      "startTime": "2026-10-29T19:26:13.399Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -459,12 +435,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2343,
+                      "duration": 2403,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:26.761Z",
+                      "startTime": "2026-10-29T19:26:13.701Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -493,12 +469,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 61,
+                      "duration": 62,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:29.115Z",
+                      "startTime": "2026-10-29T19:26:16.118Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -527,7 +503,7 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1745,
+                      "duration": 1843,
                       "errors": [],
                       "stdout": [],
                       "stderr": [
@@ -536,7 +512,7 @@
                         }
                       ],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:29.186Z",
+                      "startTime": "2026-10-29T19:26:16.193Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -565,12 +541,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 838,
+                      "duration": 904,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:30.941Z",
+                      "startTime": "2026-10-29T19:26:18.045Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -599,12 +575,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3203,
+                      "duration": 3109,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-10-29T19:01:31.790Z",
+                      "startTime": "2026-10-29T19:26:18.957Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -624,11 +600,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-10-29T19:01:19.225Z",
-    "duration": 67311.337,
-    "expected": 14,
+    "startTime": "2026-10-29T19:26:06.522Z",
+    "duration": 50733.948000000004,
+    "expected": 15,
     "skipped": 0,
-    "unexpected": 1,
+    "unexpected": 0,
     "flaky": 0
   }
 }

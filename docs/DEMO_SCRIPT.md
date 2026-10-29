@@ -42,7 +42,7 @@ Record the screen at 1920×1080. Before you start: open ARIA, make sure the brai
 
 **2:35 – 2:55 · Close**
 - *Click:* the ◐ button for dark mode, then **Settings** (show the brain status).
-- *Say:* "ARIA runs on Claude, or offline on Ollama. It has 279 automated engine tests and 15 desktop tests.
+- *Say:* "ARIA runs on Claude, or offline on Ollama. It has 301 automated engine tests and 15 desktop tests.
   Next stages: voice, reminders and PC control."
 
 ---

@@ -1,0 +1,85 @@
+# ARIA Stage 1 — Final Report
+
+**Status: Stage 1 is done.** ARIA installs on Windows, chats, runs all 9 calculations from chat and from forms,
+saves projects, makes estimates and exports Excel reports. Every Definition of Done item is met, except one that
+needs you: the Claude API key (you chose to add it later), so Claude was tested with a fake AI only.
+
+> ⚠ ARIA is an engineering assistant. All results must be checked and approved by a licensed engineer.
+
+## 1. What works
+
+| Feature | Status |
+|---|---|
+| Windows installer (`ARIA-Setup-1.0.0.exe`, GitHub Release v1.0.0) | Works. Tested: install, open, calculate, uninstall. |
+| Chat with the AI brain | Works with Ollama (offline, llama3.1). Claude is built in and tested with a fake AI; add your key to use it. If no brain is available, ARIA says so clearly and the forms still work. |
+| 9 calculation tools, from chat and from forms | All work. All golden answers match exactly. |
+| The AI never does the math | Every number comes from the engine. Numbers the AI writes that are not from the engine are marked "unverified". |
+| Formula, inputs, outputs, units, rounding on every result | Yes, on every result card and in Excel. |
+| Metric and imperial | Yes. Imperial projects work in ft, in, ft³, yd³ from start to finish. Different price units are converted and the conversion is shown on the estimate line. |
+| 6 country profiles (PH, AU, CA, US, AE, IT) | Done: currency, units, sample tax, bar sizes, date format, public documents list. |
+| Code questions | Answers only from the library, with document + section + page. Otherwise "Not in my library for <country>." Asks for the country when it is not set. |
+| Code library | 8 free documents downloaded and indexed: PH 3 (PD 1096 IRR, PD 957 IRR, BP 220 IRR), CA 1 (NBC 2020), US 2 (OSHA 1926, Caltrans 2024), IT 2 (NTC 2018, Circolare 7/2019). "Add document" and "Import folder" buttons. |
+| Projects | Save, reopen (tested after a restart), estimate, export. |
+| Excel report | 5 sheets: Summary, Inputs, Calculations (formulas), Estimate (live Excel formulas + ARIA values), Notes & Disclaimer. |
+| Unit price editor | Per country, SAMPLE prices, edit/add/delete/reset. |
+| DXF and CSV | Reads the sample DXF: 6 lots × 150.000 m² = 900.000 m², lengths per layer, 8 stake-out points. Loads cross-sections and item lists from CSV. |
+| Settings, light/dark mode, disclaimer | Done. Disclaimer on startup, on every page, in every report. |
+
+Screenshots: see `docs/screenshots/` (for example `02-chat-calculation.png`, `03-chat-code-citation.png`,
+`08-project-estimate.png`, `12-dark-mode.png`).
+
+## 2. Test results
+
+- Golden tests: **20 / 20** pass.
+- Python tests: **301** pass, 0 fail. Code coverage **97 %** (goal 90 %).
+- Desktop end-to-end tests: **15 / 15** pass.
+- Live chat with the Ollama brain, one message per tool: **9 / 9** pass.
+- Installer test: pass.
+
+Details: `TEST_REPORT.md`.
+
+## 3. What does not work yet, and why
+
+1. **Claude was not tested live.** There is no API key. Add it in Settings → Claude API key. ARIA then uses
+   Claude first and Ollama if Claude fails.
+2. **No documents for Australia (AU) and the UAE (AE).** Their websites block automatic download or need a login.
+   ARIA answers "Not in my library for AU/AE" until you add the PDFs.
+3. **Some section labels are off.** In a few documents a table row looks like a heading, so a citation can show,
+   for example, "4.3 Row house" for text that belongs to the road table. The document, page and text are
+   correct; check the page.
+4. **The local AI (llama3.1) is small.** It sometimes answers less well or misses a tool call. One live test failed
+   once and passed on the next try. Claude should be more reliable.
+5. **Installer is not signed.** Windows shows a warning on first install ("More info → Run anyway").
+6. **DXF reading is basic:** lines, polylines, arcs, circles and points. Blocks, splines and 3D are not measured.
+
+## 4. Blockers you must handle
+
+See `BLOCKERS.md`. In short:
+- Download the AU and AE documents (and the DPWH Blue Book, DGCS and DOLE OSH Standards for PH) by hand and add
+  them with **Library → Add document**. The links are in `BLOCKERS.md`.
+- Add your Claude API key in **Settings**, and set a monthly spending limit in the Anthropic Console.
+
+## 5. Main decisions
+
+Full list in `DECISIONS.md`. The important ones:
+- The AI brain runs inside the Python engine, so all tools and rules live in one place.
+- Every size must have a unit ("6 m", "150 mm"); a number without a unit is refused.
+- Unknown input names are refused, so a typo never gives a silent wrong answer.
+- Code questions are found by rules, not by the AI: ARIA searches the library first, or asks for the country.
+- Weak library matches are refused (at least 75 % of the question words must match).
+- The local engine is locked with a secret that changes at every start, so web pages cannot use it.
+- Money uses exact decimals; each line is rounded, then summed.
+- Code documents are never in Git or in the installer (copyright); only their links are stored.
+
+## 6. Suggested Stage 2 plan (voice)
+
+1. **Voice input:** push-to-talk button. Speech to text (Whisper, local) feeds the same chat function ARIA uses now.
+2. **Voice output:** read the short answer aloud (local text-to-speech); numbers are read from the result card,
+   never made up.
+3. **Wake word (optional):** "ARIA" to start listening; easy on/off in Settings.
+4. **Hands-free confirmations:** "Add to project?" — "Yes".
+5. **Tests:** recorded voice samples → expected tool calls, the same golden values.
+6. Before Stage 2: add the Claude key and the AU/AE documents, and let an engineer test Stage 1 on a real (fictional) job.
+
+Later stages (already prepared in the design): Stage 3 reminders (the database already has a schedules table),
+Stage 4 PC control (tools are a plug-in list).
