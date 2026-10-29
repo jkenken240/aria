@@ -79,16 +79,16 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4493,
+                  "duration": 4523,
                   "errors": [],
                   "stdout": [],
                   "stderr": [
                     {
-                      "text": "(node:31244) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n"
+                      "text": "(node:38388) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n"
                     }
                   ],
                   "retry": 0,
-                  "startTime": "2026-10-29T21:26:35.622Z",
+                  "startTime": "2026-10-29T21:53:49.042Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -106,8 +106,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-10-29T21:26:34.544Z",
-    "duration": 5626.441000000001,
+    "startTime": "2026-10-29T21:53:48.155Z",
+    "duration": 5459.236,
     "expected": 1,
     "skipped": 0,
     "unexpected": 0,

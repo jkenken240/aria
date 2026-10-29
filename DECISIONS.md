@@ -33,3 +33,10 @@ Format: what — why — alternatives.
     and retries, at most 2 times. Then: clear failure message (no unchecked numbers) or a clear warning.
     — Alternative: a stricter "forced tool" mode; not possible on Claude Sonnet 5.5 (forced tool_choice returns
     an error) and unreliable on Ollama.
+20. **v1.0.1 review round 2: independent checks.** Section numbers must follow the document's order (longest
+    non-decreasing run per numbering family); out-of-order or impossible numbers (NTC "33.3") are dropped. NBC
+    "Division X" page headers are ignored. Any heading-shaped line that fails a check ends the current section.
+    The audit (`engine/kb_audit.py`) uses checks that do not reuse the labelling rules (number printed on the
+    heading page, no impossible chapters, no headers, no cross-reference titles). Spaced small capitals are left as
+    printed: a clean-up changed "E MINIMI" into "EMINIMI", and an altered title is worse than odd spacing.
+    Result: 61 % of text is cited by page only; 0 labels fail the independent checks.

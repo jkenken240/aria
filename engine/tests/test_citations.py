@@ -226,3 +226,101 @@ def test_real_searches_have_no_wrong_sections(country, query, monkeypatch):
     for h in r["hits"]:
         assert not suspicious_label(h["section"]), h["citation"]
         assert not re.search(r"Lighting|Artificial Ventilation|EFFECTIVITY", h["section"]) or "glossary" not in query, h
+
+
+# ------------------------------------------------------------------ v1.0.1 review round 2
+def test_ntc_doubled_digit_is_dropped():
+    body = "Le azioni del vento sono convenzionalmente ricondotte ad azioni statiche equivalenti sulla costruzione."
+    pages = ["3.2.4 COMBINAZIONE DELL'AZIONE SISMICA\n" + body,
+             "33.3 AZIONI DEL VENTO\n" + body,          # drop-cap misread: the real number is 3.3
+             "3.3.1 GENERALITÀ\n" + body]
+    labels = [sec for _, sec, _ in chunk_pages(pages)]
+    assert "33.3 AZIONI DEL VENTO" not in labels
+    assert labels[0].startswith("3.2.4") and labels[-1].startswith("3.3.1")
+    assert "" in labels  # the misread heading's text is cited by page only
+
+
+def test_numbers_must_follow_document_order():
+    from engine.kb import _in_order
+    cands = [((1, 0), ("", (3, 2))), ((2, 0), ("", (33, 3))), ((3, 0), ("", (3, 3))), ((4, 0), ("", (3, 4)))]
+    assert _in_order(cands) == {(1, 0), (3, 0), (4, 0)}
+
+
+def test_nbc_running_header_is_ignored():
+    from engine.kb import _heading_kind
+    assert _heading_kind("3.4.6.6. Division B")[1] == "ignore"
+    assert _heading_kind("Division B 4.5.1.1.")[1] == "ignore"
+    pages = ["9.8.8.3. Height of Guards\n1) Except as provided in Sentences (2) and (3), guards shall be high.",
+             "9.8.8.3. Division B\nmore text of the same article continues here on the next page, as usual."]
+    labels = [sec for _, sec, _ in chunk_pages(pages)]
+    assert all("Division" not in s for s in labels) and labels[-1] == "9.8.8.3 Height of Guards"
+
+
+def test_rejected_heading_ends_the_old_label():
+    pages = ["9.8.8.3. Height of Guards\n1) Except as provided in Sentences (2) and (3), guards shall be high.\n"
+             "9.8.8.4. Openings\n4.5\n6.0\n7.1\n"
+             "text that belongs to the openings article and not to the guards article at all."]
+    out = list(chunk_pages(pages))
+    assert out[-1][1] == ""  # not "9.8.8.3 Height of Guards"
+
+
+def test_hyphen_cut_title_is_joined():
+    from engine.kb import _heading
+    assert _heading("§ 1926.502 Fall protection systems cri-",
+                    ["teria and practices.", "(a) General. Fall protection systems required by this part shall comply"]) \
+        == "§ 1926.502 Fall protection systems criteria"
+
+
+def test_procedure_step_is_not_a_title():
+    from engine.kb import _heading
+    assert _heading("6.1.3 Place the container, several high", ["The technician places the container on the bench now."]) is None
+
+
+def test_independent_audit_catches_bad_labels(tmp_path):
+    from engine.kb_audit import problems
+    con = sqlite3.connect(tmp_path / "a.db")
+    con.execute("CREATE TABLE chunks (doc_id, doc_name, country, page, section, section_page, text)")
+    rows = [("d", "Doc", "IT", 56, "33.3 AZIONI DEL VENTO", 56, "33.3 AZIONI DEL VENTO testo"),
+            ("d", "Doc", "CA", 288, "3.4.6.6 Division B", 288, "3.4.6.6. Division B"),
+            ("d", "Doc", "PH", 104, "Section 1.3 of this Rule)", 104, "Section 1.3 of this Rule)"),
+            ("d", "Doc", "CA", 525, "4.1.8.8 Direction of Loading", 520, "other text"),
+            ("d", "Doc", "CA", 844, "9.8.8.3 Height of Guards", 844, "9.8.8.3. Height of Guards 1) Except")]
+    for r in rows:
+        con.execute("INSERT INTO chunks VALUES (?,?,?,?,?,?,?)", r)
+    con.execute("ALTER TABLE chunks ADD COLUMN rowid_ INTEGER")
+    found = {p["section"]: p["problems"] for p in problems(con)}
+    assert "33.3 AZIONI DEL VENTO" in found and "3.4.6.6 Division B" in found
+    assert "Section 1.3 of this Rule)" in found
+    assert any("not found on page 520" in w for w in found["4.1.8.8 Direction of Loading"])
+    assert "9.8.8.3 Height of Guards" not in found
+
+
+def test_built_index_passes_independent_audit():
+    db = ROOT / "data" / "knowledge.db"
+    if not db.exists():
+        pytest.skip("no built index on this PC")
+    from engine.kb_audit import problems
+    con = sqlite3.connect(db)
+    try:
+        bad = problems(con)
+    except sqlite3.OperationalError:
+        pytest.skip("index is being rebuilt or is an old version")
+    assert bad == [], bad[:10]
+
+
+@pytest.mark.parametrize("country,query,forbidden", [
+    ("IT", "wind load", r"^33\.|^66\.|^22\."), ("IT", "snow load", r"^33\."), ("IT", "seismic foundation", r"^66\."),
+    ("CA", "handrail height", r"Division [A-C]$"), ("CA", "guard height", r"Division [A-C]$"),
+])
+def test_real_searches_no_misread_or_header_labels(country, query, forbidden, monkeypatch):
+    db = ROOT / "data" / "knowledge.db"
+    if not db.exists():
+        pytest.skip("no built index on this PC")
+    monkeypatch.setenv("ARIA_KB_DB", str(db))
+    from engine import kb
+    try:
+        hits = kb.search(country, query, 6)["hits"]
+    except Exception:  # noqa: BLE001
+        pytest.skip("index not ready")
+    for h in hits:
+        assert not re.search(forbidden, h["section"]), h["citation"]

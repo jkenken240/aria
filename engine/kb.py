@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS documents (
   source TEXT NOT NULL, sha256 TEXT NOT NULL, pages INTEGER NOT NULL, chunks INTEGER NOT NULL,
   indexed_at TEXT NOT NULL);
 CREATE VIRTUAL TABLE IF NOT EXISTS chunks USING fts5(
-  text, section, doc_name, doc_id UNINDEXED, country UNINDEXED, page UNINDEXED,
+  text, section, doc_name, doc_id UNINDEXED, country UNINDEXED, page UNINDEXED, section_page UNINDEXED,
   tokenize = 'porter unicode61 remove_diacritics 2');
 """
 
@@ -59,6 +59,10 @@ def db_path() -> Path:
 def connect() -> sqlite3.Connection:
     con = sqlite3.connect(db_path(), check_same_thread=False)
     con.row_factory = sqlite3.Row
+    old = con.execute("SELECT sql FROM sqlite_master WHERE name='chunks'").fetchone()
+    if old and "section_page" not in (old[0] or ""):
+        # index made by an older ARIA: its section labels are not trusted -> rebuild needed
+        con.executescript("DROP TABLE chunks; DELETE FROM documents;")
     con.executescript(SCHEMA)
     return con
 
@@ -167,8 +171,13 @@ def _is_boundary(line: str) -> bool:
 def _heading_kind(line: str, following: list[str] | None = None):
     """Return (label, kind) for a heading line, or None. kind: keyword | numbered | item | boundary."""
     s = line.strip()
+    if following and s.endswith("-") and following[0].strip():  # "Fall protection systems cri-" + "teria"
+        s = s[:-1] + following[0].strip().split()[0]
+        following = following[1:]
     if len(s) < 4 or len(s) > 120 or re.search(r"\.{4,}", s):
         return None
+    if RUNNING_HEADER.match(s):
+        return "", "ignore"  # NBC page header "3.4.6.6. Division B": not a heading, not a boundary
     for name, rx, kind in HEADINGS:
         m = rx.match(s)
         if not m:
@@ -180,14 +189,62 @@ def _heading_kind(line: str, following: list[str] | None = None):
             if ok and (following is None or not _table_like(following)):
                 return f"{label}. {title}", "item"
             return None
+        # A line shaped like a heading that fails a check is NOT a heading, but it still ends the previous
+        # section (otherwise the text under it would keep an older, wrong label).
         if not _title_ok(title, kind):
-            return ("", "boundary") if _is_boundary(s) else None
+            return "", "boundary"
+        if kind == "numbered" and re.search(r"[,;—]| – ", title):
+            return "", "boundary"  # "6.1.3 Place the container, several high": a procedure step, not a title
         if following is not None and not _body_follows(following, label, kind):
-            return None
+            return "", "boundary"
         return f"{label} {title}".strip()[:120], kind
     if _is_boundary(s):
         return "", "boundary"
     return None
+
+
+RUNNING_HEADER = re.compile(r"^(\d+(\.\d+)+\.?\s+Division\s+[A-C]|Division\s+[A-C]\s+\d+(\.\d+)+\.?)\s*$")
+
+
+def _seq_key(label: str):
+    """Sort key used to check that section numbers follow the document's order (None = not checked)."""
+    m = re.match(r"^§\s*(\d+)\.(\d+)", label)
+    if m:
+        return "§", (int(m.group(1)), int(m.group(2)))
+    m = re.match(r"^([A-Z]?)(\d{1,2}(?:\.\d{1,2})+)\b", label)
+    if m:
+        return m.group(1), tuple(int(x) for x in m.group(2).split("."))
+    m = re.match(r"^(?:SECTION|Section|SEC\.|Sec\.)\s+(\d+)\b", label)
+    if m:
+        return "SECTION", (int(m.group(1)),)
+    return None
+
+
+def _in_order(cands: list) -> set:
+    """Keep the longest run of headings whose numbers never go backwards (per numbering family).
+
+    A misread number (NTC "33.3" for 3.3, a stray cross-reference) breaks the order and is dropped."""
+    import bisect
+    keep = set()
+    fams: dict = {}
+    for pos, (fam, key) in cands:
+        fams.setdefault(fam, []).append((pos, key))
+    for fam, items in fams.items():
+        tails, tails_idx, parent = [], [], [None] * len(items)
+        for i, (_, key) in enumerate(items):
+            j = bisect.bisect_right(tails, key)
+            if j == len(tails):
+                tails.append(key)
+                tails_idx.append(i)
+            else:
+                tails[j] = key
+                tails_idx[j] = i
+            parent[i] = tails_idx[j - 1] if j else None
+        i = tails_idx[-1] if tails_idx else None
+        while i is not None:
+            keep.add(items[i][0])
+            i = parent[i]
+    return keep
 
 
 def _heading(line: str, following: list[str] | None = None):
@@ -236,19 +293,40 @@ def _is_toc(page: str) -> bool:
     return leaders >= 5 or heads / len(lines) > 0.5
 
 
-def chunk_pages(pages: list[str], max_chars: int = 1400):
-    """Yield (page_no, section, text).
+def chunk_pages_full(pages: list[str], max_chars: int = 1400):
+    """Yield (page_no, section, text, section_page).
 
-    section is "" when ARIA is not sure (no heading found, or the last heading is many pages back);
-    citations then show only document + page.
+    section is "" when ARIA is not sure; citations then show only document + page.
+    Pass 1 finds headings; their numbers must follow the document's order (misread numbers are dropped).
+    Pass 2 cuts the text into parts and gives each part its section.
     """
-    current = ("", 0, "keyword")  # (label, page where it was found, kind)
+    plan: dict = {}
+    cands = []
+    for pno, page in enumerate(pages, start=1):
+        if _is_toc(page):
+            continue
+        lines = page.splitlines()
+        for idx, line in enumerate(lines):
+            hk = _heading_kind(line, lines[idx + 1: idx + 12])
+            if not hk:
+                continue
+            plan[(pno, idx)] = hk
+            if hk[1] in ("keyword", "numbered"):
+                key = _seq_key(hk[0])
+                if key and key[1][0] > 20 and key[0] not in ("§", "SECTION"):
+                    plan[(pno, idx)] = ("", "boundary")  # no chapter 33 in these codes: a misread number
+                elif key:
+                    cands.append(((pno, idx), key))
+    keep = _in_order(cands)
+    for pos, _ in cands:
+        if pos not in keep:
+            plan[pos] = ("", "boundary")
+
+    current = ("", 0)  # (label, page where its heading was found)
 
     def label_for(pno):
-        lab, hp, kind = current
-        if not lab or pno - hp > STALE_PAGES:
-            return ""
-        return lab
+        lab, hp = current
+        return (lab, hp) if lab and pno - hp <= STALE_PAGES else ("", 0)
 
     for pno, page in enumerate(pages, start=1):
         if _is_toc(page):
@@ -258,21 +336,29 @@ def chunk_pages(pages: list[str], max_chars: int = 1400):
         buf_section = label_for(pno)
         size = 0
         for idx, line in enumerate(lines):
-            hk = _heading_kind(line, lines[idx + 1: idx + 12])
+            hk = plan.get((pno, idx))
+            if hk and hk[1] == "ignore":
+                hk = None
             if hk and buf and "".join(buf).strip():
-                yield pno, buf_section, "\n".join(buf)
+                yield pno, buf_section[0], "\n".join(buf), buf_section[1]
                 buf, size = [], 0
             if hk:
-                current = ("", pno, hk[1]) if hk[1] in ("item", "boundary") else (hk[0], pno, hk[1])
+                current = (hk[0], pno) if hk[1] in ("keyword", "numbered") else ("", pno)
                 if not buf:
-                    buf_section = current[0]
+                    buf_section = label_for(pno)
             buf.append(line)
             size += len(line) + 1
             if size >= max_chars:
-                yield pno, buf_section, "\n".join(buf)
+                yield pno, buf_section[0], "\n".join(buf), buf_section[1]
                 buf, size, buf_section = [], 0, label_for(pno)
         if buf and "".join(buf).strip():
-            yield pno, buf_section, "\n".join(buf)
+            yield pno, buf_section[0], "\n".join(buf), buf_section[1]
+
+
+def chunk_pages(pages: list[str], max_chars: int = 1400):
+    """Yield (page_no, section, text)."""
+    for pno, sec, text, _ in chunk_pages_full(pages, max_chars):
+        yield pno, sec, text
 
 
 def _sources() -> dict:
@@ -307,9 +393,9 @@ def index_file(path: Path, country: str, name: str | None = None, source: str = 
         n = 0
         with con:
             con.execute("DELETE FROM chunks WHERE doc_id=?", (doc_id,))
-            for pno, section, text in chunk_pages(pages):
-                con.execute("INSERT INTO chunks(text, section, doc_name, doc_id, country, page) VALUES (?,?,?,?,?,?)",
-                            (text, section, name, doc_id, country, pno))
+            for pno, section, text, spage in chunk_pages_full(pages):
+                con.execute("INSERT INTO chunks(text, section, doc_name, doc_id, country, page, section_page) "
+                            "VALUES (?,?,?,?,?,?,?)", (text, section, name, doc_id, country, pno, spage or None))
                 n += 1
             con.execute("INSERT OR REPLACE INTO documents VALUES (?,?,?,?,?,?,?,?,?)",
                         (doc_id, country, name, str(path), source, sha, len(pages), n,
