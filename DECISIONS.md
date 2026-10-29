@@ -40,3 +40,9 @@ Format: what — why — alternatives.
     heading page, no impossible chapters, no headers, no cross-reference titles). Spaced small capitals are left as
     printed: a clean-up changed "E MINIMI" into "EMINIMI", and an altered title is worse than odd spacing.
     Result: 61 % of text is cited by page only; 0 labels fail the independent checks.
+21. **v1.0.1 review round 3 (last allowed).** Heading lines are cleaned before reading (Circolare "/g3" glyph and
+    "CC" prefix). Any heading-shaped line ends the current section, also when it is too long to be a heading.
+    A blank line before a heading no longer keeps the old label. Parts with only a page header are skipped.
+    The audit gained an independent span check (no later heading inside a labelled part). Small capitals are
+    joined only for the first word and never when the letter is a word (A, E, I, O, U). These fixes were checked
+    by tests and the audit, not by a 4th review round (CLAUDE.md allows 3).

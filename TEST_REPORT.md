@@ -7,7 +7,7 @@ Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.
 | Test group | Result |
 |---|---|
 | Golden tests (`test_cases/golden_tests.json`) — 14 calculations + 6 bad inputs | **20 / 20 pass** |
-| Python tests (engine + brain, all) | **367 pass, 0 fail** |
+| Python tests (engine + brain, all) | **372 pass, 0 fail** |
 | Code coverage (engine + brain, test files not counted) | **97 %** (goal: 90 %) |
 | Behavior tests BT-01 to BT-06 with a fake (mocked) AI | **all pass** |
 | Desktop end-to-end tests (Playwright, real app + real engine) | **15 / 15 pass** |
@@ -17,7 +17,11 @@ Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.
 
 ## New in 1.0.1
 
-**Citations (`engine/tests/test_citations.py`, 38 tests).** Text copied in the layout of the pages that showed
+The last review round allowed (round 3) found more citation problems. They were fixed and checked
+with the tests and the library audit below; they were not reviewed again by the reviewer.
+
+
+**Citations (`engine/tests/test_citations.py`, 43 tests).** Text copied in the layout of the pages that showed
 the bugs, plus the same checks on the real PH PDFs and on the full built library:
 - table rows are not section names ("4.3 Row house", "4.1 Single", "1.2 Division A-2 …", "20.7 MPa while …");
 - cross-references are not section names ("Section 1.3 of this Rule)", "Rule VIII )", "Article 3.4.4.1 , between …");
@@ -25,14 +29,19 @@ the bugs, plus the same checks on the real PH PDFs and on the full built library
 - NBC page headers ("3.4.6.6. Division B") are ignored;
 - a heading-shaped line that fails a check ends the old section; a section name is trusted for 3 pages only;
   GLOSSARY / ANNEX / Figure / Table lines end a section;
+- Circolare headings printed as "C3.3/g3 AZIONI DEL VENTO" or "CC4.4.8.2 …" are read correctly;
+- any line that starts like a heading ends the old section, even a long sentence ("7.2.1. Per assicurare …");
+- a blank line at the top of a page no longer keeps the previous page's section;
 - titles cut by a hyphen at the line end are joined (OSHA "§ 1926.502 Fall protection systems criteria");
 - real headings still work (NTC 4.1.6.1.3, NBC 9.8.8.3, OSHA § 1926.652, PD 1096 SECTION 701, PD 957 SEC. 29).
 
 **Library audit with independent checks** (`engine/kb_audit.py`, `scripts/citation_audit.py`). These checks do not
 reuse the labelling rules: the label's number must be printed on the page where the heading was found; no
 "Division X" headers; no chapter numbers that cannot exist; no rare doubled first digit; no title starting with a
-small letter, ")" or ",". Result on the full rebuilt library (30,446 text parts, 9,016 distinct section labels):
-**0 labels fail these checks.** 61 % of text parts are cited by document + page only, because ARIA was not sure of
+small letter, ")" or ","; and (added after review round 3) no labelled text part may contain a later
+heading with a different number. Result on the full rebuilt library (25,767 text parts, 7,422 distinct section
+labels): **0 labels fail these checks.** Before the round-3 fixes the last check found 464 failing labels (for
+example Circolare wind text cited under a seismic section). 59 % of text parts are cited by document + page only, because ARIA was not sure of
 the section. These checks cannot prove that every label is right; a label could pass them and still be wrong. To
 check one, open the cited page: the section number is printed on it.
 

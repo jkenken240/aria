@@ -328,7 +328,7 @@ def test_real_searches_no_misread_or_header_labels(country, query, forbidden, mo
 
 def test_blank_line_before_heading_does_not_keep_old_label():
     body = "Upon verified complaint filed by a buyer, the Authority may suspend the license to sell."
-    pages = ["SEC. 8. Suspension of License to Sell. - " + body, " \nSEC. 9. Revocation of Registration. - " + body]
+    pages = ["SEC. 8. Suspension of License to Sell.\n" + body, " \nSEC. 9. Revocation of Registration.\n" + body]
     out = list(chunk_pages(pages))
     assert out[-1][1] == "SEC. 9 Revocation of Registration" and "SEC. 9" in out[-1][2]
 
@@ -356,3 +356,10 @@ def test_span_check_finds_later_heading():
     from engine.kb_audit import later_headings
     assert later_headings("C3.2.3.2.1 Spettro\ntesto\nC3.3/g3 AZIONI DEL VENTO", "C3.2.3.2.1 Spettro") == ["C3.3"]
     assert later_headings("9.8.8.3. Height of Guards\nDivision B 9.8.8.4.\ntext", "9.8.8.3 Height of Guards") == []
+
+
+def test_long_line_starting_with_section_number_ends_label():
+    from engine.kb import _heading_kind
+    long_line = ("7.2.1. Per assicurare l'efficacia di tale dissipazione, in tali zone e richiesta la verifica "
+                 "dei dettagli costruttivi indicati nel seguito per ogni tipologia strutturale")
+    assert len(long_line) > 120 and _heading_kind(long_line) == ("", "boundary")

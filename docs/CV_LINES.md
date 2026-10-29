@@ -9,7 +9,7 @@ Use 3–4 of these. They are honest: Ken designed and directed the project; the 
   (9 tools, metric and imperial, decimal money with half-up rounding); the AI only routes requests and explains
   results, and any number not from the engine is flagged as unverified.
 - Defined the acceptance tests: 14 golden calculation cases and 6 bad-input cases that must pass exactly;
-  final build passes 367 automated engine/brain tests (97% code coverage), 15 desktop end-to-end tests and an
+  final build passes 372 automated engine/brain tests (97% code coverage), 15 desktop end-to-end tests and an
   install/uninstall test.
 - Specified code answers that cite only real sources: an indexed library of free public codes (e.g. PD 957,
   BP 220, NBC Canada 2020, OSHA 1926, NTC 2018) that cites document + section, or answers

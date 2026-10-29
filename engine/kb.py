@@ -175,7 +175,9 @@ def _heading_kind(line: str, following: list[str] | None = None):
         s = s[:-1] + following[0].strip().split()[0]
         following = following[1:]
     if len(s) < 4 or len(s) > 120 or re.search(r"\.{4,}", s):
-        return None
+        # too long to be a heading — but a long line that starts like one ("7.2.1. Per assicurare ...")
+        # still ends the current section, so a later section's text never keeps an older label
+        return ("", "boundary") if HEAD_SHAPED.match(s) else None
     if RUNNING_HEADER.match(s):
         return "", "ignore"  # NBC page header "3.4.6.6. Division B": not a heading, not a boundary
     for name, rx, kind in HEADINGS:

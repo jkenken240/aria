@@ -6,9 +6,10 @@ saves projects, makes estimates and exports Excel reports. Every Definition of D
 (9/9), and the "no brain available" message works.
 
 **Version 1.0.1** fixes the two Stage 1 issues you asked for:
-1. **Citations show a section name only when ARIA is sure.** Table rows, cross-references, page headers and misread
-   numbers are no longer used as section names. Otherwise the citation shows the document and the page. An
-   independent check of the whole library found 0 doubtful section names among 9,016 (details in TEST_REPORT.md).
+1. **Citations are much stricter.** Table rows, cross-references, page headers, misread numbers and headings
+   printed in unusual ways are no longer used as section names. When ARIA is not sure, the citation shows only the
+   document and the page. Automatic checks of the whole library pass, but they cannot prove that every section
+   name is right, so open the cited page before you rely on it (details in TEST_REPORT.md).
 2. **The brain is more reliable.** Every tool call is checked before it runs. If the AI misses a step
    (no tool used, wrong tool input, numbers not from the engine, or a section not in the library), ARIA
    asks it to correct itself, up to 2 times. If it still fails, ARIA shows a clear message and no unchecked numbers.
@@ -40,7 +41,7 @@ Screenshots: see `docs/screenshots/` (for example `02-chat-calculation.png`, `03
 ## 2. Test results
 
 - Golden tests: **20 / 20** pass.
-- Python tests: **367** pass, 0 fail. Code coverage **97 %** (goal 90 %).
+- Python tests: **372** pass, 0 fail. Code coverage **97 %** (goal 90 %).
 - Desktop end-to-end tests: **15 / 15** pass.
 - Live chat with the Ollama brain, one message per tool: **9 / 9** pass.
 - Installer test: pass.
@@ -54,7 +55,7 @@ Details: `TEST_REPORT.md`.
 2. **No documents for Australia (AU) and the UAE (AE).** Their websites block automatic download or need a login.
    ARIA answers "Not in my library for AU/AE" until you add the PDFs.
 3. **Most citations show only document + page.** This is on purpose (v1.0.1): when ARIA is not sure of the section
-   name (61 % of library text), it does not guess one. The app says "section not sure — check the page".
+   name (59 % of library text), it does not guess one. The app says "section not sure — check the page".
    Automatic checks cannot prove every section name is right, so always open the cited page before you rely on it.
    Some section titles are shown as printed in the PDF (for example spaced capitals "C OPRIFERRO") or cut where the
    PDF line ends; the number and page are right.
