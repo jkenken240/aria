@@ -85,7 +85,8 @@ CALC_TOOLS: dict[str, dict] = {
         "schema": {"type": "object", "properties": {
             "bars": {"type": "array", "items": {"type": "object", "properties": {
                 "diameter_mm": {"type": "number"}, "bar_size": {"type": "string", "description": "#3..#11 or 10M..35M"},
-                "count": {"type": "integer"}, "length_m": {"type": "number"}, "length_ft": {"type": "number"}},
+                "count": {"type": "integer"}, "length_m": {"type": "number"}, "length_ft": {"type": "number"},
+                "length_mm": {"type": "number"}},
                 "required": ["count"]}},
             "units": UNITS}, "required": ["bars"]},
     },

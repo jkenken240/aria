@@ -6,7 +6,7 @@ Converting between kinds is refused.
 """
 from __future__ import annotations
 
-from .common import ARIAError, Result, fmt, r3
+from .common import ARIAError, Result, fmt, r3, to_decimal
 
 FT = 0.3048
 IN = 0.0254
@@ -42,6 +42,9 @@ UNITS: dict[str, tuple[str, float]] = {
     "t": ("mass", 1000.0),
     "lb": ("mass", LB),
     "ton_us": ("mass", 2000 * LB),
+    # counts / lump sums: never converted to another kind
+    "each": ("count", 1.0), "pcs": ("count", 1.0), "set": ("count", 1.0), "bag": ("count", 1.0),
+    "lot": ("lump sum", 1.0), "ls": ("lump sum", 1.0),
     # mass per length (base kg/m)
     "kg/m": ("linear_mass", 1.0),
     "lb/ft": ("linear_mass", LB / FT),
@@ -62,6 +65,8 @@ ALIASES = {
     "kilogram": "kg", "kilograms": "kg", "kgs": "kg",
     "tonne": "t", "tonnes": "t",
     "liter": "l", "litre": "l", "liters": "l", "litres": "l",
+    "ea": "each", "pc": "pcs", "piece": "pcs", "pieces": "pcs", "no": "pcs", "nos": "pcs", "sets": "set",
+    "bags": "bag", "lump sum": "ls", "l.s.": "ls", "lots": "lot",
     "lin m": "lm", "l.m.": "lm", "lin ft": "lf", "l.f.": "lf",
 }
 
@@ -117,10 +122,7 @@ def unit_convert(inp) -> dict:
         raise ARIAError("input must be an object with value, from, to")
     if "value" not in inp:
         raise ARIAError("missing value")
-    try:
-        value = float(inp["value"])
-    except (TypeError, ValueError):
-        raise ARIAError("value must be a number")
+    value = float(to_decimal(inp["value"], "value"))
     f = norm_unit(inp.get("from", ""))
     t = norm_unit(inp.get("to", ""))
     out = convert_value(value, f, t)

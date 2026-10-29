@@ -32,9 +32,15 @@ def _load(code: str) -> dict:
     return json.loads((PROFILE_DIR / f"{code.lower()}.json").read_text(encoding="utf-8"))
 
 
+REF_KEYS = ("id", "name", "issuer", "covers", "free", "url", "page_url", "note")
+
+
 def get_profile(country) -> dict:
+    from .catalog import CATALOG
     code = normalize_country(country)
-    return json.loads(json.dumps(_load(code)))  # a copy, callers may edit
+    p = json.loads(json.dumps(_load(code)))  # a copy, callers may edit
+    p["references"] = [{k: c.get(k, "") for k in REF_KEYS} for c in CATALOG if c["country"] == code]
+    return p
 
 
 def all_profiles() -> list[dict]:

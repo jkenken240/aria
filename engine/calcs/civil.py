@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from .common import ARIAError, Result, choose_system, fmt, gather_units, number, r3, read_dim
+from .common import ARIAError, Result, choose_system, fmt, gather_units, number, r3, read_dim, to_bool
 
 
 def _sys(inp, names):
@@ -82,6 +82,7 @@ def pavement(inp: dict) -> dict:
     vb = area * tb
     au, vu = ("m²", "m³") if system == "metric" else ("ft²", "ft³")
     res.formula = "Area = L × W;  Pavement V = Area × tp;  Base V = Area × tb"
+    res.note("Base course width is taken equal to the pavement width (no extra width under shoulders or curbs).")
     res.step(f"Area = {fmt(r3(L))} × {fmt(r3(W))} = {fmt(r3(area), 3)} {au}")
     res.step(f"Pavement V = {fmt(r3(area), 3)} × {fmt(r3(tp))} = {fmt(r3(vp), 3)} {vu}")
     res.step(f"Base course V = {fmt(r3(area), 3)} × {fmt(r3(tb))} = {fmt(r3(vb), 3)} {vu}")
@@ -157,7 +158,7 @@ def formwork_area(inp: dict) -> dict:
     alias = {"depth": ("thickness", "height"), "thickness": ("depth",)}
     v = {d: read_dim(res, inp, d, system, aliases=alias.get(d, ())) for d in dims}
     qty = number(inp, "qty", 1, minimum=1, integer=True)
-    edges = bool(inp.get("include_edges", True))
+    edges = to_bool(inp.get("include_edges"), "include_edges", True)
     res.add_input("quantity", qty, "pcs")
     res.add_input("include edges/sides", "yes" if edges else "no")
     au = "m²" if system == "metric" else "ft²"

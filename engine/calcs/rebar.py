@@ -6,7 +6,7 @@ Canadian metric bars (10M–35M): CSA G30.18 nominal mass, kg/m.
 """
 from __future__ import annotations
 
-from .common import ARIAError, Result, fmt, number, r3
+from .common import ARIAError, Result, fmt, norm_system, number, r3
 from .units import FT, LB
 
 IMPERIAL_BARS = {  # bar size: (nominal diameter in, weight lb/ft)
@@ -38,8 +38,7 @@ def rebar_weight(inp: dict) -> dict:
     system = inp.get("units")
     if system is None:
         system = "imperial" if all(str(b.get("bar_size", "")).startswith("#") for b in bars if isinstance(b, dict)) else "metric"
-    if system not in ("metric", "imperial"):
-        raise ARIAError("units must be 'metric' or 'imperial'")
+    system = norm_system(system)
     res = Result("rebar_weight", "Rebar weight")
     res.units = system
     lines = []
@@ -97,7 +96,9 @@ def rebar_weight(inp: dict) -> dict:
         tl = L * count
         weight = w * tl
         total += weight
-        res.add_input(f"bar {i + 1}", f"{name}, {count} pcs × {fmt(length)} {lunit}", "")
+        res.add_input(f"bar {i + 1} size", name, "")
+        res.add_input(f"bar {i + 1} count", count, "pcs")
+        res.add_input(f"bar {i + 1} length", length, lunit)
         res.step(f"{name}: {how}; total length = {count} × {fmt(r3(L))} = {fmt(r3(tl), 3)} {lu}; "
                  f"weight = {fmt(r3(tl), 3)} × {w:.4f} = {fmt(r3(weight), 3)} {wu}")
         line = {"bar": name, "count": count, f"total_length_{lu}": r3(tl),

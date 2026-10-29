@@ -14,37 +14,6 @@
     "editable": true,
     "label": "SAMPLE default - reduced rates may apply to construction"
   },
-  "references": [
-    {
-      "id": "IT-NTC-2018",
-      "name": "NTC 2018 — Norme Tecniche per le Costruzioni (DM 17/01/2018)",
-      "issuer": "Ministero delle Infrastrutture e dei Trasporti (Gazzetta Ufficiale n. 42, 20/02/2018, S.O. n. 8)",
-      "covers": "Structural design code (in Italian)",
-      "free": "yes",
-      "url": "https://www.gazzettaufficiale.it/eli/gu/2018/02/20/42/so/8/sg/pdf",
-      "page_url": "https://www.gazzettaufficiale.it/",
-      "note": ""
-    },
-    {
-      "id": "IT-CIRC-2019",
-      "name": "Circolare n. 7/2019 C.S.LL.PP. (NTC 2018 instructions)",
-      "issuer": "Consiglio Superiore dei Lavori Pubblici (Gazzetta Ufficiale n. 35, 11/02/2019, S.O. n. 5)",
-      "covers": "Explanatory instructions for NTC 2018 (in Italian)",
-      "free": "yes",
-      "url": "https://www.gazzettaufficiale.it/eli/gu/2019/02/11/35/so/5/sg/pdf",
-      "page_url": "https://www.gazzettaufficiale.it/",
-      "note": ""
-    },
-    {
-      "id": "IT-UNI-EN",
-      "name": "Eurocodes (UNI EN 1990–1999)",
-      "issuer": "UNI",
-      "covers": "European structural design standards",
-      "free": "no",
-      "url": "",
-      "page_url": "https://store.uni.com/",
-      "note": "Paid, not included."
-    }
-  ],
-  "free_verified_note": "'free' was checked on the issuer's website when this profile was built (2026-10). See knowledge/sources.json for download status."
+  "free_verified_note": "'free' was checked on the issuer's website when this profile was built (2026-10). See knowledge/sources.json for download status.",
+  "references_note": "References are built from engine/codes/catalog.py (single source) when the profile loads."
 }

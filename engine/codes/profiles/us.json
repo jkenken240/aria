@@ -14,57 +14,6 @@
     "editable": true,
     "label": "SAMPLE default - varies by state"
   },
-  "references": [
-    {
-      "id": "US-OSHA-1926",
-      "name": "OSHA 29 CFR Part 1926 — Safety and Health Regulations for Construction",
-      "issuer": "U.S. Department of Labor / GovInfo",
-      "covers": "Construction safety (excavations, concrete, scaffolds, etc.)",
-      "free": "yes",
-      "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title29-vol8/pdf/CFR-2024-title29-vol8-part1926.pdf",
-      "page_url": "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1926",
-      "note": ""
-    },
-    {
-      "id": "US-CALTRANS-SS",
-      "name": "Caltrans Standard Specifications 2024",
-      "issuer": "California Department of Transportation",
-      "covers": "Highway construction specifications (US customary units)",
-      "free": "yes",
-      "url": "https://dot.ca.gov/-/media/dot-media/programs/design/documents/2024_stdspecs-a11y.pdf",
-      "page_url": "https://dot.ca.gov/programs/design/april-2025-ccs-standard-plans-and-standard-specifications",
-      "note": ""
-    },
-    {
-      "id": "US-FHWA",
-      "name": "FHWA publications",
-      "issuer": "Federal Highway Administration",
-      "covers": "Highway design and construction guidance",
-      "free": "yes",
-      "url": "",
-      "page_url": "https://www.fhwa.dot.gov/resources/",
-      "note": "Many documents; add the ones you need with 'Add document'."
-    },
-    {
-      "id": "US-ICC",
-      "name": "ICC International Codes (IBC, IRC)",
-      "issuer": "International Code Council",
-      "covers": "Model building codes",
-      "free": "read-only",
-      "url": "",
-      "page_url": "https://codes.iccsafe.org/",
-      "note": "Free to read online only. Link stored, not downloaded."
-    },
-    {
-      "id": "US-ACI-AASHTO",
-      "name": "ACI 318 / AASHTO standards",
-      "issuer": "ACI / AASHTO",
-      "covers": "Concrete and highway standards",
-      "free": "no",
-      "url": "",
-      "page_url": "https://www.concrete.org/",
-      "note": "Paid, not included."
-    }
-  ],
-  "free_verified_note": "'free' was checked on the issuer's website when this profile was built (2026-10). See knowledge/sources.json for download status."
+  "free_verified_note": "'free' was checked on the issuer's website when this profile was built (2026-10). See knowledge/sources.json for download status.",
+  "references_note": "References are built from engine/codes/catalog.py (single source) when the profile loads."
 }

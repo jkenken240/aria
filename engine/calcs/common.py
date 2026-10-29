@@ -7,6 +7,8 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 ROUNDING_TEXT = ("Lengths, areas, volumes and weights rounded to 3 decimals; money to 2 decimals; "
                  "ROUND_HALF_UP. Intermediate values are not rounded.")
 
+MAX_VALUE = Decimal("1e12")
+
 DISCLAIMER = ("ARIA is an engineering assistant. All results must be checked and approved "
               "by a licensed engineer.")
 
@@ -46,7 +48,32 @@ def to_decimal(x, name: str) -> Decimal:
         raise ARIAError(f"{name} must be a number")
     if not d.is_finite():
         raise ARIAError(f"{name} must be a finite number")
+    if abs(d) > MAX_VALUE:
+        raise ARIAError(f"{name} is too large (limit {MAX_VALUE:,})")
     return d
+
+
+def to_bool(x, name: str, default: bool) -> bool:
+    """Strict boolean: true/false, yes/no, 1/0. Anything else is rejected."""
+    if x is None:
+        return default
+    if isinstance(x, bool):
+        return x
+    if isinstance(x, (int, float)) and x in (0, 1):
+        return bool(x)
+    s = str(x).strip().lower()
+    if s in ("true", "yes", "y", "1", "on"):
+        return True
+    if s in ("false", "no", "n", "0", "off"):
+        return False
+    raise ARIAError(f"{name} must be true or false, got '{x}'")
+
+
+def norm_system(x) -> str:
+    s = str(x).strip().lower()
+    if s not in ("metric", "imperial"):
+        raise ARIAError("units must be 'metric' or 'imperial'")
+    return s
 
 
 def fmt(v, d: int | None = None) -> str:
@@ -77,6 +104,8 @@ def number(inp: dict, key: str, default=None, *, minimum=None, integer=False, re
         raise ARIAError(f"{key} must be a number")
     if not math.isfinite(v):
         raise ARIAError(f"{key} must be a finite number")
+    if abs(v) > MAX_VALUE:
+        raise ARIAError(f"{key} is too large")
     if integer:
         if not v.is_integer():
             raise ARIAError(f"{key} must be a whole number")
@@ -131,6 +160,7 @@ class Result:
             "conversions": self.conversions,
             "notes": self.notes,
             "rounding": ROUNDING_TEXT,
+            "disclaimer": DISCLAIMER,
             "estimate_lines": self.estimate_lines,
         }
 
@@ -168,17 +198,22 @@ def find_dim(inp: dict, name: str, kind: str = "length", aliases=()):
     """
     from .units import UNITS
     for nm in (name, *aliases):
+        found = []
         for u, (k, _) in UNITS.items():
             if k != kind:
                 continue
             key = f"{nm}_{u}"
             if key in inp and inp[key] is not None:
-                return inp[key], u, key
+                found.append((inp[key], u, key))
         if nm in inp and inp[nm] is not None:
             v, u = _parse_value_unit(inp[nm], nm)
             if UNITS[u][0] != kind:
                 raise ARIAError(f"{nm} needs a {kind} unit, got '{u}'")
-            return v, u, nm
+            found.append((v, u, nm))
+        if len(found) > 1:
+            raise ARIAError(f"{nm} given more than once ({', '.join(f[2] for f in found)}); give it once")
+        if found:
+            return found[0]
     return None
 
 
@@ -186,10 +221,7 @@ def choose_system(inp: dict, found_units: list[str]) -> str:
     from .units import IMPERIAL_LENGTH, UNITS
     sys_ = inp.get("units")
     if sys_ is not None:
-        s = str(sys_).lower()
-        if s not in ("metric", "imperial"):
-            raise ARIAError("units must be 'metric' or 'imperial'")
-        return s
+        return norm_system(sys_)
     imperial = [u for u in found_units if u in IMPERIAL_LENGTH or u in ("ft2", "ft3", "yd3", "yd2", "in2", "lb", "lb/ft")]
     if found_units and len(imperial) == len(found_units):
         return "imperial"

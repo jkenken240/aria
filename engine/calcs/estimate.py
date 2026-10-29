@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from .common import ARIAError, Result, fmt, money, r3, to_decimal
+from .common import ARIAError, Result, fmt, money, norm_system, r3, to_decimal
 from .units import convert_value, kind_of, label, norm_unit
 
 
@@ -33,7 +33,7 @@ def cost_estimate(inp: dict) -> dict:
         raise ARIAError("no items to estimate")
 
     res = Result("cost_estimate", f"Cost estimate — {prof['name']} ({currency})")
-    res.units = inp.get("units") or prof["default_units"]
+    res.units = norm_system(inp["units"]) if inp.get("units") else prof["default_units"]
     res.formula = ("Line amount = round(qty × unit price, 2);  Direct cost = Σ lines;  "
                    "Contingency = round(direct × c%, 2);  Subtotal = direct + contingency;  "
                    f"{tax_name} = round(subtotal × t%, 2);  Total = subtotal + {tax_name}")
@@ -74,7 +74,7 @@ def cost_estimate(inp: dict) -> dict:
         amount = money(q_used * price)
         direct += amount
         lines.append({"desc": desc, "qty": float(q_used), "unit": price_unit, "unit_price": float(price),
-                      "amount": float(amount), "conversion": conv_text,
+                      "amount": float(amount), "amount_str": str(amount), "conversion": conv_text,
                       "original_qty": float(qty), "original_unit": unit,
                       "price_code": it.get("price_code", "")})
         res.step(f"{desc}: {fmt(float(q_used))} {label(price_unit)} × {fmt(price, 2)} = {fmt(amount, 2)}"
@@ -97,6 +97,8 @@ def cost_estimate(inp: dict) -> dict:
         "line_amounts": [ln["amount"] for ln in lines],
         "direct_cost": float(direct), "contingency": float(contingency),
         "subtotal": float(subtotal), "tax": float(tax), "total": float(total),
+        "money_str": {"direct_cost": str(direct), "contingency": str(contingency), "subtotal": str(subtotal),
+                      "tax": str(tax), "total": str(total)},
     })
     for ln in lines:
         res.add_output(ln["desc"], f"{ln['amount']:,.2f}", currency)

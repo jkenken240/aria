@@ -1,8 +1,8 @@
 """Earthworks: average end area method and prismoidal method."""
 from __future__ import annotations
 
-from .common import ARIAError, Result, fmt, r3, to_decimal
-from .units import convert_value, label
+from .common import ARIAError, Result, fmt, norm_system, r3, to_decimal
+from .units import convert_value, label, norm_unit
 
 
 def _series(inp: dict, name: str, kinds: dict[str, str], unit_key: str):
@@ -15,7 +15,10 @@ def _series(inp: dict, name: str, kinds: dict[str, str], unit_key: str):
         u = inp.get(unit_key)
         if not u:
             raise ARIAError(f"missing unit for {name} (give {unit_key})")
-        u = str(u).lower()
+        try:
+            u = norm_unit(str(u))
+        except ARIAError:
+            u = str(u)
         if u not in kinds:
             raise ARIAError(f"unit for {name} must be one of: {', '.join(kinds)}")
         return inp[name], u
@@ -51,9 +54,7 @@ def earthworks_average_end_area(inp: dict) -> dict:
         if arr is not None and any(x < 0 for x in arr):
             raise ARIAError(f"{nm} must not be negative")
 
-    system = inp.get("units") or ("imperial" if su == "ft" else "metric")
-    if system not in ("metric", "imperial"):
-        raise ARIAError("units must be 'metric' or 'imperial'")
+    system = norm_system(inp["units"]) if inp.get("units") else ("imperial" if su == "ft" else "metric")
     lu, au = ("m", "m2") if system == "metric" else ("ft", "ft2")
     res = Result("earthworks_average_end_area", "Earthworks — average end area method")
     res.units = system
@@ -102,6 +103,7 @@ def earthworks_average_end_area(inp: dict) -> dict:
         res.add_output("Cut volume", r3(vcut / 27), "yd³", "cut_volume_yd3")
         res.add_output("Fill volume", r3(vfill), "ft³", "fill_volume_ft3")
         res.add_output("Fill volume", r3(vfill / 27), "yd³", "fill_volume_yd3")
+        res.add_output(f"Net ({ntype})", r3(abs(net)), "ft³", None)
         res.add_output(f"Net ({ntype})", r3(abs(net) / 27), "yd³", None)
         res.values["net_ft3"] = r3(abs(net))
         res.values["net_yd3"] = r3(abs(net) / 27)
