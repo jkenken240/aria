@@ -37,11 +37,14 @@ CASES = [
 
 
 def main():
+    only = sys.argv[1:]
     agent = Agent(DB(Path(tmp) / "t.db"))
     st = agent.status()
     print("brain:", st["active"])
     out = {"brain": st["active"], "cases": []}
     for tool, msg, key, expected in CASES:
+        if only and tool not in only:
+            continue
         t = time.time()
         try:
             r = agent.chat(None, msg, country="PH", units="metric")
@@ -53,10 +56,17 @@ def main():
         ok = got == expected
         row = {"tool": tool, "message": msg, "tools_called": [c["tool"] for c in calcs], "value": got,
                "expected": expected, "ok": ok, "seconds": round(time.time() - t, 1),
-               "unverified_numbers": r["unverified_numbers"], "errors": [c["message"] for c in r["cards"] if c["type"] == "error"]}
+               "unverified_numbers": r["unverified_numbers"], "errors": [c["message"] for c in r["cards"] if c["type"] == "error"],
+               "retries": r.get("retries"), "check": r.get("check"), "reply": r["reply"][:300]}
         out["cases"].append(row)
-        print(f"{'PASS' if ok else 'MISS'} {tool:30} got={got} expected={expected} ({row['seconds']} s) {row['errors'][:1]}")
+        print(f"{'PASS' if ok else 'MISS'} {tool:30} got={got} expected={expected} ({row['seconds']} s) {row['errors'][:1]} check={row['check']} retries={row['retries']}")
+        if not ok:
+            print("   reply:", " ".join(row["reply"].split())[:300])
     out["passed"] = sum(c["ok"] for c in out["cases"])
+    out["total"] = len(out["cases"])
+    if only:
+        print(f"{out['passed']}/{len(out['cases'])} passed (partial run, file not written)")
+        return
     (ROOT / "docs" / "live_chat_check.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"{out['passed']}/{len(CASES)} passed")
 

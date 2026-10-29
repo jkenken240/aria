@@ -40,6 +40,9 @@ class Context:
         self.kb_misses: list[str] = []
         self.kb_hits: list[dict] = []
         self.warnings: list[str] = []
+        self.invalid_calls = 0
+        self.failed: str | None = None
+        self.retry_log: list[str] = []
 
 
 # ------------------------------------------------------------------ handlers

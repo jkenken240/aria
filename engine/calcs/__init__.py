@@ -38,7 +38,7 @@ CALC_TOOLS: dict[str, dict] = {
             "cut_areas": {"type": "array", "items": {"type": "number"}},
             "fill_areas": {"type": "array", "items": {"type": "number"}},
             "area_unit": {"type": "string", "enum": ["m2", "ft2"]}},
-            "required": ["stations", "station_unit", "area_unit"]},
+            "required": ["stations"]},
     },
     "earthworks_prismoidal": {
         "func": earthworks_prismoidal,

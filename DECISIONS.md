@@ -19,3 +19,14 @@ Format: what — why — alternatives.
 15. **Installer test location**: the silent install test installs into `E:\ARIA\install-test` (not C:) and uninstalls at the end. Electron still creates its own small user folder in `%APPDATA%\ARIA`; test folders there are deleted after testing.
 16. **Unsigned installer**: Windows SmartScreen will warn on first run ("More info → Run anyway"). Ken approved this.
 17. **Low-memory build fix**: icon conversion ran out of memory while Ollama was loaded, so the build uses a ready-made `app/build/icon.ico`; numpy/BLAS threads are limited to 1 in the engine to save memory.
+18. **v1.0.1 citations: when unsure, no section name.** Numbered headings are accepted only when the title has no
+    figures, is not cut off, and is not followed by a column of numbers. Single-number lines ("6. Road Right-of-Way")
+    only end the previous section; they are list items, not document sections. A label older than 5 pages
+    (numbered) or 30 pages (SECTION/RULE) is dropped. Then the citation is "document, page N". — Ken: a citation
+    must never show a wrong section name. About 10 % of library text is now cited by page only.
+19. **v1.0.1 brain checks and retries.** Every tool call is validated against its schema before running (a small
+    built-in checker, no new library). After each answer ARIA checks: tool used for a calculation, numbers from the
+    engine, no invented section. On a problem it adds a correction message (naming the right tool and an example)
+    and retries, at most 2 times. Then: clear failure message (no unchecked numbers) or a clear warning.
+    — Alternative: a stricter "forced tool" mode; not possible on Claude Sonnet 5.5 (forced tool_choice returns
+    an error) and unreliable on Ollama.

@@ -212,7 +212,8 @@ def test_tool_errors_go_back_to_llm(agent):
 def test_unknown_tool_and_step_limit(agent):
     a = Agent(agent.db, llm_factory=lambda: MockLLM(lambda s, h, t: call("nope", {})))
     out = a.chat(None, "loop forever")
-    assert "too many tool steps" in out["reply"]
+    assert out["reply"].startswith("ARIA could not finish this request") and out["check"] == "failed"
+    assert "no tool named 'nope'" in out["reply"]
 
 
 def test_fallback_to_next_brain(agent, monkeypatch):

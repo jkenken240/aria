@@ -14,7 +14,7 @@ United States (US), United Arab Emirates (AE) and Italy (IT).
   ARIA picks the right calculation and shows a result card with the formula, inputs, results and units.
 - **The AI never does the math.** Every number comes from a tested Python calculation engine. The AI only
   understands the question and explains the result. If the AI writes a number that did not come from the engine,
-  ARIA marks it "unverified".
+  ARIA marks it "unverified". Every tool call is checked, and a missed step is corrected up to 2 times.
 - **9 calculation tools**, from chat or from forms:
   1. Concrete volume (slab, footing, column, beam, wall; quantity; waste %)
   2. Earthworks (average end area and prismoidal methods; cut, fill, net)
@@ -49,7 +49,7 @@ More screenshots are in [docs/screenshots](docs/screenshots).
 
 ## How to install
 
-1. Download **ARIA-Setup-1.0.0.exe** from the GitHub Release (Releases page of this repository).
+1. Download **ARIA-Setup-1.0.1.exe** from the GitHub Release (Releases page of this repository).
 2. Run it. Windows may show "Windows protected your PC" because the installer is not signed.
    Click **More info → Run anyway**.
 3. Choose a folder and finish. Open **ARIA** from the Start menu or the desktop.

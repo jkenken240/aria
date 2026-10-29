@@ -85,7 +85,7 @@ function citationCard(search) {
   }
   d.innerHTML = `<h4>Library sources — ${esc(search.country)}</h4>` + search.hits.map((h) => {
     const snip = esc(h.snippet).replace(/\[/g, '<mark>').replace(/\]/g, '</mark>');
-    return `<div class="cite-hit"><div class="src" data-testid="citation">${esc(h.document)} — ${esc(h.section)} (page ${h.page})</div><div class="snip">${snip}</div></div>`;
+    return `<div class="cite-hit"><div class="src" data-testid="citation">${esc(h.citation || `${h.document}, page ${h.page}`)}</div><div class="snip">${snip}</div></div>`;
   }).join('');
   return d;
 }

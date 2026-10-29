@@ -75,6 +75,42 @@ def is_code_question(text: str) -> bool:
     return False
 
 
+TOOL_HINTS = [  # (pattern, tool, example input) used to make the retry prompt precise
+    (r"\bcurbs?\b|\bkerbs?\b|\bgutter", "curb_and_gutter", '{"road_length": "100 m", "sides": 2}'),
+    (r"\bformwork|\bshuttering", "formwork_area",
+     '{"element": "slab", "length": "6 m", "width": "4 m", "thickness": "150 mm", "include_edges": true}'),
+    (r"\brebar|\breinforc|\bbars?\b", "rebar_weight",
+     '{"bars": [{"diameter": "12 mm", "count": 50, "length": "6 m"}]}'),
+    (r"\btrench|\bpipe\b|\bbackfill", "trench",
+     '{"length": "50 m", "width": "0.9 m", "depth": "1.5 m", "pipe_outer_diameter": "600 mm"}'),
+    (r"\bprismoidal", "earthworks_prismoidal",
+     '{"length": "40 m", "area_start": "12.5 m2", "area_mid": "15 m2", "area_end": "9.5 m2"}'),
+    (r"\bearthwork|\bcut\b|\bfill\b|\bstations?\b|\bcross[- ]section", "earthworks_average_end_area",
+     '{"stations": [0, 20], "station_unit": "m", "cut_areas": [12.5, 15], "fill_areas": [0, 2], "area_unit": "m2"}'),
+    (r"\bpavement|\basphalt|\bbase course|\broad\b", "pavement",
+     '{"material": "concrete", "length": "100 m", "width": "6 m", "pavement_thickness": "200 mm", "base_course_thickness": "150 mm"}'),
+    (r"\bconvert|\bconversion|\bcubic yards?|\bto (ft|m|yd|lb|kg)", "unit_convert", '{"value": 120, "from": "m3", "to": "yd3"}'),
+    (r"\bestimate|\bcost\b|\bprice", "make_estimate", '{"contingency_pct": 10}'),
+    (r"\bconcrete|\bslab|\bfooting|\bcolumn|\bbeam|\bwall", "concrete_volume",
+     '{"element": "slab", "length": "6 m", "width": "4 m", "thickness": "150 mm", "waste_pct": 5}'),
+]
+
+
+def suggest_tool(text: str):
+    """Best guess of the tool for a calculation request: (tool name, example input) or None."""
+    for pat, tool, example in TOOL_HINTS:
+        if re.search(pat, text, re.I):
+            return tool, example
+    return None
+
+
+def is_calc_request(text: str) -> bool:
+    """The user wants a number: an action verb, or a size with a unit (and it is not a code question)."""
+    if is_code_question(text):
+        return False
+    return bool(ACTION_WORDS.search(text) or DIM_WITH_UNIT.search(text))
+
+
 def detect_country(text: str) -> str | None:
     found = []
     for code, pat in COUNTRY_PATTERNS:

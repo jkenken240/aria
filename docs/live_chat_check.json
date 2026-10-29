@@ -10,9 +10,12 @@
       "value": 3.78,
       "expected": 3.78,
       "ok": true,
-      "seconds": 55.0,
+      "seconds": 46.2,
       "unverified_numbers": [],
-      "errors": []
+      "errors": [],
+      "retries": 0,
+      "check": "ok",
+      "reply": "Based on the tool result, the concrete volume for the 6 x 4 m slab, 150 mm thick, with 5% waste is:\n\nVolume each = 3.6 m\u00b3\nNet volume = 3.6 m\u00b3\nWaste volume = 0.18 m\u00b3\nVolume with waste = 3.78 m\u00b3"
     },
     {
       "tool": "earthworks_average_end_area",
@@ -23,9 +26,12 @@
       "value": 615.0,
       "expected": 615.0,
       "ok": true,
-      "seconds": 44.1,
+      "seconds": 28.5,
       "unverified_numbers": [],
-      "errors": []
+      "errors": [],
+      "retries": 0,
+      "check": "ok",
+      "reply": "Cut volume = 615.0 m\u00b3, Fill volume = 185.0 m\u00b3, Net (cut) = 430.0 m\u00b3."
     },
     {
       "tool": "earthworks_prismoidal",
@@ -36,9 +42,12 @@
       "value": 546.667,
       "expected": 546.667,
       "ok": true,
-      "seconds": 34.4,
+      "seconds": 16.9,
       "unverified_numbers": [],
-      "errors": []
+      "errors": [],
+      "retries": 0,
+      "check": "ok",
+      "reply": "The prismoidal volume is 546.667 m\u00b3."
     },
     {
       "tool": "trench",
@@ -49,9 +58,12 @@
       "value": 53.363,
       "expected": 53.363,
       "ok": true,
-      "seconds": 30.1,
+      "seconds": 36.1,
       "unverified_numbers": [],
-      "errors": []
+      "errors": [],
+      "retries": 0,
+      "check": "ok",
+      "reply": "Excavation = 67.5 m\u00b3, Pipe displacement = 14.137 m\u00b3, Bedding = 0.0 m\u00b3, Backfill = 53.363 m\u00b3."
     },
     {
       "tool": "pavement",
@@ -62,9 +74,12 @@
       "value": 120.0,
       "expected": 120.0,
       "ok": true,
-      "seconds": 31.7,
+      "seconds": 53.6,
       "unverified_numbers": [],
-      "errors": []
+      "errors": [],
+      "retries": 0,
+      "check": "ok",
+      "reply": "Based on the tool result, the concrete road pavement has an area of 600.0 m\u00b2, a pavement volume of 120.0 m\u00b3, and a base course volume of 90.0 m\u00b3.\n\n Formula: Area = L \u00d7 W;  Pavement V = Area \u00d7 tp;  Base V = Area \u00d7 tb\n Inputs: material = asphalt, length = 100.0 m, width = 6.0 m, pavement thickness = 2"
     },
     {
       "tool": "curb_and_gutter",
@@ -75,9 +90,12 @@
       "value": 200.0,
       "expected": 200.0,
       "ok": true,
-      "seconds": 22.7,
+      "seconds": 76.4,
       "unverified_numbers": [],
-      "errors": []
+      "errors": [],
+      "retries": 2,
+      "check": "ok",
+      "reply": "The total length of curb and gutter needed for the road is 200.0 linear meters."
     },
     {
       "tool": "rebar_weight",
@@ -88,9 +106,12 @@
       "value": 551.111,
       "expected": 551.111,
       "ok": true,
-      "seconds": 75.4,
+      "seconds": 70.7,
       "unverified_numbers": [],
-      "errors": []
+      "errors": [],
+      "retries": 0,
+      "check": "ok",
+      "reply": "The weight of the rebar is:\n\n\u00d812 mm weight = 266.667 kg, \u00d816 mm weight = 284.444 kg, Total weight = 551.111 kg\n\nFormula: Metric bar: w = d\u00b2 / 162 kg/m;  Imperial bar: standard weight lb/ft;  Weight = w \u00d7 count \u00d7 length\n\nInputs: \n- \u00d812 mm, 50 pcs, 6.0 m\n- \u00d816 mm, 30 pcs, 6.0 m\n\nOutputs: \n- \u00d812 mm wei"
     },
     {
       "tool": "formwork_area",
@@ -101,25 +122,34 @@
       "value": 27.0,
       "expected": 27.0,
       "ok": true,
-      "seconds": 44.6,
+      "seconds": 82.1,
       "unverified_numbers": [],
-      "errors": []
+      "errors": [],
+      "retries": 1,
+      "check": "ok",
+      "reply": "The formwork area for the slab is 27.0 m\u00b2. The soffit area is 24.0 m\u00b2 and the edges/sides area is 3.0 m\u00b2."
     },
     {
       "tool": "unit_convert",
       "message": "Convert 120 m3 to cubic yards.",
       "tools_called": [
+        "unit_convert",
+        "unit_convert",
         "unit_convert"
       ],
       "value": 156.954,
       "expected": 156.954,
       "ok": true,
-      "seconds": 22.7,
+      "seconds": 100.7,
       "unverified_numbers": [
         "1.30795"
       ],
-      "errors": []
+      "errors": [],
+      "retries": 2,
+      "check": "warning",
+      "reply": "\u26a0 Some numbers in this answer could not be checked against the engine (1.30795). Use only the numbers in the result cards.\n\nThe result of converting 120 m\u00b3 to cubic yards is 156.954 yd\u00b3.\n\nResult = 120 m\u00b3 \u00d7 1.30795 yd\u00b3/m\u00b3 = 156.954 yd\u00b3"
     }
   ],
-  "passed": 9
+  "passed": 9,
+  "total": 9
 }

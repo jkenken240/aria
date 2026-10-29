@@ -1,4 +1,4 @@
-# ARIA Stage 1 — Test Report
+# ARIA Stage 1 — Test Report (version 1.0.1)
 
 Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.14, Node 26, Electron 37).
 
@@ -7,13 +7,36 @@ Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.
 | Test group | Result |
 |---|---|
 | Golden tests (`test_cases/golden_tests.json`) — 14 calculations + 6 bad inputs | **20 / 20 pass** |
-| Python tests (engine + brain, all) | **301 pass, 0 fail** |
+| Python tests (engine + brain, all) | **338 pass, 0 fail** |
 | Code coverage (engine + brain, test files not counted) | **97 %** (goal: 90 %) |
 | Behavior tests BT-01 to BT-06 with a fake (mocked) AI | **all pass** |
 | Desktop end-to-end tests (Playwright, real app + real engine) | **15 / 15 pass** |
-| Live chat check — one message per tool, real Ollama brain (llama3.1) | **9 / 9 pass** |
-| Installer test — install, open, calculate, uninstall | **pass** |
+| Live chat check — one message per tool, real Ollama brain (llama3.1) | **9 / 9 pass** (2 needed a correction) |
+| Installer test — install, open, calculate, uninstall (v1.0.1) | **pass** |
 | Live Claude API test | **not run** — no API key yet (Ken's choice). Claude is tested with a fake AI only. |
+
+## New in 1.0.1
+
+**Citations (`engine/tests/test_citations.py`, 11 tests).** Text copied in the layout of the pages that showed the
+bug (BP 220 IRR p.25–26: "4.3 Row house" followed by a column of figures; PD 1096 IRR parking table rows such as
+"1.2 Division A-2 …" and "6.5 Optional 0.5 Optional 0.5"). Checks: table rows are never section names; real headings
+still work (NTC 4.1.6.1.3, NBC 9.8.8.3, OSHA § 1926.652, SECTION/RULE); an old section label (more than 5 pages back)
+is dropped; a citation without a sure section reads "document, page N". The same checks also run on the real
+PH PDFs on this PC (BP 220, PD 1096, PD 957): **0 numbered labels with figures** remain. In the full rebuilt
+library, 10 % of text parts are cited by document + page only.
+
+**Brain reliability (`brain/tests/test_reliability.py`, 26 tests).** With a fake AI:
+- every tool call is checked against the tool's rules before it runs (missing or unknown names, wrong types,
+  values not allowed); a wrong call is not run and the AI is told exactly what to fix;
+- wrong tool input 3 times → clear message "ARIA could not finish this request…";
+- no tool used for a calculation → retry with a corrected prompt that names the right tool (up to 2 retries);
+  still no tool → clear message, and the unchecked number is not shown;
+- numbers not from the engine → retry; still there → a clear warning at the top of the answer;
+- a section not from the library → retry;
+- asking the user for a missing size, or an engine error message, is not counted as a missed step.
+
+**Live check after the change.** 9/9 tools pass with Ollama. Curb and gutter needed 2 corrections and formwork 1;
+unit conversion gave the right result card but its text kept an unchecked number, so ARIA showed the warning.
 
 ## What was tested
 

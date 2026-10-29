@@ -61,7 +61,7 @@ def scripted(system, history, tools):
         if not r["found"]:
             return Reply(text="General engineering knowledge (unverified): please check the local rules.")
         h = r["hits"][0]
-        return Reply(text=f"From {h['document']}, {h['section']} (page {h['page']}).")
+        return Reply(text=f"From {h['citation']}.")
     outs = "; ".join(f"{o['name']} = {o['value']} {o['unit']}".strip() for o in r.get("outputs", []))
     return Reply(text=f"Formula: {r.get('formula', '')}\nResult: {outs}")
 

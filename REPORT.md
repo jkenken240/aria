@@ -1,9 +1,16 @@
-# ARIA Stage 1 — Final Report
+# ARIA Stage 1 — Final Report (version 1.0.1)
 
 **Status: Stage 1 is done.** ARIA installs on Windows, chats, runs all 9 calculations from chat and from forms,
 saves projects, makes estimates and exports Excel reports. Every Definition of Done item is met except one part:
 "Chat works with Claude API" was not tested live (no API key yet, your choice). The Ollama fallback was tested live
 (9/9), and the "no brain available" message works.
+
+**Version 1.0.1** fixes the two Stage 1 issues you asked for:
+1. **Citations never show a wrong section name.** Table rows are no longer read as section headings. When ARIA
+   is not sure of the section, the citation shows only the document and the page.
+2. **The brain is more reliable.** Every tool call is checked before it runs. If the AI misses a step
+   (no tool used, wrong tool input, numbers not from the engine, or a section not in the library), ARIA
+   asks it to correct itself, up to 2 times. If it still fails, ARIA shows a clear message and no unchecked numbers.
 
 > ⚠ ARIA is an engineering assistant. All results must be checked and approved by a licensed engineer.
 
@@ -11,14 +18,14 @@ saves projects, makes estimates and exports Excel reports. Every Definition of D
 
 | Feature | Status |
 |---|---|
-| Windows installer (`ARIA-Setup-1.0.0.exe`, GitHub Release v1.0.0) | Works. Tested: install, open, calculate, uninstall. |
+| Windows installer (`ARIA-Setup-1.0.1.exe`, GitHub Release v1.0.1) | Works. Tested: install, open, calculate, uninstall. |
 | Chat with the AI brain | Works with Ollama (offline, llama3.1). Claude is built in and tested with a fake AI; add your key to use it. If no brain is available, ARIA says so clearly and the forms still work. |
 | 9 calculation tools, from chat and from forms | All work. All golden answers match exactly. |
-| The AI never does the math | Every number comes from the engine. Numbers the AI writes that are not from the engine are marked "unverified". |
+| The AI never does the math | Every number comes from the engine. Every tool call is checked first. A missed step is corrected up to 2 times; otherwise ARIA shows a clear message. Numbers not from the engine are marked "unverified". |
 | Formula, inputs, outputs, units, rounding on every result | Yes, on every result card and in Excel. |
 | Metric and imperial | Yes. Imperial projects work in ft, in, ft³, yd³ from start to finish. Different price units are converted and the conversion is shown on the estimate line. |
 | 6 country profiles (PH, AU, CA, US, AE, IT) | Done: currency, units, sample tax, bar sizes, date format, public documents list. |
-| Code questions | Answers only from the library, with document + section + page. Otherwise "Not in my library for <country>." Asks for the country when it is not set. |
+| Code questions | Answers only from the library, with document + section + page (document + page when the section is not certain). Otherwise "Not in my library for <country>." Asks for the country when it is not set. |
 | Code library | 8 free documents downloaded and indexed: PH 3 (PD 1096 IRR, PD 957 IRR, BP 220 IRR), CA 1 (NBC 2020), US 2 (OSHA 1926, Caltrans 2024), IT 2 (NTC 2018, Circolare 7/2019). "Add document" and "Import folder" buttons. |
 | Projects | Save, reopen (tested after a restart), estimate, export. |
 | Excel report | 5 sheets: Summary, Inputs, Calculations (formulas), Estimate (live Excel formulas + ARIA values), Notes & Disclaimer. |
@@ -32,7 +39,7 @@ Screenshots: see `docs/screenshots/` (for example `02-chat-calculation.png`, `03
 ## 2. Test results
 
 - Golden tests: **20 / 20** pass.
-- Python tests: **301** pass, 0 fail. Code coverage **97 %** (goal 90 %).
+- Python tests: **338** pass, 0 fail. Code coverage **97 %** (goal 90 %).
 - Desktop end-to-end tests: **15 / 15** pass.
 - Live chat with the Ollama brain, one message per tool: **9 / 9** pass.
 - Installer test: pass.
@@ -45,11 +52,11 @@ Details: `TEST_REPORT.md`.
    Claude first and Ollama if Claude fails.
 2. **No documents for Australia (AU) and the UAE (AE).** Their websites block automatic download or need a login.
    ARIA answers "Not in my library for AU/AE" until you add the PDFs.
-3. **Some section labels are off.** In a few documents a table row looks like a heading, so a citation can show,
-   for example, "4.3 Row house" for text that belongs to the road table. The document, page and text are
-   correct; check the page.
-4. **The local AI (llama3.1) is small.** It sometimes answers less well or misses a tool call. One live test failed
-   once and passed on the next try. Claude should be more reliable.
+3. **Some citations show only document + page.** This is on purpose (v1.0.1): about 1 in 10 library sections has
+   no certain section name, so ARIA does not guess one. Open the page to see the heading.
+4. **The local AI (llama3.1) is small.** It sometimes misses a tool call. ARIA now catches this and asks it to
+   correct itself (in the last live check, 2 of 9 tools needed a correction and then passed). If it still fails,
+   you get a clear message, never an unchecked number. Claude should need fewer corrections.
 5. **Installer is not signed.** Windows shows a warning on first install ("More info → Run anyway").
 6. **DXF reading is basic:** lines, polylines, arcs, circles and points. Blocks, splines and 3D are not measured.
 

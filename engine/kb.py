@@ -39,6 +39,7 @@ HEADING_RES = [
     re.compile(r"^(\d{1,2}(?:\.\d{1,2}){1,6})\.?\s+([A-ZÀ-Ý][^\n]{2,90})$"),                     # 4.1.6.1.3 Copriferro
     re.compile(r"^(\d{2,3}-\d+\.\d{2}[A-Z]?(?:\(\d+\))?)\s+(.{2,90})$"),                         # Caltrans 90-1.02B
     re.compile(r"^([A-Z]\d(?:\.\d+){1,4})\s+([A-Z][^\n]{2,90})$"),                               # NCC A5.2 / NBC 9.10.1
+    re.compile(r"^(\d{1,2})\.\s+([A-Z][^\n]{2,60})$"),                                           # 6. Road Right-of-Way
 ]
 
 STOP = set("""a an the of for to in on at by with and or is are be what which how does do say says about
@@ -73,19 +74,84 @@ def connect() -> sqlite3.Connection:
     return con
 
 
-def _heading(line: str):
+# Which HEADING_RES entries are bare numbers ("4.3 Row house") — these need extra checks,
+# because table rows often look exactly like numbered headings.
+NUMBERED = {3, 5, 6}
+SINGLE = 6  # "6. Road Right-of-Way": only short Title Case lines count (not list sentences)
+
+
+def _title_case_heading(title: str) -> bool:
+    if title.rstrip().endswith((".", ":", ";", ",")):
+        return False
+    words = title.split()
+    if not 1 <= len(words) <= 8:
+        return False
+    big = [w for w in words if len(re.sub(r"[^\w]", "", w)) >= 4]
+    return bool(big) and sum(1 for w in big if w[0].isupper()) / len(big) >= 0.6
+CONNECTORS = {"for", "of", "and", "or", "the", "with", "to", "in", "on", "by", "a", "an", "per", "cum", "e", "di"}
+NUMERIC_LINE = re.compile(r"[\d\s.,:;%()\-–/x×]*(m|mm|cm|m2|m²|sq\.?\s?m|has?\.?|ha|%|kg|kn|mpa)?\.?", re.I)
+# A section label older than this many pages is no longer trusted (numbered / keyword headings).
+STALE_PAGES = {"numbered": 5, "keyword": 30}
+
+
+def _table_like(following: list[str]) -> bool:
+    """True when the lines after a candidate heading are a column of figures (a table), e.g. '8 m.' '4 m.'"""
+    nxt = [ln.strip() for ln in following if ln.strip()][:6]
+    if not nxt:
+        return False
+    numeric = sum(1 for ln in nxt if re.search(r"\d", ln) and NUMERIC_LINE.fullmatch(ln))
+    return numeric >= 3 or numeric / len(nxt) >= 0.5
+
+
+def _numbered_title_ok(title: str) -> bool:
+    if re.search(r"\d", title):  # "6.5 Optional 0.5 Optional 0.5", "1.2 Division A-2 ..." are table rows
+        return False
+    words = re.findall(r"[^\W\d_]+", title)
+    if not any(len(w) >= 3 for w in words):
+        return False
+    if title.rstrip().endswith((",", ";", "-", "–", "(", "/")):
+        return False
+    if words and words[-1].lower() in CONNECTORS:  # "Nursing homes for" — cut-off table text
+        return False
+    return True
+
+
+def _heading_kind(line: str, following: list[str] | None = None):
+    """Return (label, kind) for a section heading line, or None.
+
+    kind = "keyword" (SECTION / RULE / Article / § / Caltrans numbers) or "numbered" (4.1.6.1.3 Title).
+    Numbered headings are rejected when they look like a table row.
+    """
     s = line.strip()
-    if len(s) < 4 or len(s) > 120:
+    if len(s) < 4 or len(s) > 120 or re.search(r"\.{4,}", s):  # too short/long or a table-of-contents line
         return None
-    for rx in HEADING_RES:
+    for i, rx in enumerate(HEADING_RES):
         m = rx.match(s)
-        if m:
-            label = m.group(1).strip()
-            title = (m.group(2) or "").strip(" .:-–")
-            if re.search(r"\.{4,}", s):  # table-of-contents line with dot leaders
+        if not m:
+            continue
+        label = m.group(1).strip()
+        title = (m.group(2) or "").strip(" .:-–")
+        if i in NUMBERED:
+            if not _numbered_title_ok(title):
                 return None
-            return f"{label} {title}".strip()[:120]
+            if i == SINGLE:
+                if not _title_case_heading(title):
+                    return None
+                # A boundary only: it ends the previous section, but "6. Road Right-of-Way" is an item number,
+                # not a section of the document, so the text after it is cited by document + page only.
+                if following is not None and _table_like(following):
+                    return None
+                return f"{label}. {title}".strip()[:120], "boundary"
+            if following is not None and _table_like(following):
+                return None
+            return f"{label} {title}".strip()[:120], "numbered"
+        return f"{label} {title}".strip()[:120], "keyword"
     return None
+
+
+def _heading(line: str, following: list[str] | None = None):
+    h = _heading_kind(line, following)
+    return h[0] if h else None
 
 
 def extract_pages(path: Path) -> list[str]:
@@ -117,28 +183,40 @@ def _is_toc(page: str) -> bool:
 
 
 def chunk_pages(pages: list[str], max_chars: int = 1400):
-    """Yield (page_no, section, text)."""
-    section = ""
+    """Yield (page_no, section, text).
+
+    section is "" when ARIA is not sure (no heading found, or the last heading is many pages back);
+    citations then show only document + page.
+    """
+    current = ("", 0, "keyword")  # (label, page where it was found, kind)
+
+    def label_for(pno):
+        lab, hp, kind = current
+        if not lab or pno - hp > STALE_PAGES[kind]:
+            return ""
+        return lab
+
     for pno, page in enumerate(pages, start=1):
         if _is_toc(page):
             continue
+        lines = page.splitlines()
         buf: list[str] = []
-        buf_section = section
+        buf_section = label_for(pno)
         size = 0
-        for line in page.splitlines():
-            h = _heading(line)
-            if h and buf and "".join(buf).strip():
+        for idx, line in enumerate(lines):
+            hk = _heading_kind(line, lines[idx + 1: idx + 12])
+            if hk and buf and "".join(buf).strip():
                 yield pno, buf_section, "\n".join(buf)
                 buf, size = [], 0
-            if h:
-                section = h
+            if hk:
+                current = ("", pno, "keyword") if hk[1] == "boundary" else (hk[0], pno, hk[1])
                 if not buf:
-                    buf_section = section
+                    buf_section = current[0]
             buf.append(line)
             size += len(line) + 1
             if size >= max_chars:
                 yield pno, buf_section, "\n".join(buf)
-                buf, size, buf_section = [], 0, section
+                buf, size, buf_section = [], 0, label_for(pno)
         if buf and "".join(buf).strip():
             yield pno, buf_section, "\n".join(buf)
 
@@ -340,7 +418,9 @@ def search(country, query: str, limit: int = 5) -> dict:
     out = []
     for r in hits:
         d = docs.get(r["doc_id"], {})
-        out.append({"doc_id": r["doc_id"], "document": r["doc_name"], "section": r["section"] or "(section not detected)",
+        sec = r["section"] or ""
+        cite = f"{r['doc_name']}, {sec}, page {r['page']}" if sec else f"{r['doc_name']}, page {r['page']}"
+        out.append({"doc_id": r["doc_id"], "document": r["doc_name"], "section": sec, "citation": cite,
                     "page": r["page"], "snippet": r["snip"], "text": r["text"][:1500], "source": d.get("source", ""),
                     "score": round(-r["score"], 3), "match": match,
                     "coverage": 1.0 if match == "match: all words"
