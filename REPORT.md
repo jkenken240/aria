@@ -1,8 +1,9 @@
 # ARIA Stage 1 — Final Report
 
 **Status: Stage 1 is done.** ARIA installs on Windows, chats, runs all 9 calculations from chat and from forms,
-saves projects, makes estimates and exports Excel reports. Every Definition of Done item is met, except one that
-needs you: the Claude API key (you chose to add it later), so Claude was tested with a fake AI only.
+saves projects, makes estimates and exports Excel reports. Every Definition of Done item is met except one part:
+"Chat works with Claude API" was not tested live (no API key yet, your choice). The Ollama fallback was tested live
+(9/9), and the "no brain available" message works.
 
 > ⚠ ARIA is an engineering assistant. All results must be checked and approved by a licensed engineer.
 

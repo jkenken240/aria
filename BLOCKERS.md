@@ -31,3 +31,6 @@ Paid standards (AS, CSA, ACI, AASHTO, UNI EN Eurocodes) are not included, and IC
 You chose to add the key later. Chat works with the local Ollama brain (llama3.1). The Claude brain is tested
 with a fake (mocked) model only. **What to do:** in ARIA go to **Settings → Claude API key**, paste the key, save.
 ARIA uses Claude from the next message.
+
+**After you add the key:** the Claude path has only been checked with a fake AI. Ask Claude Code to run one live
+Claude check (one calculation and one code question) and add the result to TEST_REPORT.md.
