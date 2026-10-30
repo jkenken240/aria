@@ -44,3 +44,4 @@
   those parts are cited by page only. Not wrong, but less precise (reviewer SHOULD FIX, open).
 - 4 harmless ResourceWarnings (unclosed sqlite connections) in the test run.
 - The small local model (llama3.1) sometimes needs corrections; ARIA retries up to 2 times.
+- README install steps now link to the latest GitHub release (no version number), so they need no edit for new versions.
