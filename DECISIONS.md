@@ -46,3 +46,19 @@ Format: what — why — alternatives.
     The audit gained an independent span check (no later heading inside a labelled part). Small capitals are
     joined only for the first word and never when the letter is a word (A, E, I, O, U). These fixes were checked
     by tests and the audit, not by a 4th review round (CLAUDE.md allows 3).
+22. **v1.0.2: final independent review of the round-3 citation fixes.** The reviewer found 3 MUST FIX items.
+    (a) Some Circolare headings are printed as font glyph codes ("/g5/g345/g495..." = "C3.4..."). The codes differ
+    from font to font, so decoding them in the labeller would be a guess. Instead, a line that starts with 3 or
+    more glyph codes ends the current section; the text after it is cited by page. (b) Caltrans section title lines
+    ("74 PUMPING EQUIPMENT AND CONTROLS", "74-1 GENERAL") end the current section; Caltrans sub-headings with a
+    one-digit section ("7-1.02J") or nested numbers ("78-3.02B(3)(c)") are now read. A heading line printed on 3 or
+    more pages is a page header (Caltrans "SECTION 7 LEGAL RELATIONS ...") and is ignored. (c) The audit now has
+    its own, wider heading shapes (decoded glyph numbers, Caltrans lines, Rule/Article/Part/Chapter, a number alone
+    on a line with the title below) and finds page headers by itself from the stored text. With the wider audit,
+    the shipped v1.0.1 library had 1,222 failing labels (nearly all Caltrans); v1.0.2 has 0.
+    Also: a section end no longer cuts text when there is no label to end (no one-line parts); safe small-capital
+    joins for "U ..." and "I N.../I M..." + consonant. Alternatives: decoding glyph fonts (rejected: guessing).
+23. **v1.0.2: an old library is rebuilt by itself.** The index stores the label-rules version (SQLite
+    user_version). An index made with older rules is dropped, and at start-up the engine re-indexes the documents
+    in the knowledge folder in the background. Ken does not need to import them again. Alternative: ask the user
+    to re-import (v1.0.1 behaviour; rejected as easy to forget).

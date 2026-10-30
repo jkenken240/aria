@@ -1,4 +1,4 @@
-# ARIA Stage 1 — Test Report (version 1.0.1)
+# ARIA Stage 1 — Test Report (version 1.0.2)
 
 Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.14, Node 26, Electron 37).
 
@@ -7,13 +7,55 @@ Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.
 | Test group | Result |
 |---|---|
 | Golden tests (`test_cases/golden_tests.json`) — 14 calculations + 6 bad inputs | **20 / 20 pass** |
-| Python tests (engine + brain, all) | **372 pass, 0 fail** |
+| Python tests (engine + brain, all) | **381 pass, 0 fail** |
 | Code coverage (engine + brain, test files not counted) | **97 %** (goal: 90 %) |
 | Behavior tests BT-01 to BT-06 with a fake (mocked) AI | **all pass** |
-| Desktop end-to-end tests (Playwright, real app + real engine) | **15 / 15 pass** |
+| Desktop end-to-end tests (Playwright, real app + real engine) | **15 / 15 pass** (the live Ollama test failed twice, then passed — see below) |
 | Live chat check — one message per tool, real Ollama brain (llama3.1) | **9 / 9 pass** (2 needed a correction) |
-| Installer test — install, open, calculate, uninstall (v1.0.1) | **pass** |
+| Installer test — install, open, calculate, uninstall (v1.0.2) | **pass** |
 | Live Claude API test | **not run** — no API key yet (Ken's choice). Claude is tested with a fake AI only. |
+
+## New in 1.0.2
+
+A new, independent review of the round-3 citation fixes found 3 MUST FIX items. All are fixed.
+
+1. **Circolare headings written in font codes.** Some headings are stored in the PDF as codes
+   ("/g5/g345/g495…" = "C3.4…"). ARIA could not read them, so on page 66 text about cylindrical roofs was cited
+   under the section before it ("C3.3.8.1.6 Coperture a falde multiple"). Now such a line ends the section, and the
+   text after it is cited by page only.
+2. **Caltrans section lines.** Lines such as "74 PUMPING EQUIPMENT AND CONTROLS" and sub-headings such as
+   "7-1.02J Reserved" or "78-3.02B(3)(c) Power Supply" were not read, so the section before them stayed on the
+   text. Now they are read. The page header printed at the top of every Caltrans page ("SECTION 7 LEGAL RELATIONS
+   AND RESPONSIBILITY TO THE PUBLIC") is no longer used as a section name.
+3. **The audit was too weak.** Its heading shapes were a copy of the labelling rules, so it could only find
+   what the labeller already handled. The audit now has its own, wider shapes (font-code numbers, Caltrans lines,
+   Rule / Article / Part / Chapter, a number alone on a line with the title below), and it finds page headers by
+   itself.
+
+Result: with the new audit, the library built by **v1.0.1 has 1,222 failing labels** (nearly all Caltrans).
+The library built by **v1.0.2 has 0** (21,874 text parts, 8,616 section labels).
+
+Also in 1.0.2:
+- spaced capitals at the start of Italian titles are joined when this is safe ("U NIONI SALDATE" → "UNIONI SALDATE",
+  "I NDAGINI" → "INDAGINI"; "I DISPOSITIVI" stays as printed, because "I" is a word);
+- a library made by an older ARIA is rebuilt by itself when the app starts (no need to import the documents again);
+- text is no longer cut into one-line parts after lines that only end a section.
+
+**Page-only citations, measured on the same documents.** Share of library text cited by document + page only:
+v1.0.1 **57.9 %**, v1.0.2 **58.3 %**. (Counted in text parts, v1.0.1 showed 59 % and v1.0.2 shows 49 %, but that
+drop only comes from fewer tiny parts, not from more section names. The share of text is the fair number.)
+
+**Tests added** (`engine/tests/test_citations.py`, now 52 tests): font-code heading on Circolare page 66;
+font-code bullets are not section ends; Caltrans section lines; Caltrans page header; one-digit and nested Caltrans
+numbers; the audit finds headings that the labeller cannot read; wrapped references are not headings; safe
+small-capital joins; an old library is dropped and rebuilt.
+
+**Desktop tests.** 15 / 15 pass. The live Ollama chat test (the only test that uses the real small AI) failed
+twice in a row with no result card, then passed twice. The same question sent straight to the brain worked both
+times. This is the known weakness of the small local model, not a citation problem.
+
+**Installer test.** `ARIA-Setup-1.0.2.exe` installed silently into `E:\ARIA\install-test`, started, showed the
+disclaimer and calculated 3.780 m³; the uninstaller removed the program, shortcuts and the uninstall entry.
 
 ## New in 1.0.1
 

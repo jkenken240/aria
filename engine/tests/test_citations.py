@@ -363,3 +363,98 @@ def test_long_line_starting_with_section_number_ends_label():
     long_line = ("7.2.1. Per assicurare l'efficacia di tale dissipazione, in tali zone e richiesta la verifica "
                  "dei dettagli costruttivi indicati nel seguito per ogni tipologia strutturale")
     assert len(long_line) > 120 and _heading_kind(long_line) == ("", "boundary")
+
+
+# v1.0.2 independent review: Circolare p.66 prints the heading C3.3.8.1.7 as font glyph codes.
+CIRCOLARE_P66 = ("C3.3.8.1.6 Coperture a falde multiple\n"
+                 "Per le coperture a falde multiple si possono adottare i coefficienti di pressione delle coperture.\n"
+                 "/g5/g345/g495/g345/g495/g350/g495/g343/g495/g349 Coperture a volta cilindrica\n"
+                 "Per le coperture a volta cilindrica si adottano i coefficienti di pressione della figura seguente.\n")
+
+
+def test_glyph_coded_heading_ends_the_old_label():
+    out = list(chunk_pages([CIRCOLARE_P66]))
+    for _, sec, text in out:
+        if "volta cilindrica" in text:
+            assert sec == "", (sec, text)  # never "C3.3.8.1.6 Coperture a falde multiple"
+    assert out[0][1] == "C3.3.8.1.6 Coperture a falde multiple"
+
+
+def test_glyph_bullets_are_not_boundaries():
+    assert _heading_kind("/g16/g3 delle opere di fondazione;") is None
+
+
+def test_caltrans_section_title_lines_end_the_old_label():
+    body = "The Contractor shall furnish all labor, materials, tools and equipment needed for this work."
+    page = ("73-10.04 PAYMENT\nPayment for this work is included in the payment for the curb.\n"
+            "74 PUMPING EQUIPMENT AND CONTROLS\n74-1 GENERAL\n" + body + "\n")
+    out = list(chunk_pages([page]))
+    for _, sec, text in out:
+        if "PUMPING" in text or "Contractor" in text:
+            assert sec == "", (sec, text)
+    assert _heading_kind("12 TEMPORARY TRAFFIC CONTROL") == ("", "boundary")
+
+
+def test_audit_sees_headings_the_labeller_cannot_read():
+    from engine.kb_audit import later_headings
+    assert later_headings(CIRCOLARE_P66, "C3.3.8.1.6 Coperture a falde multiple") == ["C3.3.8.1.7"]
+    assert later_headings("73-10.04 PAYMENT\ntext\n74 PUMPING EQUIPMENT AND CONTROLS", "73-10.04 PAYMENT") == ["74"]
+    assert later_headings("9.8.8.3. Height of Guards\nGuards shall be 1 070 mm high.\n9.8.8.4.\nOpenings in Guards",
+                          "9.8.8.3 Height of Guards") == ["9.8.8.4"]
+    # a wrapped reference is not a heading: "... come specificato al §" / "11.8." / "Devono ..."
+    assert later_headings("4.1.10.2.2 Prodotti\ncome specificato al §\n11.8.\nDevono essere prodotti",
+                          "4.1.10.2.2 Prodotti") == []
+    assert later_headings("RULE II ADMINISTRATION\ntext\nRULE III - PERMITS AND INSPECTION", "RULE II ADMINISTRATION") == ["III"]
+
+
+def test_small_caps_vowels_joined_only_when_safe():
+    from engine.kb import _join_small_caps
+    assert _join_small_caps("U NIONI SALDATE") == "UNIONI SALDATE"
+    assert _join_small_caps("I NDAGINI E PROVE GEOTECNICHE IN SITO") == "INDAGINI E PROVE GEOTECNICHE IN SITO"
+    assert _join_small_caps("I MPALCATO") == "IMPALCATO"
+    assert _join_small_caps("I DISPOSITIVI") == "I DISPOSITIVI"  # "I" is a word: left as printed
+    assert _join_small_caps("A ZIONI") == "A ZIONI"
+
+
+def test_running_page_header_is_not_a_label():
+    body = "The Contractor shall furnish all labor, materials, tools and equipment needed for this work."
+    hdr = "SECTION 7 LEGAL RELATIONS AND RESPONSIBILITY TO THE PUBLIC"
+    pages = [f"{hdr}\n7-1.02I Equal Opportunity\n{body}", f"{hdr}\n{body}\n7-1.02J  Reserved\n7-1.02K  Labor Code\n{body}",
+             f"{hdr}\n{body}"]
+    labels = {sec for _, sec, _ in chunk_pages(pages)}
+    assert not any(s.startswith("SECTION 7") for s in labels), labels
+    assert "7-1.02I Equal Opportunity" in labels and "7-1.02K Labor Code" in labels
+
+
+def test_caltrans_one_digit_and_nested_numbers_are_read():
+    nxt = ["The power supply must have the following parts and must be tested before use."]
+    assert _heading("7-1.02K  Labor Code", nxt) == "7-1.02K Labor Code"
+    assert _heading("78-3.02B(3)(c)  Power Supply", nxt) == "78-3.02B(3)(c) Power Supply"
+
+
+def test_index_with_older_label_rules_is_rebuilt(kb_docs):
+    """An index made by ARIA 1.0.1 (older label rules) is dropped and the server rebuilds it from the files."""
+    import time
+    from engine import kb, server
+    con = kb.connect()
+    assert con.execute("SELECT count(*) FROM documents").fetchone()[0] == 2
+    con.execute("PRAGMA user_version = 2")  # pretend the index was made by v1.0.1
+    con.commit()
+    con.close()
+    assert kb.needs_index()  # connect() dropped the old labels
+    assert kb.documents() == []
+    assert server.auto_reindex() is True
+    for _ in range(100):
+        if not server._state.get("indexing") and len(kb.documents()) == 2:
+            break
+        time.sleep(0.05)
+    assert len(kb.documents()) == 2 and not kb.needs_index()
+    assert server.auto_reindex() is False  # up to date: nothing to do
+    con = kb.connect()
+    assert con.execute("PRAGMA user_version").fetchone()[0] == kb.LABEL_VERSION
+    con.close()
+
+
+def test_auto_reindex_with_empty_library(tmp_env):
+    from engine import server
+    assert server.auto_reindex() is False

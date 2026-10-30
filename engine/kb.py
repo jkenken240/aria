@@ -56,15 +56,44 @@ def db_path() -> Path:
     return Path(os.environ.get("ARIA_KB_DB") or (data_dir() / "knowledge.db"))
 
 
+# Version of the section-label rules. An index made with older rules is dropped and rebuilt from the
+# documents in the knowledge folder (the server starts the rebuild by itself, see server.auto_reindex).
+LABEL_VERSION = 3  # 1 = v1.0.0, 2 = v1.0.1, 3 = v1.0.2
+
+
 def connect() -> sqlite3.Connection:
     con = sqlite3.connect(db_path(), check_same_thread=False)
     con.row_factory = sqlite3.Row
     old = con.execute("SELECT sql FROM sqlite_master WHERE name='chunks'").fetchone()
-    if old and "section_page" not in (old[0] or ""):
+    ver = con.execute("PRAGMA user_version").fetchone()[0]
+    if old and ("section_page" not in (old[0] or "") or ver < LABEL_VERSION):
         # index made by an older ARIA: its section labels are not trusted -> rebuild needed
         con.executescript("DROP TABLE chunks; DELETE FROM documents;")
     con.executescript(SCHEMA)
+    if ver < LABEL_VERSION:
+        con.execute(f"PRAGMA user_version = {LABEL_VERSION}")
+        con.commit()
     return con
+
+
+def library_files() -> list[tuple[str, Path]]:
+    """(country, file) for every document in knowledge/<country>/."""
+    out = []
+    for c in SUPPORTED:
+        folder = knowledge_dir() / c.lower()
+        if folder.is_dir():
+            out += [(c, f) for f in sorted(folder.iterdir())
+                    if f.suffix.lower() in (".pdf", ".txt", ".md") and not f.name.startswith(".")]
+    return out
+
+
+def needs_index() -> bool:
+    """True when the knowledge folder has documents that are not in the index (new install or upgrade)."""
+    con = connect()
+    with _lock:
+        n = con.execute("SELECT count(*) FROM documents").fetchone()[0]
+    con.close()
+    return bool(library_files()) and n < len(library_files())
 
 
 # Section headings. A section name is shown in a citation ONLY when ARIA is sure; otherwise the citation is
@@ -83,7 +112,7 @@ HEADINGS = [
      "keyword"),
     ("rule", re.compile(r"^((?:RULE|Rule|CHAPTER|Chapter|CAPITOLO|Capitolo|PART|Part)\s+[\dIVXLC]+(?:\.\d+)*)\.?\s*[-–:.]?\s*(.{0,90})$"),
      "keyword"),
-    ("caltrans", re.compile(r"^(\d{2,3}-\d+\.\d{2}[A-Z]?(?:\(\d+\))?)\s+(.{2,90})$"), "keyword"),
+    ("caltrans", re.compile(r"^(\d{1,3}-\d{1,2}\.\d{2}[A-Z]?(?:\([0-9a-z]{1,3}\))*)\s+(.{2,90})$"), "keyword"),
     ("decimal", re.compile(r"^(\d{1,2}(?:\.\d{1,2}){1,6})\.?\s+(\S[^\n]{1,90})$"), "numbered"),
     ("letter_decimal", re.compile(r"^([A-Z]\d(?:\.\d+){1,4})\.?\s+(\S[^\n]{1,90})$"), "numbered"),
     ("item", re.compile(r"^(\d{1,2})\.\s+([A-Z][^\n]{2,60})$"), "item"),
@@ -99,6 +128,7 @@ CONNECTORS = {"for", "of", "and", "or", "the", "with", "to", "in", "on", "by", "
 UNITS_START = re.compile(r"^(MPa|GPa|kPa|kN|mm|cm|m|m2|m²|m3|kg|psi|ksi|lb|ft|in|%)\b")
 NUMERIC_LINE = re.compile(r"[\d\s.,:;%()\-–/x×]*(m|mm|cm|m2|m²|sq\.?\s?m|has?\.?|ha|%|kg|kn|mpa)?\.?", re.I)
 STALE_PAGES = 3
+HEADER_PAGES = 3  # a heading line printed on this many pages is a running page header
 
 
 def _table_like(following: list[str]) -> bool:
@@ -170,6 +200,10 @@ def _is_boundary(line: str) -> bool:
 
 def _heading_kind(line: str, following: list[str] | None = None):
     """Return (label, kind) for a heading line, or None. kind: keyword | numbered | item | boundary."""
+    if GLYPH_START.match(line.strip()):
+        # The Circolare prints some headings and captions as font glyph codes ("/g5/g345/g495..." = "C3.4...").
+        # ARIA cannot read the number safely, so the line only ends the current section.
+        return "", "boundary"
     s = normalize_heading_line(line)
     if following and s.endswith("-") and following[0].strip():  # "Fall protection systems cri-" + "teria"
         s = s[:-1] + following[0].strip().split()[0]
@@ -200,7 +234,7 @@ def _heading_kind(line: str, following: list[str] | None = None):
         if following is not None and not _body_follows(following, label, kind):
             return "", "boundary"
         return f"{label} {title}".strip()[:120], kind
-    if _is_boundary(s) or HEAD_SHAPED.match(s):
+    if _is_boundary(s) or HEAD_SHAPED.match(s) or CALTRANS_TITLE.match(s):
         # Looks like a heading but is not one we trust (too long, unusual form, a reference such as
         # "C22.2 No. 141" at the start of a line): it still ends the current section.
         return "", "boundary"
@@ -209,6 +243,12 @@ def _heading_kind(line: str, following: list[str] | None = None):
 
 HEAD_SHAPED = re.compile(r"^(§\s*\d+\.\d+|(?:SECTION|Section|SEC\.|Sec\.)\s+\d+|[A-Z]?\d{1,2}(?:\.\d{1,2})+)\.?\s+"
                          r"[A-ZÀ-Ý][A-Za-zÀ-ÿ]")
+# A line made of font glyph codes at its start (3 or more codes in a row).
+GLYPH_START = re.compile(r"^(?:/g\d+){3,}")
+# Caltrans section title lines ("74 PUMPING EQUIPMENT AND CONTROLS", "74-1 GENERAL") and any line that starts
+# with a Caltrans number ("78-3.02B(3)(c) Power Supply").
+CALTRANS_TITLE = re.compile(r"^\d{1,3}(?:-\d{1,2})?\s+[A-Z][A-Z,&'/()\- ]{2,}$"
+                            r"|^\d{1,3}-\d{1,2}\.\d{2}[A-Z]?(?:\([0-9a-z]{1,3}\))*\s+[A-Z]")
 
 
 def normalize_heading_line(line: str) -> str:
@@ -222,7 +262,11 @@ def normalize_heading_line(line: str) -> str:
 def _join_small_caps(title: str) -> str:
     """Printed small capitals split the first word: "C OPRIFERRO" -> "COPRIFERRO". Only the first word, and never
     when the single letter is a word on its own (Italian/English A, E, I, O, U)."""
-    return re.sub(r"^([B-DF-HJ-NP-TV-Z]) ([A-ZÀ-Ý]{3,})\b", r"\1\2", title)
+    t = re.sub(r"^([B-DF-HJ-NP-TV-Z]) ([A-ZÀ-Ý]{3,})\b", r"\1\2", title)
+    # Vowels: "U" is never a word on its own in Italian, and no word starts with "N"/"M" + consonant, so
+    # "U RTI" -> "URTI" and "I NDAGINI" -> "INDAGINI" are safe. Other cases ("I DISPOSITIVI") are left as printed.
+    t = re.sub(r"^U ([A-ZÀ-Ý]{3,})\b", r"U\1", t)
+    return re.sub(r"^I ([NM][B-DF-HJ-NP-TV-Z][A-ZÀ-Ý]+)\b", r"I\1", t)
 
 
 RUNNING_HEADER = re.compile(r"^(\d+(\.\d+)+\.?\s+Division\s+[A-C]|Division\s+[A-C]\s+\d+(\.\d+)+\.?)\s*$")
@@ -339,6 +383,17 @@ def chunk_pages_full(pages: list[str], max_chars: int = 1400):
                     plan[(pno, idx)] = ("", "boundary")  # no chapter 33 in these codes: a misread number
                 elif key:
                     cands.append(((pno, idx), key))
+    # A heading line printed on 3 or more pages is a page header (Caltrans "SECTION 7 LEGAL RELATIONS ..."):
+    # it is ignored, neither a heading nor the end of one.
+    seen_on: dict = {}
+    for (pno, idx), hk in plan.items():
+        if hk[1] in ("keyword", "numbered"):
+            seen_on.setdefault(hk[0], set()).add(pno)
+    headers = {lab for lab, ps in seen_on.items() if len(ps) >= HEADER_PAGES}
+    for pos, hk in list(plan.items()):
+        if hk[0] in headers:
+            plan[pos] = ("", "ignore")
+    cands = [c for c in cands if plan[c[0]][1] != "ignore"]
     keep = _in_order(cands)
     for pos, _ in cands:
         if pos not in keep:
@@ -360,6 +415,9 @@ def chunk_pages_full(pages: list[str], max_chars: int = 1400):
         for idx, line in enumerate(lines):
             hk = plan.get((pno, idx))
             if hk and hk[1] == "ignore":
+                hk = None
+            if hk and hk[1] == "boundary" and not buf_section[0]:
+                current = ("", pno)  # nothing to end: keep the text together (no one-line parts)
                 hk = None
             if hk:
                 if "".join(buf).strip():
@@ -439,18 +497,13 @@ def build_index(progress=print) -> list[dict]:
     """Index every document found in knowledge/<country>/."""
     con = connect()
     done = []
-    for c in SUPPORTED:
-        folder = knowledge_dir() / c.lower()
-        if not folder.is_dir():
-            continue
-        for f in sorted(folder.iterdir()):
-            if f.suffix.lower() in (".pdf", ".txt", ".md") and not f.name.startswith("."):
-                try:
-                    d = index_file(f, c, con=con)
-                    done.append(d)
-                    progress(f"indexed {c} {f.name}: {d['pages']} pages, {d['chunks']} chunks")
-                except Exception as e:  # noqa: BLE001
-                    progress(f"FAILED {c} {f.name}: {e}")
+    for c, f in library_files():
+        try:
+            d = index_file(f, c, con=con)
+            done.append(d)
+            progress(f"indexed {c} {f.name}: {d['pages']} pages, {d['chunks']} chunks")
+        except Exception as e:  # noqa: BLE001
+            progress(f"FAILED {c} {f.name}: {e}")
     con.close()
     return done
 

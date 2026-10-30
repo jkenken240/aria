@@ -26,7 +26,7 @@ from .paths import RES, SAMPLE_DIR, env_file, knowledge_dir, reports_dir
 
 load_dotenv(env_file(), override=False)
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 app = FastAPI(title="ARIA engine", version=VERSION)
 
 
@@ -336,6 +336,19 @@ def kb_reindex():
     return {"started": True}
 
 
+def auto_reindex() -> bool:
+    """At start-up: if the knowledge folder has documents missing from the index (first run, or an index made
+    with older label rules and dropped by kb.connect), rebuild it in the background. Returns True if started."""
+    from . import kb
+    try:
+        if not kb.needs_index():
+            return False
+    except Exception:  # noqa: BLE001 - a broken library must not stop the engine
+        return False
+    _state.setdefault("index_log", []).append("library made by an older ARIA or not complete: rebuilding")
+    return bool(kb_reindex()["started"])
+
+
 @app.get("/kb/status")
 def kb_status():
     return {"indexing": bool(_state.get("indexing")), "log": _state.get("index_log", [])[-20:],
@@ -412,6 +425,7 @@ def main():
         os.environ["ARIA_DEV_OPEN"] = "1"
     elif not os.environ.get("ARIA_TOKEN"):
         print(f"ARIA_TOKEN not set; API locked. Use header X-ARIA-Token: {server_token()}", flush=True)
+    auto_reindex()
     uvicorn.run(app, host=a.host, port=a.port, log_level="warning")
 
 
