@@ -38,5 +38,8 @@ Claude check (one calculation and one code question) and add the result to TEST_
 ## B3. The C: drive is almost full (partly fixed)
 
 The tool caches (about 2.2 GB) were moved from C: to `E:\ARIA\.cache`, and builds and tests put their temporary
-files on E:. Ollama's models were already on E: and are now in `E:\Ollama\models`. C: still has only a few GB
-free. **What to do:** free more space on C: (for example empty the Recycle Bin, or run Windows "Disk Clean-up").
+files on E:. Ollama's models were already on E: and are now in `E:\Ollama\models` (7.7 GB; llama3.1 and
+qwen3.5 both listed). Checked 30 Oct 2026: C: went from about 2.4 GB free to 6.4 GB free.
+Ollama has also downloaded an update installer (1.6 GB) to `C:\Users\kheng\AppData\Local\Ollama\updates_v2`. It is
+not a model and was left alone, because Ollama uses it to update itself. **What to do:** to get that 1.6 GB back,
+restart Ollama so it installs the update. Empty the Recycle Bin or run Windows "Disk Clean-up" for more space.

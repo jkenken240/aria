@@ -37,7 +37,8 @@
   name. (Split words, most cut titles and the BP 220 p27 table row were fixed in v1.0.4.)
 - The engine health check does not prove that the program answering is ARIA (low risk: the port is free when
   ARIA picks it). If ARIA is closed while the engine is ready, the engine is stopped through /shutdown.
-- The build PC's C: drive is almost full (about 2.4 GB free). Builds now put their temporary files on E:.
+- The build PC's C: drive was almost full. Caches moved to E:\ARIA\.cache, Ollama models are in E:\Ollama\models;
+  C: free space went from about 2.4 GB to 6.4 GB (checked 30 Oct 2026). Builds put temporary files on E:.
 - The PD 1096 file's copy of the Decree (p358-413) has no printed law title, so it is cited by page only.
 - Some real headings are not used as labels (e.g. NBCP SECTION 101; numbering restarts per Rule), so
   those parts are cited by page only. Not wrong, but less precise (reviewer SHOULD FIX, open).
