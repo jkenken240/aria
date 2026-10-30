@@ -99,3 +99,9 @@ Format: what — why — alternatives.
     that line is short, in title style, and the body starts right after it (never after "(XX)" or a complete ALL-CAPS
     title, never when the title was cut at a full stop). In a document numbered with dashes (Caltrans), plain
     decimal lines are list items. Each rule has an audit check. Stage 1 is frozen after this release.
+29. **Build PC: everything large goes to E: (Ken's request, 30 Oct 2026).** CLAUDE.md section 1 now says to use E:
+    for caches, temp files, builds, downloads and installs. User environment variables point the tool caches to
+    `E:\ARIA\.cache` (gitignored): PIP_CACHE_DIR, npm_config_cache, ELECTRON_CACHE, ELECTRON_BUILDER_CACHE,
+    PLAYWRIGHT_BROWSERS_PATH; the old caches on C: were moved there. OLLAMA_MODELS=E:\Ollama\models; the Ollama app
+    also keeps its own model-folder setting (in its settings database), so that was changed too (backup in
+    `E:\ARIA\.tmp\ollama-db-backup.sqlite`). PATH and the system TEMP/TMP were not changed.

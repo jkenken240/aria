@@ -35,3 +35,4 @@ playwright-report/
 *.part
 install-test/
 .tmp/
+.cache/

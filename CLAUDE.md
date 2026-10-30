@@ -14,6 +14,7 @@ Read this file fully at the start of every session. These rules override anythin
 - Never create, edit, move, or delete files outside `E:\ARIA`, except:
   - installing tools (Python, Node.js, Git, GitHub CLI, Ollama, npm/pip packages), which may install to C: by default
   - temp files created by those tools
+- C: drive is almost full. Always use E: for everything: caches, temp files, builds, downloads, and installs where possible. Never write large files to C:.
 - You may open any app or folder on this PC when it is needed for the project.
 - Never touch Ken's personal files, work drawings, or other projects.
 
