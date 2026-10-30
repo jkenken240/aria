@@ -88,3 +88,14 @@ Format: what — why — alternatives.
     refused. The round-3 SHOULD FIX items (cut titles, split words, NBC "Section N.N" without Division name, one old
     BP 220 table row) are left open: they make titles less tidy but do not give a wrong section number, and the 3
     review rounds allowed by CLAUDE.md are used.
+27. **v1.0.4: engine start-up.** The main process (not the page) watches the engine: it waits 180 s per try on
+    the first start (no "engine-started-once.txt" in the user folder) and 60 s later, makes up to 3 tries with 5 s
+    and 15 s pauses, and sends progress to the start screen ("Try again" after 3 failed tries). The same port is used
+    for every try, so the page does not need a new address. Closing ARIA during start-up stops the engine. Test
+    hooks (env): ARIA_TEST_ENGINE_FAIL, ARIA_ENGINE_WAIT_MS, ARIA_USER_DATA_DIR. Alternative: only a longer wait in
+    the page (rejected: a crashed engine would never come back).
+28. **v1.0.4: title clean-up uses the document's own words.** Split words are joined only when the document writes
+    the joined word more often than the two pieces side by side; a title is completed with the next line only when
+    that line is short, in title style, and the body starts right after it (never after "(XX)" or a complete ALL-CAPS
+    title, never when the title was cut at a full stop). In a document numbered with dashes (Caltrans), plain
+    decimal lines are list items. Each rule has an audit check. Stage 1 is frozen after this release.

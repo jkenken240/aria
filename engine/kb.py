@@ -59,7 +59,7 @@ def db_path() -> Path:
 
 # Version of the section-label rules. An index made with older rules is dropped and rebuilt from the
 # documents in the knowledge folder (the server starts the rebuild by itself, see server.auto_reindex).
-LABEL_VERSION = 6  # 1 = v1.0.0, 2 = v1.0.1, 3 = v1.0.2, 4-5 = drafts, 6 = v1.0.3
+LABEL_VERSION = 9  # 1 = v1.0.0, 2 = v1.0.1, 3 = v1.0.2, 4-5 = drafts, 6 = v1.0.3, 7-8 = drafts, 9 = v1.0.4
 
 
 def connect() -> sqlite3.Connection:
@@ -247,7 +247,10 @@ def _heading_kind(line: str, following: list[str] | None = None):
     s = normalize_heading_line(line)
     joined = False
     if following and s.endswith("-") and following[0].strip():  # "Fall protection systems cri-" + "teria"
-        s = s[:-1] + following[0].strip().split()[0]
+        # "cri-" + "teria" is one word cut in two. In a compound ("cast-in-" + "place", "power-trans-" + "mission")
+        # the hyphen may belong to the word or not: mark the join (SOFT) and let the document decide (_resolve_soft).
+        keep = SOFT if s[:-1].split() and "-" in s[:-1].split()[-1] else ""
+        s = s[:-1] + keep + following[0].strip().split()[0]
         following = following[1:]
         joined = True
     if len(s) < 4 or len(s) > 120 or re.search(r"\.{4,}", s):
@@ -276,6 +279,9 @@ def _heading_kind(line: str, following: list[str] | None = None):
             if ok and (following is None or not _table_like(following)):
                 return f"{label}. {title}", "item"
             return None
+        raw_title = " ".join((m.group(2) or "").split()).strip(" .:-–")
+        if following is not None and _join_small_caps(raw_title) == title:  # not when the line was cut at a full stop
+            title, following = _join_wrapped_title(title, following)
         nbc = kind == "numbered" and following is not None and _nbc_article(s, label, following)
         # A line shaped like a heading that fails a check is NOT a heading, but it still ends the previous
         # section (otherwise the text under it would keep an older, wrong label).
@@ -437,7 +443,7 @@ def _block_title(pages_lines: list, pno: int, idx: int):
 
 def _heading(line: str, following: list[str] | None = None):
     h = _heading_kind(line, following)
-    return h[0] if h and h[1] in ("keyword", "numbered") else None
+    return _resolve_soft(h[0]) if h and h[1] in ("keyword", "numbered") else None
 
 
 def suspicious_label(section: str) -> bool:
@@ -482,6 +488,85 @@ def _is_toc(page: str) -> bool:
     return leaders >= 5 or heads / len(lines) > 0.5
 
 
+def _join_wrapped_title(title: str, following: list[str]):
+    """A title cut at the end of the PDF line continues on the next line: "5.4 National Institute of Occupational" +
+    "Safety and Health (NIOSH)". The next line is added only when it is short, in Title Case, has no figures or
+    full stops, is not a heading or page header, and the body text starts right after it."""
+    idx = [i for i, ln in enumerate(following) if ln.strip()]
+    if len(title) < 20 or len(idx) < 2 or title.endswith((".", ":", ")")):
+        return title, following  # "... (ST)" is complete: the next line is a sub-heading, not the rest of the title
+    if title.isupper() and not (title.endswith((",", "-")) or title.split()[-1].lower() in CONNECTORS
+                                or title.split()[-1].lower() in ("e", "di", "del", "della", "dei", "delle", "per")):
+        return title, following  # "7.2.1 ... COSTRUZIONI" + "REGOLARITÀ": a sub-heading, not a cut title
+    w = " ".join(following[idx[0]].split())
+    after = following[idx[1]].strip()
+    words = w.split()
+    if (len(w) <= 40 and re.match(r"^[A-ZÀ-Ý]", w) and not re.search(r"[\d.:;,]", w)
+            and w.isupper() == title.isupper() and w.lower() not in ("reserved", "general")
+            and all(t[0].isupper() or t[0] == "(" or t.lower() in CONNECTORS for t in words)
+            and words[-1].lower() not in CONNECTORS
+            and not _heading(w) and not CAPTION.match(w) and not CAPS_WORDS.match(w)
+            and not re.match(r"^Division\s+[A-C]\b", w)
+            and (re.match(r"^\(?1\)", after) or _is_sentence(after) or DECIMAL.match(after))):
+        return f"{title} {w}", following[idx[0] + 1:]
+    return title, following
+
+
+SOFT = "\u00ad"
+
+
+def _resolve_soft(label: str, vocab: dict | None = None) -> str:
+    """A marked line-end join inside a compound: "trans"+"mission" -> "transmission" when the document uses that word,
+    otherwise the hyphen stays ("in"+"place" -> "in-place")."""
+    def one(m):
+        a, b = m.group(1), m.group(2)
+        return a + b if vocab and vocab.get((a + b).lower(), 0) >= 2 else f"{a}-{b}"
+    return re.sub(r"([A-Za-zÀ-ÿ]*)\u00ad([A-Za-zÀ-ÿ]*)", one, label)
+
+
+def _fix_split_words(label: str, vocab: dict, pairs: dict | None = None) -> str:
+    """Join words split by the PDF ("CIVIL ENGINEER S" -> "CIVIL ENGINEERS", "Se cretary" -> "Secretary") only when
+    the document itself writes the joined word more often than the two pieces side by side ("B and C" in the NBC
+    and "o di" / "di sopra" in the NTC stay apart), and the two pieces are not both real words."""
+    pairs = pairs or {}
+    known = lambda w: len(w) >= 3 and vocab.get(w.lower(), 0) >= 3
+    toks = label.split(" ")
+    out = []
+    i = 0
+    while i < len(toks):
+        a = toks[i]
+        b = toks[i + 1] if i + 1 < len(toks) else ""
+        joined = vocab.get((a + b).lower(), 0)
+        if (a.isalpha() and b.isalpha() and joined >= 2 and joined > pairs.get((a.lower(), b.lower()), 0)
+                and not (known(a) and known(b)) and (a.isupper() == b.isupper() or b.islower())):
+            out.append(a + b)
+            i += 2
+        else:
+            out.append(a)
+            i += 1
+    return " ".join(out)
+
+
+def _sibling_row_above(lines: list, idx: int, pno: int, plan: dict) -> bool:
+    """True when the previous number of the same list ("9.1" before "9.2") is printed just above (within 6 lines),
+    was refused as a heading and has no sentence under it: then this line is the next row of the same table.
+    (An NBC Article refused for its title, such as "9.23.15.1. Subflooring Required" + "1) Subflooring shall ...",
+    is not a table row.)"""
+    m = DECIMAL.match(normalize_heading_line(lines[idx]))
+    if not m:
+        return False
+    parent = m.group(1).rsplit(".", 1)[0]
+    for j in range(idx - 1, max(-1, idx - 7), -1):
+        m2 = DECIMAL.match(normalize_heading_line(lines[j]))
+        if m2 and m2.group(1) != m.group(1) and m2.group(1).rsplit(".", 1)[0] == parent:
+            refused = plan.get((pno, j), ("", "boundary"))[1] not in ("keyword", "numbered")
+            nxt = next((ln.strip() for ln in lines[j + 1: j + 4] if ln.strip()), "")
+            if re.match(r"^\(?1\)", nxt):
+                return False  # "9.36.8.3. Definitions" + "1) Reserved": an NBC Article, not a table row
+            return refused and not _body_follows(lines[j + 1: j + 12], m2.group(1), "numbered")
+    return False
+
+
 CONTENTS_LINE = re.compile(r"^(Table of Contents|TABLE OF CONTENTS|Contents|CONTENTS|INDICE|Indice|SOMMARIO|Sommario)$")
 
 
@@ -505,6 +590,8 @@ def chunk_pages_full(pages: list[str], max_chars: int = 1400):
                 continue
             if contents and hk[1] in ("keyword", "numbered", "item"):
                 hk = ("", "boundary")  # a contents page lists headings; it is not the text under them
+            if hk[1] == "numbered" and _sibling_row_above(lines, idx, pno, plan):
+                hk = ("", "boundary")  # BP 220 p.27: "9.1 Minimum Water" (a table row) ... "9.2 Fire Protection"
             plan[(pno, idx)] = hk
             if hk[1] in ("keyword", "numbered"):
                 key = _seq_key(hk[0])
@@ -512,6 +599,14 @@ def chunk_pages_full(pages: list[str], max_chars: int = 1400):
                     plan[(pno, idx)] = ("", "boundary")  # no chapter 33 in these codes: a misread number
                 elif key:
                     cands.append(((pno, idx), key))
+    # A document numbered with dashes (Caltrans "74-1.02") has no plain decimal sections: "1.2 Job site examination"
+    # there is an item of a numbered list, not a section.
+    dashed = sum(1 for hk in plan.values() if hk[1] == "keyword" and re.match(r"^\d{1,3}-\d", hk[0]))
+    if dashed >= 50:
+        for pos, hk in list(plan.items()):
+            if hk[1] == "numbered":
+                plan[pos] = ("", "boundary")
+        cands = [c for c in cands if plan[c[0]][1] != "boundary"]
     # A heading line printed on 3 or more pages is a page header (Caltrans "SECTION 7 LEGAL RELATIONS ..."):
     # it is ignored, neither a heading nor the end of one.
     seen_on: dict = {}
@@ -565,6 +660,18 @@ def chunk_pages_full(pages: list[str], max_chars: int = 1400):
         for pos, name in own.items():
             label, kind = plan[pos]
             plan[pos] = (f"{label} ({name})", kind) if name else ("", "boundary")
+
+    # words split by the PDF inside section names ("PROVISIO NS"): joined when the document itself proves it
+    if any(hk[0] for hk in plan.values()):
+        from collections import Counter
+        vocab, pairs = Counter(), Counter()
+        for pg in pages:
+            ws = [w.lower() for w in re.findall(r"[A-Za-zÀ-ÿ]+", pg)]
+            vocab.update(ws)
+            pairs.update(zip(ws, ws[1:]))
+        for pos, (lab, kind) in list(plan.items()):
+            if lab and kind in ("keyword", "numbered"):
+                plan[pos] = (_fix_split_words(_resolve_soft(lab, vocab), vocab, pairs), kind)
 
     current = ("", 0)  # (label, page where its heading was found)
 

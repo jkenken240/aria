@@ -120,6 +120,67 @@ def runs_on(text: str, label: str) -> bool:
     return False
 
 
+def _sibling_above(parts: list, label: str):
+    """The number of the previous row of the same list ("9.1" for "9.2") when it is printed within the 6 lines
+    above the heading line of `label` on its page (read from the stored text); otherwise None."""
+    num = _number(label)
+    if not re.match(r"^\d{1,2}(\.\d{1,2})+$", num):
+        return None
+    lines = [" ".join(ln.split()) for _, t in parts for ln in t.splitlines() if ln.strip()]
+    title = label.split(" (")[0]
+    for i, ln in enumerate(lines):
+        if re.sub(r"\s|\.(?=\s)", "", ln).startswith(re.sub(r"\s", "", title)[: len(num) + 6]):
+            parent = num.rsplit(".", 1)[0]
+            for prev in reversed(lines[max(0, i - 6):i]):
+                m = re.match(r"^(\d{1,2}(?:\.\d{1,2})+)\.?\s", prev)
+                if m and m.group(1) != num and m.group(1).rsplit(".", 1)[0] == parent:
+                    k = lines.index(prev, max(0, i - 6))
+                    for after in lines[k + 1:k + 4]:  # a wrapped title or its first Article may come first
+                        if re.match(r"^\(?1\)", after) or (len(after.split()) >= 6 and sum(c.islower() for c in after) >= 15):
+                            return None  # a sentence follows the row above: it is a heading too, not a table row
+                    return m.group(1)
+            return None
+    return None
+
+
+WORD = re.compile(r"[A-Za-zÀ-ÿ]+")
+JOINERS = {"and", "or", "of", "for", "the", "to", "in", "on", "with", "e", "di", "del", "della", "dei", "delle", "per"}
+
+
+def glued_words(title: str, page_text: str, doc_words, doc_pairs) -> list[str]:
+    """Title words that are not printed on the heading page but whose two pieces are printed side by side there,
+    while the document usually writes the pieces apart ("Band" for "B and", "odi" for "o di")."""
+    words = [w.lower() for w in WORD.findall(page_text)]
+    on_page = set(words)
+    split = {a + b: (a, b) for a, b in zip(words, words[1:])}
+    out = []
+    for w in WORD.findall(title):
+        lw = w.lower()
+        if len(lw) >= 3 and lw not in on_page and lw in split:
+            a, b = split[lw]
+            # both pieces are common words of the document, and it usually writes them apart
+            if (doc_words.get(a, 0) >= 3 and doc_words.get(b, 0) >= 3
+                    and doc_pairs.get((a, b), 0) >= doc_words.get(lw, 0)):
+                out.append(w)
+    return out
+
+
+def joined_subheading(title: str, page_text: str, num: str) -> bool:
+    """An ALL-CAPS title that goes on past its own heading line although that line was complete (the next line is
+    a sub-heading: "7.2.1 ... COSTRUZIONI" + "REGOLARITÀ", "7.3.6.1 ELEMENTI STRUTTURALI (ST)" + "VERIFICHE ...")."""
+    t = title.split(" (")[0] if re.search(r" \((?:PD|RA|BP|Resolution|Annex|Division) [^()]+\)$", title) else title
+    if not t.isupper():
+        return False
+    for ln in page_text.splitlines():
+        s = " ".join(re.sub(r"/g\d+", " ", ln).split())
+        if s.startswith(num):
+            line_title = s[len(num):].strip(" .")
+            if line_title and t.startswith(line_title) and len(t) > len(line_title) + 1:
+                last = line_title.split()[-1]
+                return not (line_title.endswith((",", "-")) or last.lower() in JOINERS)
+    return False
+
+
 def problems(con: sqlite3.Connection) -> list[dict]:
     rows = con.execute("SELECT rowid, doc_id, doc_name, country, page, section, section_page FROM chunks "
                        "WHERE section != ''").fetchall()
@@ -165,6 +226,10 @@ def problems(con: sqlite3.Connection) -> list[dict]:
         n = _number(r[5])
         if re.match(r"^\d+\.\d", n):
             tops[(r[1], n.split(".")[0])] += 1
+    doc_counts: dict = {}
+    label_numbers: dict = {}
+    for r in rows:
+        label_numbers.setdefault(r[1], set()).add(_number(r[5]))
     seen = set()
     for rowid, doc_id, doc, country, page, sec, spage in rows:
         if (doc_id, sec, spage) in seen:
@@ -194,6 +259,25 @@ def problems(con: sqlite3.Connection) -> list[dict]:
             why.append("the title runs on into a sentence on the next line")
         if re.search(r"(\b\w+ \w+\b) \1\b", title):
             why.append("title repeats itself (a table row printed in columns)")
+        sib = _sibling_above(by_page.get((doc_id, spage), []), sec) if spage else None
+        if sib and sib not in label_numbers.get(doc_id, ()):
+            why.append(f"row {sib} just above it is not a heading: this is a row of the same table or list")
+        if spage:
+            ptext = "\n".join(t for _, t in by_page.get((doc_id, spage), []))
+            if doc_id not in doc_counts:
+                dw, dp = Counter(), Counter()
+                for (d2, _p), parts in by_page.items():
+                    if d2 == doc_id:
+                        for _, t in parts:
+                            ws = [w.lower() for w in WORD.findall(t)]
+                            dw.update(ws)
+                            dp.update(zip(ws, ws[1:]))
+                doc_counts[doc_id] = (dw, dp)
+            glued = glued_words(title, ptext, *doc_counts[doc_id])
+            if glued:
+                why.append(f"word(s) {', '.join(glued)} are printed as two words on the page")
+            if num and joined_subheading(title, ptext, num):
+                why.append("a sub-heading line was joined to the title")
         m = re.search(r"\(Division ([ABC])\)$", sec)
         if m and spage:
             divs = set(re.findall(r"\bDivision ([ABC])\b", " ".join(t for _, t in by_page.get((doc_id, spage), []))))
@@ -205,3 +289,15 @@ def problems(con: sqlite3.Connection) -> list[dict]:
         if why:
             out.append({"country": country, "document": doc, "page": page, "section": sec, "problems": why})
     return out
+
+
+if __name__ == "__main__":  # python -m engine.kb_audit [path-to-knowledge.db]
+    import sys
+    from .kb import db_path
+    con = sqlite3.connect(sys.argv[1] if len(sys.argv) > 1 else str(db_path()))
+    labels = con.execute("SELECT count(DISTINCT doc_id || '|' || section) FROM chunks WHERE section != ''").fetchone()[0]
+    bad = problems(con)
+    print(f"labels checked: {labels}; labels failing an independent check: {len(bad)}")
+    for b in bad[:30]:
+        print(f"   {b['country']} {b['document'][:30]} p{b['page']}: {b['section'][:70]}  <- {'; '.join(b['problems'])}")
+    sys.exit(1 if bad else 0)

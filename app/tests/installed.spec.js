@@ -8,15 +8,24 @@ const os = require('os');
 const EXE = process.env.ARIA_INSTALLED_EXE;
 test('installed app: launches, disclaimer, one calculation', async () => {
   test.skip(!EXE, 'set ARIA_INSTALLED_EXE to run');
+  test.setTimeout(12 * 60 * 1000); // a first start may need 3 tries of up to 3 minutes each
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'aria-inst-'));
   const env = { ...process.env, ARIA_DATA_DIR: path.join(base, 'data'), ARIA_REPORTS_DIR: path.join(base, 'reports'),
-    ARIA_KNOWLEDGE_DIR: path.join(base, 'knowledge'), ARIA_ENV_FILE: path.join(base, '.env'), OPENBLAS_NUM_THREADS: '1' };
+    ARIA_KNOWLEDGE_DIR: path.join(base, 'knowledge'), ARIA_ENV_FILE: path.join(base, '.env'), OPENBLAS_NUM_THREADS: '1',
+    ARIA_USER_DATA_DIR: path.join(base, 'userdata') };
   delete env.ARIA_TEST_BRAIN;
   const app = await electron.launch({ executablePath: EXE, env });
   try {
     const page = await app.firstWindow();
     await expect(page.getByTestId('disclaimer-text')).toContainText('licensed engineer');
-    await expect(page.getByTestId('disclaimer-ok')).toBeEnabled({ timeout: 120000 });
+    const t0 = Date.now();
+    await expect(page.getByTestId('disclaimer-ok')).toBeEnabled({ timeout: 11 * 60 * 1000 });
+    console.log(`ENGINE-READY-SECONDS ${Math.round((Date.now() - t0) / 1000)}`);
+    const elog = path.join(base, 'userdata', 'engine.log');
+    if (fs.existsSync(elog)) {
+      const lines = fs.readFileSync(elog, 'utf8').split(/\r?\n/).filter((l) => /ready|not ready|exited|could not/.test(l));
+      console.log('ENGINE-LOG ' + lines.join(' | '));
+    }
     await page.getByTestId('disclaimer-ok').click();
     await page.getByTestId('nav-calc').click();
     await page.getByTestId('tab-concrete_volume').click();

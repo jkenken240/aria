@@ -1,6 +1,9 @@
 # ARIA Stage 1 — Progress
 
-## Done (Stage 1 complete, version 1.0.3)
+> **STAGE 1 IS FROZEN (version 1.0.4, 30 October 2026).** Do not change Stage 1 code or the released behaviour
+> unless Ken asks. New work starts as Stage 2 (see "Next").
+
+## Done (Stage 1 complete and frozen, version 1.0.4)
 - v1.0.0: engine (9 tools), library with citations, brain (Claude + Ollama), desktop app, tests, installer, docs.
 - v1.0.1: citation fix (strict heading rules; document + page when unsure; 0 suspicious names in the full library);
   brain reliability (every tool call validated, the same arguments run; up to 2 corrected retries; clear message on
@@ -15,6 +18,11 @@
   page), RULE + next-line title, ARTICLE, NBC titles with commas; new safety rules and audit checks. Reviewer 3
   rounds (round 3: no MUST FIX). Audit 0 failing (21,856 parts, 8,879 labels). Page-only share of TEXT:
   58.3% -> 56.2%. 394 Python tests (97%), 15/15 Playwright, installer test pass. LABEL_VERSION 6.
+- v1.0.4 (final Stage 1 clean-up): engine start-up with long first-start wait, automatic retry (3 tries) and a
+  "Starting ARIA engine..." screen with "Try again"; BP 220 p27 table-row label fixed + audit check; split words
+  joined and cut titles completed (safely); Caltrans list items no longer labels. Reviewer 2 rounds (round 2: no
+  MUST FIX). Audit 0 of 8,867 labels failing; page-only share of text 56.2%. 407 Python tests (96%),
+  17/17 Playwright, fresh install + first start 5/5. LABEL_VERSION 9. Release v1.0.4 published. Stage 1 frozen.
 
 ## Next (Stage 2)
 - See REPORT.md section 6 (voice). Before that: add the Claude API key and AU/AE documents (BLOCKERS.md).
@@ -24,10 +32,12 @@
 - AU and AE have no documents in the library (downloads blocked) — see BLOCKERS.md.
 - 56% of library text (counted in characters) is cited by document + page only, on purpose. The audit script
   prints the share of text parts (48%); the share of text is the number used in the reports.
-- Open reviewer SHOULD FIX (v1.0.3 round 3, not wrong section numbers): some titles are cut where the PDF line ends
-  (OSHA p652 "5.4 National Institute of Occupational", NBC "Section 9.13 Dampproofing, Waterproofing and Soil") or
-  have split words from the PDF ("CIVIL ENGINEER S"); NBC "Section N.N" labels have no "(Division X)" name; BP 220
-  p27 "9.2 Fire Protection" is a table row (already in v1.0.2).
+- A few section titles are still cut where the PDF line ends (BP 220 Sec 20 "... Other Pertinent", RA 9266
+  SEC. 39 "... Temporary/Special"). The section number is right. NBC "Section N.N" labels have no "(Division X)"
+  name. (Split words, most cut titles and the BP 220 p27 table row were fixed in v1.0.4.)
+- The engine health check does not prove that the program answering is ARIA (low risk: the port is free when
+  ARIA picks it). If ARIA is closed while the engine is ready, the engine is stopped through /shutdown.
+- The build PC's C: drive is almost full (about 2.4 GB free). Builds now put their temporary files on E:.
 - The PD 1096 file's copy of the Decree (p358-413) has no printed law title, so it is cited by page only.
 - Some real headings are not used as labels (e.g. NBCP SECTION 101; numbering restarts per Rule), so
   those parts are cited by page only. Not wrong, but less precise (reviewer SHOULD FIX, open).

@@ -1,11 +1,20 @@
-# ARIA Stage 1 — Final Report (version 1.0.3)
+# ARIA Stage 1 — Final Report (version 1.0.4, Stage 1 frozen)
 
 **Status: Stage 1 is done.** ARIA installs on Windows, chats, runs all 9 calculations from chat and from forms,
 saves projects, makes estimates and exports Excel reports. Every Definition of Done item is met except one part:
 "Chat works with Claude API" was not tested live (no API key yet, your choice). The Ollama fallback was tested live
 (9/9), and the "no brain available" message works.
 
-**Version 1.0.3** gives more citations a section name, safely. ARIA now reads the Philippine IRR "SECTION 101" and
+**Version 1.0.4** is the final Stage 1 clean-up. Stage 1 is now **frozen**: no more changes until you start Stage 2.
+- **First start after install.** ARIA now waits longer on the first start, shows "Starting ARIA engine…" with
+  what is happening, and starts the engine again by itself if it stops or does not answer (up to 3 tries). After 3
+  failed tries it shows a **Try again** button. Tested: a fresh install and first start 5 times, all passed.
+- **BP 220 page 27 "9.2 Fire Protection"** is no longer used as a section name (it was a table row). The library
+  check now has a test that finds this kind of mistake.
+- **Tidier section names:** words split by the PDF are joined ("CIVIL ENGINEERS"), and titles cut at the end of a
+  line are completed ("… Safety and Health (NIOSH)"). A few titles are still cut; the section number is right.
+
+**Version 1.0.3** gave more citations a section name, safely. ARIA now reads the Philippine IRR "SECTION 101" and
 "RULE I" styles, "ARTICLE I" headings, and NBC Divisions A, B and C. Laws that are bundled inside one PDF are named
 in the citation, for example "(RA 544)". When ARIA cannot tell which law a part belongs to, it shows document + page.
 Share of library text cited by page only: **58.3 % → 56.2 %** (PD 957: 73 % → 49 %; PD 1096: 85 % → 79 %;
@@ -32,7 +41,7 @@ rebuilds your library by itself.
 
 | Feature | Status |
 |---|---|
-| Windows installer (`ARIA-Setup-1.0.3.exe`, GitHub Release v1.0.3) | Works. Tested: install, open, calculate, uninstall. |
+| Windows installer (`ARIA-Setup-1.0.4.exe`, GitHub Release v1.0.4) | Works. Tested: install, open, calculate, uninstall. |
 | Chat with the AI brain | Works with Ollama (offline, llama3.1). Claude is built in and tested with a fake AI; add your key to use it. If no brain is available, ARIA says so clearly and the forms still work. |
 | 9 calculation tools, from chat and from forms | All work. All golden answers match exactly. |
 | The AI never does the math | Every number comes from the engine. Every tool call is checked first. A missed step is corrected up to 2 times; otherwise ARIA shows a clear message. Numbers not from the engine are marked "unverified". |
@@ -53,8 +62,9 @@ Screenshots: see `docs/screenshots/` (for example `02-chat-calculation.png`, `03
 ## 2. Test results
 
 - Golden tests: **20 / 20** pass.
-- Python tests: **394** pass, 0 fail. Code coverage **97 %** (goal 90 %).
-- Desktop end-to-end tests: **15 / 15** pass.
+- Python tests: **407** pass, 0 fail. Code coverage **97 %** (goal 90 %).
+- Desktop end-to-end tests: **17 / 17** pass.
+- Fresh install + first start: **5 / 5** pass.
 - Live chat with the Ollama brain, one message per tool: **9 / 9** pass.
 - Installer test: pass.
 

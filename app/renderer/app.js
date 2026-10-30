@@ -628,12 +628,47 @@ function bind() {
   $('#disclaimer-ok').onclick = () => { $('#disclaimer-modal').classList.add('hidden'); $('#chat-input').focus(); };
 }
 
-async function waitForEngine() {
-  for (let i = 0; i < 240; i++) {
-    try { const h = await api('/health'); if (h.ok) return h; } catch (e) { /* not yet */ }
-    await new Promise((r) => setTimeout(r, 500));
+function engineStatusText(s) {
+  if (s.state === 'ready') return 'Engine ready.';
+  if (s.state === 'failed') {
+    return 'The ARIA engine did not start after 3 tries. Click "Try again". If it still fails, restart the PC or '
+      + 'allow ARIA in your antivirus program. Details: engine.log in the ARIA user folder.';
   }
-  throw new Error('engine did not start');
+  let t = 'Starting ARIA engine…';
+  if (s.firstStart) t += ' The first start after installing can take a few minutes while Windows checks the new program.';
+  if (s.attempt > 1) t += ` Trying again (attempt ${s.attempt} of ${s.max}).`;
+  if (s.seconds >= 5) t += ` ${s.seconds} s`;
+  return t;
+}
+
+// Waits until the main process reports the engine ready. The main process waits, retries and reports progress.
+function waitForEngine() {
+  const bridge = window.aria;
+  if (!bridge || !bridge.engineStatus) {  // no desktop shell (plain browser): ask the engine directly
+    return (async () => {
+      for (let i = 0; i < 360; i++) {
+        try { const h = await api('/health'); if (h.ok) return h; } catch (e) { /* not yet */ }
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      throw new Error('engine did not start');
+    })();
+  }
+  return new Promise((resolve) => {
+    let done = false;
+    const show = (s) => {
+      if (done || !s) return;
+      $('#engine-status').textContent = engineStatusText(s);
+      $('#engine-retry').classList.toggle('hidden', s.state !== 'failed');
+      if (s.state === 'ready') { done = true; resolve(s); }
+    };
+    bridge.onEngineStatus(show);
+    bridge.engineStatus().then(show);
+    $('#engine-retry').onclick = () => {
+      $('#engine-retry').classList.add('hidden');
+      $('#engine-status').textContent = 'Starting ARIA engine…';
+      bridge.engineRetry();
+    };
+  });
 }
 
 async function init() {

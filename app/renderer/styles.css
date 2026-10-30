@@ -126,6 +126,8 @@ table.grid input { width: 100%; padding: 4px; }
 /* modal & toast */
 .modal { position: fixed; inset: 0; background: rgba(8, 14, 24, .78); display: flex; align-items: center; justify-content: center; z-index: 50; }
 .modal.hidden { display: none; }
+#engine-retry.hidden { display: none; }
+#engine-retry { margin: 0 0 10px; }
 .modal-box { background: var(--panel); border-radius: 12px; padding: 28px 32px; width: 520px; text-align: center; }
 .modal-box .sub { color: var(--muted); margin-top: 0; }
 .warn-box { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 14px; font-weight: 600; margin: 16px 0; }

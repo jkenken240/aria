@@ -8,6 +8,9 @@ const net = require('net');
 const http = require('http');
 const crypto = require('crypto');
 
+// Test hook: a separate user folder, so a test run is a true first start (no "started once" flag, own engine.log).
+if (process.env.ARIA_USER_DATA_DIR) app.setPath('userData', process.env.ARIA_USER_DATA_DIR);
+
 let engine = null;
 let port = 0;
 let win = null;
@@ -44,20 +47,111 @@ function engineEnv() {
   return env;
 }
 
-function startEngine() {
-  const { cmd, args, cwd } = engineCommand();
-  const logDir = app.getPath('userData');
-  fs.mkdirSync(logDir, { recursive: true });
-  const log = fs.createWriteStream(path.join(logDir, 'engine.log'), { flags: 'a' });
-  log.write(`\n--- ${new Date().toISOString()} start ${cmd} ${args.join(' ')}\n`);
-  engine = spawn(cmd, args, { cwd, env: engineEnv(), windowsHide: true });
-  engine.stdout.pipe(log);
-  engine.stderr.pipe(log);
-  engine.on('exit', (code) => { log.write(`engine exited ${code}\n`); engine = null; });
+let spawns = 0;
+let log = null;
+function logLine(text) {
+  try {
+    if (!log) {
+      const logDir = app.getPath('userData');
+      fs.mkdirSync(logDir, { recursive: true });
+      log = fs.createWriteStream(path.join(logDir, 'engine.log'), { flags: 'a' });
+    }
+    log.write(`${new Date().toISOString()} ${text}\n`);
+  } catch (e) { /* logging must never stop the app */ }
 }
 
+function startEngine() {
+  const { cmd, args: realArgs, cwd } = engineCommand();
+  spawns += 1;
+  // Test hook: ARIA_TEST_ENGINE_FAIL=n makes the first n engine starts fail at once (bad argument).
+  const failN = Number(process.env.ARIA_TEST_ENGINE_FAIL || 0);
+  const args = spawns <= failN ? ['--port', 'not-a-port'] : realArgs;
+  logLine(`--- start #${spawns} ${cmd} ${args.join(' ')}`);
+  const proc = spawn(cmd, args, { cwd, env: engineEnv(), windowsHide: true });
+  engine = proc;
+  logLine(`pid ${proc.pid}`);
+  proc.stdout.on('data', (d) => logLine(`out: ${String(d).trim()}`));
+  proc.stderr.on('data', (d) => logLine(`err: ${String(d).trim()}`));
+  proc.on('error', (e) => { logLine(`engine could not start: ${e.message}`); if (engine === proc) engine = null; });
+  proc.on('exit', (code) => { logLine(`engine exited ${code}`); if (engine === proc) engine = null; });
+}
+
+// ------------------------------------------------------------------ engine start-up with wait and retry
+// The first start after install can be slow (Windows / antivirus checks the new program), so ARIA waits longer
+// then, and retries a few times before it gives up. The page shows the progress ("Starting ARIA engine...").
+const MAX_ATTEMPTS = 3;
+const RETRY_PAUSE_MS = process.env.ARIA_TEST_ENGINE_FAIL ? [500, 500] : [5000, 15000];
+const firstFlag = () => path.join(app.getPath('userData'), 'engine-started-once.txt');
+let engineState = { state: 'starting', attempt: 1, max: MAX_ATTEMPTS, firstStart: false, seconds: 0 };
+let supervising = false;
+
+function sendStatus() {
+  if (win && !win.isDestroyed()) win.webContents.send('engine-status', engineState);
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function healthOnce() {
+  return new Promise((resolve) => {
+    const req = http.get({ host: '127.0.0.1', port, path: '/health', timeout: 2000 }, (res) => {
+      let body = '';
+      res.on('data', (c) => { body += c; });
+      res.on('end', () => { try { resolve(JSON.parse(body).ok === true); } catch (e) { resolve(false); } });
+    });
+    req.on('error', () => resolve(false));
+    req.on('timeout', () => { req.destroy(); resolve(false); });
+  });
+}
+
+function killEngine() {
+  const e = engine;
+  engine = null;
+  if (e) { try { e.kill(); } catch (err) { /* already gone */ } }
+}
+
+async function superviseEngine() {
+  if (supervising) return engineState.state === 'ready';
+  supervising = true;
+  const first = !fs.existsSync(firstFlag());
+  const limit = Number(process.env.ARIA_ENGINE_WAIT_MS) || (first ? 180000 : 60000);
+  try {
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      if (quitting) return false;
+      engineState = { state: 'starting', attempt, max: MAX_ATTEMPTS, firstStart: first, seconds: 0 };
+      sendStatus();
+      startEngine();
+      const t0 = Date.now();
+      while (Date.now() - t0 < limit) {
+        if (await healthOnce()) {
+          engineState = { state: 'ready', attempt, max: MAX_ATTEMPTS, firstStart: first, seconds: Math.round((Date.now() - t0) / 1000) };
+          logLine(`engine ready after ${engineState.seconds} s (attempt ${attempt})`);
+          try { fs.writeFileSync(firstFlag(), new Date().toISOString()); } catch (e) { /* not important */ }
+          sendStatus();
+          return true;
+        }
+        if (!engine || quitting) break; // the engine stopped (or ARIA is closing)
+        engineState.seconds = Math.round((Date.now() - t0) / 1000);
+        sendStatus();
+        await sleep(500);
+      }
+      logLine(`engine not ready (attempt ${attempt} of ${MAX_ATTEMPTS}); ${attempt < MAX_ATTEMPTS ? 'retrying' : 'giving up'}`);
+      killEngine();
+      if (attempt < MAX_ATTEMPTS) await sleep(RETRY_PAUSE_MS[attempt - 1]); // give a busy PC time before the next try
+    }
+    engineState = { state: 'failed', attempt: MAX_ATTEMPTS, max: MAX_ATTEMPTS, firstStart: first, seconds: 0 };
+    sendStatus();
+    return false;
+  } finally {
+    supervising = false;
+  }
+}
+ipcMain.handle('engine-status', async () => engineState);
+ipcMain.handle('engine-retry', async () => superviseEngine());
+
+let quitting = false;
 function stopEngine() {
+  quitting = true; // the start-up loop must not start a new engine while ARIA closes
   if (!engine) return;
+  if (engineState.state !== 'ready') { killEngine(); return; } // not answering yet: stop it at once
   try {
     const req = http.request({ host: '127.0.0.1', port, path: '/shutdown', method: 'POST', timeout: 1000, headers: { 'X-ARIA-Token': token } });
     req.on('error', () => {});
@@ -106,8 +200,8 @@ if (!single) {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(async () => {
     port = Number(process.env.ARIA_PORT_FIXED) || await freePort();
-    startEngine();
     createWindow();
+    superviseEngine();
   });
 }
 app.on('window-all-closed', () => { stopEngine(); app.quit(); });

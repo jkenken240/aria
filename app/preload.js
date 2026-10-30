@@ -15,4 +15,7 @@ contextBridge.exposeInMainWorld('aria', {
   showInFolder: (p) => ipcRenderer.invoke('show-in-folder', p),
   openExternal: (u) => ipcRenderer.invoke('open-external', u),
   appInfo: () => ipcRenderer.invoke('app-info'),
+  engineStatus: () => ipcRenderer.invoke('engine-status'),
+  engineRetry: () => ipcRenderer.invoke('engine-retry'),
+  onEngineStatus: (cb) => ipcRenderer.on('engine-status', (_e, s) => cb(s)),
 });

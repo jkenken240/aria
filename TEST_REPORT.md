@@ -1,4 +1,4 @@
-# ARIA Stage 1 — Test Report (version 1.0.3)
+# ARIA Stage 1 — Test Report (version 1.0.4, Stage 1 frozen)
 
 Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.14, Node 26, Electron 37).
 
@@ -7,13 +7,60 @@ Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.
 | Test group | Result |
 |---|---|
 | Golden tests (`test_cases/golden_tests.json`) — 14 calculations + 6 bad inputs | **20 / 20 pass** |
-| Python tests (engine + brain, all) | **394 pass, 0 fail** |
-| Code coverage (engine + brain, test files not counted) | **97 %** (goal: 90 %) |
+| Python tests (engine + brain, all) | **407 pass, 0 fail** |
+| Code coverage (engine + brain, test files not counted) | **96 %** (goal: 90 %) |
 | Behavior tests BT-01 to BT-06 with a fake (mocked) AI | **all pass** |
-| Desktop end-to-end tests (Playwright, real app + real engine) | **15 / 15 pass** (v1.0.3: first run) |
+| Desktop end-to-end tests (Playwright, real app + real engine) | **17 / 17 pass** (2 new start-up tests) |
 | Live chat check — one message per tool, real Ollama brain (llama3.1) | **9 / 9 pass** (2 needed a correction) |
-| Installer test — install, open, calculate, uninstall (v1.0.3) | **pass** (the first launch after install failed once, then 3 passes) |
+| Installer test — fresh install + first start, 5 times (v1.0.4) | **5 / 5 pass** (engine ready in 2–4 s, first try) |
+| Library audit (independent checks, `python -m engine.kb_audit`) | **0 of 8,867 labels fail** |
 | Live Claude API test | **not run** — no API key yet (Ken's choice). Claude is tested with a fake AI only. |
+
+## New in 1.0.4 — final Stage 1 clean-up
+
+**1. First start after install.** ARIA now waits for its engine in a safer way:
+- the app itself checks the engine; on the first start it waits up to 3 minutes (Windows or the antivirus may check
+  the new program), later up to 1 minute;
+- if the engine stops or does not answer, ARIA starts it again by itself (up to 3 tries, with a pause of 5 s and
+  then 15 s between tries);
+- the start screen shows "Starting ARIA engine…", what is happening and which try it is; after 3 failed tries it
+  shows a clear message and a **Try again** button;
+- if you close ARIA during a slow start, the engine is stopped too.
+
+Tests:
+- 2 new desktop tests force failed starts: one failed start is retried by itself and the calculation then works;
+  after 3 failed starts the "Try again" button appears and works.
+- **Fresh install + first start, 5 times** with the release installer (`scripts/install_test.ps1`; each run uses a
+  new, empty user folder, so it is a true first start): 5 / 5 pass, engine ready in 2–4 s on the first try, clean
+  uninstall every time.
+- On this PC the slow antivirus check did not happen, so the retry was proven with the forced-failure tests.
+- The earlier failure most likely came from installing while the previous test app was still closing. The
+  installer stops when ARIA is still running. The test script now waits for that.
+
+**2. BP 220 page 27 "9.2 Fire Protection".** This was a row of a table, but it was used as a section name. Now a
+numbered line whose row above it ("9.1 …") was refused, and has no sentence under it, is treated as the next row of
+the same table. The audit got an independent check for this, from the stored text. It flags exactly this label in
+the v1.0.3 library.
+
+**3. Split words and cut titles.**
+- **Split words.** "ENGINEER S" → "ENGINEERS", "PROVISIO NS" → "PROVISIONS", "Se cretary" → "Secretary". Two
+  pieces are joined only when the same document usually writes the word joined, so "B and C" and the Italian
+  "o di" and "di sopra" stay apart.
+- **Titles cut at the end of a line** are completed, for example "5.4 National Institute of Occupational Safety
+  and Health (NIOSH)". This happens only when the next line is short, in title style, and the text starts right
+  after it. It never happens after a "(XX)" title or under an ALL-CAPS title that is already complete.
+- **Hyphens** are now right: "cast-in-place", "power-transmission".
+- In Caltrans, numbered list items ("1.2 Job site examination") are no longer used as section names.
+- A few titles remain cut (for example BP 220 Section 20 "… Other Pertinent"). The section number is right.
+
+**Review.** The reviewer did 2 rounds on this work.
+- **Round 1:** 3 MUST FIX items, all from the first try at item 3: "B and C" became "Band C", Italian "o di"
+  became "odi", and sub-headings were added to ALL-CAPS titles. All are fixed, and 2 new audit checks catch them.
+- **Round 2:** no MUST FIX. One NBC label had been lost (9.36.8.4); it is back.
+
+**Library numbers** (21,827 text parts, 8,867 section labels): 0 labels fail the audit. 56.2 % of library text is
+cited by document + page only (same as v1.0.3). Compared with v1.0.3 on identical text, every changed label is a
+completed title or a fixed word, or a list item that is now cited by page.
 
 ## New in 1.0.3 — more section names, same safety checks
 
@@ -213,4 +260,7 @@ and the uninstall entry.
 cd app
 npx playwright test tests/aria.e2e.spec.js
 set ARIA_INSTALLED_EXE=<path to installed ARIA.exe> && npx playwright test tests/installed.spec.js
+cd ..
+.venv\Scripts\python -m engine.kb_audit
+powershell -File scripts\install_test.ps1 -Runs 5
 ```

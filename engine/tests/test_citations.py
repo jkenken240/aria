@@ -599,3 +599,127 @@ def test_review_round2_names_contents_and_run_on_titles():
     assert _heading("2.1.2.4 Medical history", ["the employer shall collect the work history of each employee.", BODY]) is None
     out = list(chunk_pages(irr + ra))
     assert not [sec for _, sec, text in out if "REPUBLIC ACT" in text and sec.endswith("rr")]  # the title ends the IRR
+
+
+# ------------------------------------------------------------------ v1.0.4 clean-up
+BP220_P27 = """9.  Water Supply
+9.1 Minimum Water
+Supply Req't.
+9.2 Fire Protection
+Demand
+Mandatory connection to appropriate public water system. Each subdivision shall have at least an
+operational deepwell and pump sets with sufficient capacity to provide ADD to all homeowners.
+"""
+
+
+def test_bp220_p27_table_row_is_not_a_section():
+    assert not [sec for _, sec, _ in chunk_pages([BP220_P27]) if sec.startswith("9.2")]
+
+
+def test_heading_after_refused_nbc_article_is_kept():
+    page = ("9.23.15.1. Subflooring Required\n1) Subflooring shall be provided beneath finish flooring where the "
+            "floor joists are spaced.\n9.23.15.2. Material Standards\n1) Except as provided in Sentence (2), "
+            "wood-based panels for subflooring shall conform.\n")
+    assert "9.23.15.2 Material Standards" in {sec for _, sec, _ in chunk_pages([page])}
+
+
+def test_audit_catches_table_row_after_refused_sibling():
+    from engine.kb_audit import _sibling_above
+    assert _sibling_above([("9.2 Fire Protection", BP220_P27)], "9.2 Fire Protection") == "9.1"
+    nbc = ("9.33.2. Required Heating Systems\n9.33.2.1. Required Heating Systems\n1) Residential buildings "
+           "intended for use in the winter months shall be equipped with heating.\n9.33.3. Design Temperatures\n")
+    assert _sibling_above([("9.33.3 Design Temperatures", nbc)], "9.33.3 Design Temperatures") is None
+
+
+def test_split_words_are_joined_only_when_the_document_proves_it():
+    from collections import Counter
+    from engine.kb import _fix_split_words
+    vocab = Counter({"engineers": 5, "engineer": 9, "provisions": 4, "provisio": 0, "secretary": 6, "civil": 8,
+                     "fire": 9, "walls": 7, "firewalls": 3, "board": 5})
+    assert _fix_split_words("ARTICLE II BOARD OF EXAMINERS FOR CIVIL ENGINEER S", vocab).endswith("CIVIL ENGINEERS")
+    assert _fix_split_words("ARTICLE V MISCELLANEOUS PROVISIO NS", vocab).endswith("PROVISIONS")
+    assert _fix_split_words("SECTION 203 Powers of the Se cretary", vocab).endswith("the Secretary")
+    assert _fix_split_words("3.1.8 FIRE WALLS", vocab) == "3.1.8 FIRE WALLS"  # two real words stay apart
+
+
+def test_title_cut_at_line_end_is_completed_safely():
+    body = "The PLHCP should consult the following sources for further information on silica exposure."
+    assert _heading("5.4 National Institute of Occupational", ["Safety and Health (NIOSH)", body]) == \
+        "5.4 National Institute of Occupational Safety and Health (NIOSH)"
+    # "Reserved" is the text of the section; a mixed-case caption under an ALL-CAPS title is not part of it
+    assert _heading("12-4.02C(3)(l) Complete Conventional Highway Closure", ["Reserved", body]) == \
+        "12-4.02C(3)(l) Complete Conventional Highway Closure"
+    assert _heading("SECTION 29 TREATED PERMEABLE BASES", ["QC Testing Frequencies", body]) == \
+        "SECTION 29 TREATED PERMEABLE BASES"
+
+
+def test_decimal_items_in_dash_numbered_document_are_not_sections():
+    body = "The Contractor shall furnish all labor, materials, tools and equipment needed for this work."
+    pages = [f"{n}-1.01 General Rules {n}\n{body}\n1.2 Job site examination\n{body}" for n in range(10, 66)]
+    labels = {sec for _, sec, _ in chunk_pages(pages)}
+    assert "10-1.01 General Rules 10" in labels and not any(s.startswith("1.2") for s in labels)
+
+
+def test_review_v104_split_words_stay_apart_when_the_document_writes_them_apart():
+    from collections import Counter
+    from engine.kb import _fix_split_words
+    vocab = Counter({"b": 6487, "and": 13966, "band": 3, "o": 1484, "di": 10510, "odi": 2, "sopra": 122,
+                     "disopra": 3, "engineers": 40, "engineer": 57, "s": 336, "provisions": 30, "provisio": 4, "ns": 20})
+    pairs = Counter({("b", "and"): 900, ("o", "di"): 300, ("di", "sopra"): 80, ("engineer", "s"): 3, ("provisio", "ns"): 4})
+    assert _fix_split_words("Section 1.3 Divisions A, B and C of this Code", vocab, pairs) == \
+        "Section 1.3 Divisions A, B and C of this Code"
+    assert _fix_split_words("7.9.5.3.1 Apparecchi d'appoggio o di vincolo fissi", vocab, pairs).endswith("o di vincolo fissi")
+    assert _fix_split_words("5.2.2.9.2 Deragliamento al di sopra del ponte", vocab, pairs).endswith("al di sopra del ponte")
+    assert _fix_split_words("ARTICLE II CIVIL ENGINEER S", vocab, pairs).endswith("ENGINEERS")
+    assert _fix_split_words("ARTICLE V PROVISIO NS", vocab, pairs).endswith("PROVISIONS")
+
+
+def test_review_v104_all_caps_title_does_not_take_a_sub_heading():
+    body = "Per le costruzioni civili e industriali si devono adottare i criteri di progettazione indicati nel seguito."
+    assert _heading("7.3.6.1 ELEMENTI STRUTTURALI (ST)", ["VERIFICHE DI RIGIDEZZA (RIG)", body]) == \
+        "7.3.6.1 ELEMENTI STRUTTURALI (ST)"
+    assert _heading("7.2.1 CARATTERISTICHE GENERALI DELLE COSTRUZIONI", ["REGOLARITÀ", body]) == \
+        "7.2.1 CARATTERISTICHE GENERALI DELLE COSTRUZIONI"
+    assert _heading("6.4.3.3 VERIFICHE AGLI STATI LIMITE ULTIMI (SLU) DELLE", ["FONDAZIONI SUPERFICIALI", body]) == \
+        "6.4.3.3 VERIFICHE AGLI STATI LIMITE ULTIMI (SLU) DELLE FONDAZIONI SUPERFICIALI"
+
+
+def test_review_v104_hyphen_in_compound_words():
+    from collections import Counter
+    from engine.kb import _resolve_soft, chunk_pages
+    body = "(a) General. The requirements of this section shall apply to all work covered by this subpart here."
+    pages = ["§ 1926.703 Requirements for cast-in-\nplace concrete.\n" + body,
+             "§ 1926.707 Mechanical power-trans-\nmission apparatus.\n" + body + "\nThe transmission and the transmission."]
+    labels = {sec for _, sec, _ in chunk_pages(pages)}
+    assert "§ 1926.703 Requirements for cast-in-place" in labels
+    assert "§ 1926.707 Mechanical power-transmission" in labels
+    assert _resolve_soft("cast-in­place") == "cast-in-place"
+
+
+def test_review_v104_audit_finds_glued_words_and_joined_subheadings():
+    from collections import Counter
+    from engine.kb_audit import glued_words, joined_subheading
+    page = "Section 1.3. Divisions A, B and C of this Code\nThis Section applies to Divisions A, B and C."
+    words = Counter({"b": 6000, "and": 9000, "band": 2})
+    assert glued_words("Divisions A, Band C of this Code", page, words, Counter({("b", "and"): 900})) == ["Band"]
+    assert glued_words("Divisions A, B and C of this Code", page, words, Counter({("b", "and"): 900})) == []
+    p2 = "7.3.6.1 ELEMENTI STRUTTURALI (ST)\nVERIFICHE DI RIGIDEZZA (RIG)\nPer le costruzioni ..."
+    assert joined_subheading("ELEMENTI STRUTTURALI (ST) VERIFICHE DI RIGIDEZZA (RIG)", p2, "7.3.6.1")
+    assert not joined_subheading("ELEMENTI STRUTTURALI (ST)", p2, "7.3.6.1")
+
+
+def test_line_with_only_a_hyphen_does_not_break_indexing():
+    assert _heading_kind("-", ["continued text"]) in (None, ("", "boundary"))
+    assert list(chunk_pages(["-\nSome ordinary text that goes on for a while without any heading at all here."]))
+
+
+def test_title_cut_at_full_stop_is_not_extended():
+    body = "Complaints or proceedings against owners, developers, dealers, brokers and salesmen shall be filed."
+    assert _heading("Section 28. Complaints Against Owners, Developers. Dealers,", ["Brokers and Salesmen", body]) == \
+        "Section 28 Complaints Against Owners, Developers"
+
+
+def test_nbc_article_after_reserved_article_keeps_its_label():
+    page = ("9.36.8.3. Definitions\n1) Reserved\n9.36.8.4. Building Envelope – General\n"
+            "1) The building envelope shall be designed and constructed in conformance with Articles 9.36.2.1.\n")
+    assert any(sec.startswith("9.36.8.4 Building Envelope") for _, sec, _ in chunk_pages([page]))

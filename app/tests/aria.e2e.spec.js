@@ -21,7 +21,7 @@ function tempDirs() {
   return base;
 }
 
-async function launch(base, { live = false, exe = null } = {}) {
+async function launch(base, { live = false, exe = null, extraEnv = {} } = {}) {
   const env = {
     ...process.env,
     ARIA_DATA_DIR: path.join(base, 'data'),
@@ -33,6 +33,7 @@ async function launch(base, { live = false, exe = null } = {}) {
   if (!live) env.ARIA_TEST_BRAIN = 'scripted';
   else delete env.ARIA_TEST_BRAIN;
   delete env.ANTHROPIC_API_KEY;
+  Object.assign(env, extraEnv);
   const app = exe ? await electron.launch({ executablePath: exe, env }) : await electron.launch({ args: [APP_DIR], env, cwd: APP_DIR });
   const page = await app.firstWindow();
   await page.setViewportSize({ width: 1360, height: 860 }).catch(() => {});
@@ -272,5 +273,33 @@ test('live: chat with the Ollama brain (BT-01)', async () => {
     const r = await chat(p, 'Compute concrete for a 6 x 4 m slab, 150 mm thick, add 5% waste.');
     await expect(r.getByTestId('result-card').first()).toContainText('3.780');
     await p.screenshot({ path: path.join(SHOTS, '13-live-ollama-chat.png') });
+  } finally { await a.close(); }
+});
+
+test('engine start: a failed start is retried by itself (first start after install)', async () => {
+  const b = tempDirs();
+  const { app: a, page: p } = await launch(b, { extraEnv: { ARIA_TEST_ENGINE_FAIL: '1' } });
+  try {
+    await ready(p);
+    await expect(p.getByTestId('engine-status')).toContainText('Engine ready');
+    await p.getByTestId('disclaimer-ok').click();
+    await p.getByTestId('nav-calc').click();
+    await p.getByTestId('tab-concrete_volume').click();
+    await p.getByTestId('calc-run').click();
+    await expect(p.getByTestId('calc-output').getByTestId('result-card')).toContainText('3.780');
+  } finally { await a.close(); }
+});
+
+test('engine start: after 3 failed tries the start screen offers "Try again", and it works', async () => {
+  const b = tempDirs();
+  const { app: a, page: p } = await launch(b, { extraEnv: { ARIA_TEST_ENGINE_FAIL: '3' } });
+  try {
+    await expect(p.getByTestId('engine-retry')).toBeVisible({ timeout: 90000 });
+    await expect(p.getByTestId('engine-status')).toContainText('did not start after 3 tries');
+    await expect(p.getByTestId('disclaimer-ok')).toBeDisabled();
+    await shot(p, '15-engine-start-failed.png');
+    await p.getByTestId('engine-retry').click();
+    await expect(p.getByTestId('disclaimer-ok')).toBeEnabled({ timeout: 90000 });
+    await expect(p.getByTestId('engine-retry')).toBeHidden();
   } finally { await a.close(); }
 });

@@ -26,7 +26,7 @@ from .paths import RES, SAMPLE_DIR, env_file, knowledge_dir, reports_dir
 
 load_dotenv(env_file(), override=False)
 
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 app = FastAPI(title="ARIA engine", version=VERSION)
 
 

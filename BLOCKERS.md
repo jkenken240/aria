@@ -34,3 +34,9 @@ ARIA uses Claude from the next message.
 
 **After you add the key:** the Claude path has only been checked with a fake AI. Ask Claude Code to run one live
 Claude check (one calculation and one code question) and add the result to TEST_REPORT.md.
+
+## B3. The C: drive is almost full
+
+The build PC has about 2.4 GB free on C:. Builds and tests now put their temporary files on E: (`E:\ARIA\.tmp`).
+**What to do:** free some space on C: (for example empty the Recycle Bin, or run Windows "Disk Clean-up"). ARIA itself
+does not need much space, but Windows and other programs may slow down or fail when C: is full.
