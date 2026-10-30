@@ -5,7 +5,8 @@ These checks do NOT reuse the rules that created the labels. They look at the re
   2. no "Division A/B/C" page headers as labels;
   3. no impossible chapter numbers (e.g. "33.3" in a code with 12 chapters) and no doubled first digit
      that is rare in the document;
-  4. no cross-reference or sentence-fragment titles (title starting with a small letter, ")" or ",");
+  4. no cross-reference or sentence titles (title starting with a small letter, ")" or ",", or containing a verb
+     such as "shall" or "is"; a title that runs on into a sentence on the next line; a title that repeats itself);
   5. span check: a labelled part must not contain a later heading-shaped line with another number. The audit's own
      heading shapes are wider than the labeller's (glyph-coded numbers, Caltrans section lines, keyword headings,
      a number alone on a line followed by a title line).
@@ -101,6 +102,24 @@ def later_headings(text: str, label: str, headers: frozenset = frozenset()) -> l
     return out
 
 
+def runs_on(text: str, label: str) -> bool:
+    """True when the heading line of `label` continues on the next line in small letters ("1.1 This practice
+    semi-qualitatively tests" / "the ..."): the "title" is the start of a sentence. Evidence taken from the stored
+    text, not from the labelling rules."""
+    num = _number(label)
+    if not re.match(r"^[A-Z]?\d{1,2}(\.\d{1,2})+$", num):
+        return False  # only decimal numbers (keyword headings such as "SECTION 8" often wrap their title)
+    lines = [" ".join(ln.split()) for ln in text.splitlines() if ln.strip()]
+    for i, ln in enumerate(lines[:-1]):
+        flat = lambda x: re.sub(r"(?<=\d)\.(?=\D)", "", _norm(x))  # "2.1.2.4. Info" and "2.1.2.4 Info" match
+        if flat(ln).startswith(flat(label.split(" (")[0])[: len(_norm(num)) + 6]):
+            nxt = lines[i + 1]
+            if ln.endswith("-") and not ln.endswith(" -"):
+                return True  # the title is cut in the middle of a word
+            return bool(re.match(r"^[a-zà-ÿ]", nxt)) and not re.match(r"^[a-z]\)|^and\b|^or\b", nxt)
+    return False
+
+
 def problems(con: sqlite3.Connection) -> list[dict]:
     rows = con.execute("SELECT rowid, doc_id, doc_name, country, page, section, section_page FROM chunks "
                        "WHERE section != ''").fetchall()
@@ -110,15 +129,19 @@ def problems(con: sqlite3.Connection) -> list[dict]:
     pages_of: dict = {}
     tops_of: dict = {}
     first_seen = set()
-    for doc_id, page, text in con.execute("SELECT doc_id, page, text FROM chunks ORDER BY rowid"):
-        lines = [" ".join(ln.split()) for ln in text.splitlines()]
-        if (doc_id, page) not in first_seen:
-            first_seen.add((doc_id, page))
-            top = next((ln for ln in lines if ln), "")
-            tops_of.setdefault((doc_id, top), set()).add(page)
-        for ln in lines:
-            if len(ln) > 3:
-                pages_of.setdefault((doc_id, ln), set()).add(page)
+    by_page: dict = {}  # (doc, page) -> [(section, text)], read once
+    for doc_id, page, sec, text in con.execute("SELECT doc_id, page, section, text FROM chunks ORDER BY rowid"):
+        by_page.setdefault((doc_id, page), []).append((sec, text))
+    for (doc_id, page), parts in by_page.items():
+        for _sec, text in parts:
+            lines = [" ".join(ln.split()) for ln in text.splitlines()]
+            if (doc_id, page) not in first_seen:
+                first_seen.add((doc_id, page))
+                top = next((ln for ln in lines if ln), "")
+                tops_of.setdefault((doc_id, top), set()).add(page)
+            for ln in lines:
+                if len(ln) > 3:
+                    pages_of.setdefault((doc_id, ln), set()).add(page)
     headers: dict = {}
     for (doc_id, ln), ps in pages_of.items():
         if len(ps) >= 3 or len(tops_of.get((doc_id, ln), ())) >= 2:
@@ -163,8 +186,19 @@ def problems(con: sqlite3.Connection) -> list[dict]:
                 why.append(f"doubled first digit {top} (rare in this document)")
         if title and (title[0].islower() or title[0] in "),;"):
             why.append("title looks like a cross-reference or a sentence")
+        elif re.search(r"\b(shall|must|should|hereby|is|are|was|were|will|may)\b", title):
+            why.append("title contains a verb: it is a sentence, not a title")
         if not title:
             why.append("no title")
+        if spage and any(runs_on(t, sec) for s2, t in by_page.get((doc_id, spage), []) if s2 == sec):
+            why.append("the title runs on into a sentence on the next line")
+        if re.search(r"(\b\w+ \w+\b) \1\b", title):
+            why.append("title repeats itself (a table row printed in columns)")
+        m = re.search(r"\(Division ([ABC])\)$", sec)
+        if m and spage:
+            divs = set(re.findall(r"\bDivision ([ABC])\b", " ".join(t for _, t in by_page.get((doc_id, spage), []))))
+            if divs and m.group(1) not in divs:
+                why.append(f"label says Division {m.group(1)} but the page shows Division {'/'.join(sorted(divs))}")
         if (doc_id, sec) in span:
             p, n = span[(doc_id, sec)][0]
             why.append(f"text on page {p} contains another heading {n} under this label")

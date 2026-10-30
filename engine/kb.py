@@ -9,6 +9,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import bisect
 import re
 import shutil
 import sqlite3
@@ -58,7 +59,7 @@ def db_path() -> Path:
 
 # Version of the section-label rules. An index made with older rules is dropped and rebuilt from the
 # documents in the knowledge folder (the server starts the rebuild by itself, see server.auto_reindex).
-LABEL_VERSION = 3  # 1 = v1.0.0, 2 = v1.0.1, 3 = v1.0.2
+LABEL_VERSION = 6  # 1 = v1.0.0, 2 = v1.0.1, 3 = v1.0.2, 4-5 = drafts, 6 = v1.0.3
 
 
 def connect() -> sqlite3.Connection:
@@ -110,8 +111,8 @@ HEADINGS = [
     ("osha", re.compile(r"^(§\s*\d{3,4}\.\d+[a-z]?)\s+(.{3,90})$"), "keyword"),
     ("section", re.compile(r"^((?:SECTION|Section|SEC\.|Sec\.)\s+[\dIVXLC]+(?:[\.\-]\d+)*[A-Z]?)\.?\s*[-–:.]?\s*(.{0,90})$"),
      "keyword"),
-    ("rule", re.compile(r"^((?:RULE|Rule|CHAPTER|Chapter|CAPITOLO|Capitolo|PART|Part)\s+[\dIVXLC]+(?:\.\d+)*)\.?\s*[-–:.]?\s*(.{0,90})$"),
-     "keyword"),
+    ("rule", re.compile(r"^((?:RULE|Rule|CHAPTER|Chapter|CAPITOLO|Capitolo|PART|Part)\s+[\dIVXLC]+(?:\.\d+)*"
+                        r"|ARTICLE\s+[\dIVXLC]+|Article\s+[IVXLC]+)\.?\s*[-–:.]?\s*(.{0,90})$"), "keyword"),
     ("caltrans", re.compile(r"^(\d{1,3}-\d{1,2}\.\d{2}[A-Z]?(?:\([0-9a-z]{1,3}\))*)\s+(.{2,90})$"), "keyword"),
     ("decimal", re.compile(r"^(\d{1,2}(?:\.\d{1,2}){1,6})\.?\s+(\S[^\n]{1,90})$"), "numbered"),
     ("letter_decimal", re.compile(r"^([A-Z]\d(?:\.\d+){1,4})\.?\s+(\S[^\n]{1,90})$"), "numbered"),
@@ -129,6 +130,11 @@ UNITS_START = re.compile(r"^(MPa|GPa|kPa|kN|mm|cm|m|m2|m²|m3|kg|psi|ksi|lb|ft|i
 NUMERIC_LINE = re.compile(r"[\d\s.,:;%()\-–/x×]*(m|mm|cm|m2|m²|sq\.?\s?m|has?\.?|ha|%|kg|kn|mpa)?\.?", re.I)
 STALE_PAGES = 3
 HEADER_PAGES = 3  # a heading line printed on this many pages is a running page header
+MIN_RUN = 5  # a numbering restart needs this many headings counting up in small steps
+# A keyword and number alone on a line, with the title on the next line ("RULE I" / "MINIMUM DESIGN STANDARDS").
+KEYWORD_ALONE = re.compile(r"^((?:RULE|Rule|PART|Part|CHAPTER|Chapter|ARTICLE)\s+[\dIVXLC]+)\.?$")
+# NBC Article / Subsection: "9.8.8.3. Height of Guards" followed by Sentence "1) ..." or by its first Article.
+NBC_STYLE = re.compile(r"^\d{1,2}(?:\.\d{1,2}){2,3}\.\s")
 
 
 def _table_like(following: list[str]) -> bool:
@@ -150,7 +156,15 @@ def _body_follows(following: list[str], label: str, kind: str) -> bool:
     nxt = [ln.strip() for ln in following if ln.strip()][:5]
     if _table_like(nxt):
         return False
+    if any(re.search(r"\.{4,}|…{2,}", ln) for ln in nxt[:2]):
+        return False  # "2.2. Objectives" then "2.2.1 . Objectives ........ 2-2": a contents list
+    word = label.split()[0] if kind == "keyword" else ""
+    if word.isalpha() and nxt and re.match(re.escape(word) + r"\s+[\dIVXLC]+\b", nxt[0]):
+        return False  # "Part 3 Fire Protection ..." then "Part 4 Structural Design": a list of Parts
     depth = label.count(".")
+    m0 = DECIMAL.match(nxt[0]) if nxt else None
+    if kind == "numbered" and m0 and m0.group(1).count(".") == depth:
+        return False  # "4.1 Flammable solids" then "4.2 Substances liable to ...": rows of a table
     for ln in nxt:
         m = DECIMAL.match(ln)
         if kind == "numbered" and m and m.group(1).count(".") == depth and not _is_sentence(ln):
@@ -158,6 +172,17 @@ def _body_follows(following: list[str], label: str, kind: str) -> bool:
         if _is_sentence(ln):
             return True
     return False
+
+
+def _nbc_article(line: str, label: str, following: list[str]) -> bool:
+    """NBC layout: "9.10.13. Doors, Dampers and Other Closures" + "9.10.13.1. Closures", or "3.2.2.47. Group C, Any
+    Height, Sprinklered" + "1) Except as ...". This layout is strong proof of a heading, so the title may contain
+    commas and figures."""
+    if not NBC_STYLE.match(line):
+        return False
+    nxt = [ln.strip() for ln in following if ln.strip() and not ln.strip().startswith("(See Note")][:1]
+    return bool(nxt) and (re.match(r"^1\)\s+\S", nxt[0]) is not None
+                          or re.match(re.escape(label) + r"\.\d{1,2}\.\s+[A-Z]", nxt[0]) is not None)
 
 
 def _clean_title(title: str) -> str:
@@ -181,6 +206,21 @@ def _title_ok(title: str, kind: str) -> bool:
         return False
     if t.endswith((",", ";", "-", "–", "(", "/")):
         return False
+    if re.match(r"^(This|These|That|Those|Although|Any|Each|Every|If|When|Where|Current|It|Such)\b", t):
+        return False  # a sentence that starts on the heading line
+    if re.search(r"\b(can|could)\b", t) or re.search(r"\(\w*\s*$", t):
+        return False
+    first_words = t.split()
+    if len(first_words) >= 2 and len(first_words) % 2 == 0:
+        half = len(first_words) // 2
+        if first_words[:half] == first_words[half:]:
+            return False  # "Organic peroxides Organic peroxides": a table row printed in several columns
+    if len(first_words) >= 3 and len(first_words) % 3 == 0:
+        third = len(first_words) // 3
+        if first_words[:third] == first_words[third:2 * third]:
+            return False
+    if re.search(r"\b(shall|must|should|hereby|is|are|was|were|will|may)\b", t):
+        return False  # "It is hereby declared a policy of the government": a sentence, not a title
     if kind != "keyword" and re.search(r"\d", t):
         return False  # "6.5 Optional 0.5 Optional 0.5", "1.2 Division A-2 ..."
     return True
@@ -205,15 +245,26 @@ def _heading_kind(line: str, following: list[str] | None = None):
         # ARIA cannot read the number safely, so the line only ends the current section.
         return "", "boundary"
     s = normalize_heading_line(line)
+    joined = False
     if following and s.endswith("-") and following[0].strip():  # "Fall protection systems cri-" + "teria"
         s = s[:-1] + following[0].strip().split()[0]
         following = following[1:]
+        joined = True
     if len(s) < 4 or len(s) > 120 or re.search(r"\.{4,}", s):
         # too long to be a heading — but a long line that starts like one ("7.2.1. Per assicurare ...")
         # still ends the current section, so a later section's text never keeps an older label
         return ("", "boundary") if HEAD_SHAPED.match(s) else None
     if RUNNING_HEADER.match(s):
         return "", "ignore"  # NBC page header "3.4.6.6. Division B": not a heading, not a boundary
+    m = KEYWORD_ALONE.match(s)
+    if m and following is not None:
+        rest = [ln for ln in following if ln.strip()]
+        title = " ".join(rest[0].split()) if rest else ""
+        if (title and len(title) <= 70 and not title.endswith((".", ":")) and _title_ok(title, "keyword")
+                and not re.search(r"[\d:,;]|\bSOURCE\b|\bFR\b", title)
+                and (title.isupper() or all(w[0].isupper() for w in title.split() if w.lower() not in CONNECTORS))
+                and not _heading(title) and _body_follows(rest[1:], m.group(1), "keyword")):
+            return f"{' '.join(m.group(1).split())} {title}", "keyword"
     for name, rx, kind in HEADINGS:
         m = rx.match(s)
         if not m:
@@ -225,23 +276,29 @@ def _heading_kind(line: str, following: list[str] | None = None):
             if ok and (following is None or not _table_like(following)):
                 return f"{label}. {title}", "item"
             return None
+        nbc = kind == "numbered" and following is not None and _nbc_article(s, label, following)
         # A line shaped like a heading that fails a check is NOT a heading, but it still ends the previous
         # section (otherwise the text under it would keep an older, wrong label).
-        if not _title_ok(title, kind):
+        if not _title_ok(title, "keyword" if nbc else kind):
             return "", "boundary"
-        if kind == "numbered" and re.search(r"[,;—]| – ", title):
+        if kind == "numbered" and not nbc and following is not None:
+            nxt = next((ln.strip() for ln in following if ln.strip()), "")
+            if joined or (re.match(r"^[a-zà-ÿ]", nxt) and not re.match(r"^([a-z]\)|and\b|or\b)", nxt)):
+                return "", "boundary"  # "2.1.2.4 Information from records of employment-" + "related ...": a sentence
+        if kind == "numbered" and not nbc and re.search(r"[,;—]| – ", title):
             return "", "boundary"  # "6.1.3 Place the container, several high": a procedure step, not a title
         if following is not None and not _body_follows(following, label, kind):
             return "", "boundary"
         return f"{label} {title}".strip()[:120], kind
-    if _is_boundary(s) or HEAD_SHAPED.match(s) or CALTRANS_TITLE.match(s):
+    if _is_boundary(s) or HEAD_SHAPED.match(s) or CALTRANS_TITLE.match(s) or any(
+            rx.match(s) for rx, fmt in BLOCK_TITLES if not fmt.startswith("Division")):
         # Looks like a heading but is not one we trust (too long, unusual form, a reference such as
         # "C22.2 No. 141" at the start of a line): it still ends the current section.
         return "", "boundary"
     return None
 
 
-HEAD_SHAPED = re.compile(r"^(§\s*\d+\.\d+|(?:SECTION|Section|SEC\.|Sec\.)\s+\d+|[A-Z]?\d{1,2}(?:\.\d{1,2})+)\.?\s+"
+HEAD_SHAPED = re.compile(r"^(§\s*\d+\.\d+|(?:SECTION|Section|SEC\.|Sec\.)\s+\d+|[A-Z]?\d{1,2}(?:\.\d{1,2})+)\s?\.?\s+"
                          r"[A-ZÀ-Ý][A-Za-zÀ-ÿ]")
 # A line made of font glyph codes at its start (3 or more codes in a row).
 GLYPH_START = re.compile(r"^(?:/g\d+){3,}")
@@ -286,31 +343,96 @@ def _seq_key(label: str):
     return None
 
 
-def _in_order(cands: list) -> set:
-    """Keep the longest run of headings whose numbers never go backwards (per numbering family).
-
-    A misread number (NTC "33.3" for 3.3, a stray cross-reference) breaks the order and is dropped."""
+def _lis(items: list) -> list:
+    """Indexes of the longest run of items whose keys never go backwards."""
     import bisect
+    tails, tails_idx, parent = [], [], [None] * len(items)
+    for i, (_, key) in enumerate(items):
+        j = bisect.bisect_right(tails, key)
+        if j == len(tails):
+            tails.append(key)
+            tails_idx.append(i)
+        else:
+            tails[j] = key
+            tails_idx[j] = i
+        parent[i] = tails_idx[j - 1] if j else None
+    out, i = [], (tails_idx[-1] if tails_idx else None)
+    while i is not None:
+        out.append(i)
+        i = parent[i]
+    return sorted(out)
+
+
+def _restart(items: list, i: int, first, top) -> bool:
+    """The numbering starts again from the beginning: back to the first number of the current block (or one more),
+    below the highest number so far, and the next MIN_RUN headings count up in small steps."""
+    if i == 0 or items[i][1][0] > first[0] + 1 or not items[i][1] < top:
+        return False
+    nxt = [k for _, k in items[i:i + MIN_RUN]]
+    return len(nxt) == MIN_RUN and all(b > a and b[0] - a[0] <= 3 for a, b in zip(nxt, nxt[1:]))
+
+
+def _in_order(cands: list, anchors: tuple = (), blocks: dict | None = None) -> set:
+    """Keep the headings whose numbers never go backwards (per numbering family).
+
+    A misread number (NTC "33.3" for 3.3, a stray cross-reference) breaks the order and is dropped.
+    Some documents repeat their numbering (an IRR followed by the full Decree; NBC Divisions A, B and C): a clear
+    restart starts a new block. For SECTION numbers the restart pattern is enough; for decimal and § numbers a
+    "Part N"/"Section N" heading must come just before it, on the same or the previous page (anchors), so a
+    numbered table is never a restart. Blocks with fewer than MIN_RUN kept headings are dropped (for example
+    numbering examples in a preface). If `blocks` is given, it receives {position: (family, block number)}."""
+    from collections import Counter
     keep = set()
     fams: dict = {}
     for pos, (fam, key) in cands:
         fams.setdefault(fam, []).append((pos, key))
     for fam, items in fams.items():
-        tails, tails_idx, parent = [], [], [None] * len(items)
-        for i, (_, key) in enumerate(items):
-            j = bisect.bisect_right(tails, key)
-            if j == len(tails):
-                tails.append(key)
-                tails_idx.append(i)
-            else:
-                tails[j] = key
-                tails_idx[j] = i
-            parent[i] = tails_idx[j - 1] if j else None
-        i = tails_idx[-1] if tails_idx else None
-        while i is not None:
-            keep.add(items[i][0])
-            i = parent[i]
+        seg, first, top, keyed = 0, items[0][1], items[0][1], []
+        for i, (pos, key) in enumerate(items):
+            if _restart(items, i, first, top) and (fam == "SECTION" or any(
+                    items[i - 1][0] < ap < pos and pos[0] - ap[0] <= 1 and n == key[0] for ap, n in anchors)):
+                seg, first, top = seg + 1, key, key
+            top = max(top, key)
+            keyed.append((pos, (seg, key)))
+        kept = _lis(keyed)
+        per = Counter(keyed[i][1][0] for i in kept)
+        if len(per) > 1:
+            kept = [i for i in kept if per[keyed[i][1][0]] >= MIN_RUN]
+        keep |= {items[i][0] for i in kept}
+        if blocks is not None:
+            blocks.update({items[i][0]: (fam, keyed[i][1][0]) for i in kept})
     return keep
+
+
+# Title lines that name the law or Division a restarted block belongs to.
+BLOCK_TITLES = [
+    (re.compile(r"^PRESIDENTIAL\s+DECREE\s+NO\.\s*(\d+)$"), "PD {}"),
+    (re.compile(r"^REPUBLIC\s+ACT\s+NO\.\s*(\d+)$"), "RA {}"),
+    (re.compile(r"^BATAS\s+PAMBANSA\s+BLG\.\s*(\d+)$"), "BP {}"),
+    (re.compile(r"^RESOLUTION\s+NO\.\s*([A-Z]?-?\d+)$"), "Resolution {}"),
+    (re.compile(r"^ANNEX\s+(\d+|[A-Z])$"), "Annex {}"),
+    # NBC page headers: "Division B", "9.26.2.4. Division B", "Division B 9.26.2.4.", "9-172 Division B National ..."
+    (re.compile(r"^(?:[A-Z]?-?[\d.()-]+\s+)?Division\s+([ABC])(?:\s+[A-Z]?-?[\d.()-]+|\s+National Building Code.*)?$"),
+     "Division {}"),
+]
+
+
+BLOCK_SUFFIX = re.compile(r" \((?:PD|RA|BP|Resolution|Annex|Division) [^()]+\)$")
+
+
+def _block_title(pages_lines: list, pno: int, idx: int):
+    """The nearest law / Division title printed before position (pno, idx), looking back at most 3 pages."""
+    for p in range(pno, max(0, pno - 4), -1):
+        lines = pages_lines[p - 1] if p != pno else pages_lines[p - 1][:idx]
+        for ln in reversed(lines):
+            t = " ".join(ln.split())
+            if len(t) > 60:
+                continue
+            for rx, fmt in BLOCK_TITLES:
+                m = rx.match(t)
+                if m:
+                    return fmt.format(m.group(1))
+    return None
 
 
 def _heading(line: str, following: list[str] | None = None):
@@ -322,6 +444,7 @@ def suspicious_label(section: str) -> bool:
     """Quality check used by the tests: a label that looks like a cross-reference or a table cell."""
     if not section:
         return False
+    section = BLOCK_SUFFIX.sub("", section)  # "(RA 544)", "(Division B)": the name of the law, not the title
     parts = section.split(None, 1)
     if parts[0] in ("SECTION", "Section", "SEC.", "Sec.", "RULE", "Rule", "CHAPTER", "Chapter", "PART", "Part", "Article", "§"):
         parts = section.split(None, 2)[1:]
@@ -359,6 +482,9 @@ def _is_toc(page: str) -> bool:
     return leaders >= 5 or heads / len(lines) > 0.5
 
 
+CONTENTS_LINE = re.compile(r"^(Table of Contents|TABLE OF CONTENTS|Contents|CONTENTS|INDICE|Indice|SOMMARIO|Sommario)$")
+
+
 def chunk_pages_full(pages: list[str], max_chars: int = 1400):
     """Yield (page_no, section, text, section_page).
 
@@ -372,10 +498,13 @@ def chunk_pages_full(pages: list[str], max_chars: int = 1400):
         if _is_toc(page):
             continue
         lines = page.splitlines()
+        contents = any(CONTENTS_LINE.match(ln.strip()) for ln in lines)
         for idx, line in enumerate(lines):
             hk = _heading_kind(line, lines[idx + 1: idx + 12])
             if not hk:
                 continue
+            if contents and hk[1] in ("keyword", "numbered", "item"):
+                hk = ("", "boundary")  # a contents page lists headings; it is not the text under them
             plan[(pno, idx)] = hk
             if hk[1] in ("keyword", "numbered"):
                 key = _seq_key(hk[0])
@@ -394,10 +523,48 @@ def chunk_pages_full(pages: list[str], max_chars: int = 1400):
         if hk[0] in headers:
             plan[pos] = ("", "ignore")
     cands = [c for c in cands if plan[c[0]][1] != "ignore"]
-    keep = _in_order(cands)
+    anchors = []  # "Part N" / "Section N" headings, where decimal numbering may start again
+    for (pno, idx), hk in plan.items():
+        m = re.match(r"^(?:PART|Part|SECTION|Section)\s+(\d+)", hk[0])
+        if m and hk[1] == "keyword":
+            anchors.append(((pno, idx), int(m.group(1))))
+    blocks: dict = {}
+    keep = _in_order(cands, tuple(anchors), blocks)
     for pos, _ in cands:
         if pos not in keep:
             plan[pos] = ("", "boundary")
+    # A block after a restart is another law (PD 1096 file: the IRR, then the Decree, RA 544, RA 9266) or another
+    # NBC Division. Its section names are shown with the name printed before it ("SECTION 23 ... (RA 544)"); if no
+    # name is printed, the block is cited by document + page only.
+    starts: dict = {}
+    for pos, blk in blocks.items():
+        if blk[1] > 0:
+            starts[blk] = min(starts.get(blk, pos), pos)
+    names = {}
+    all_lines = None
+    for blk, (pno, idx) in starts.items():
+        if all_lines is None:
+            all_lines = [pg.splitlines() for pg in pages]
+        names[blk] = _block_title(all_lines, pno, idx)
+    own: dict = {}  # position -> name for every heading in a restarted block ("" = no name: page only)
+    for pos, blk in blocks.items():
+        if blk[1] > 0:
+            # the nearest title or page header before THIS heading (NBC Part 9 is in Division B even though its
+            # numbers follow Division C); if none is printed nearby, the name found at the block start
+            near = _block_title(all_lines, pos[0], pos[1])
+            own[pos] = near or names.get(blk) or ""
+    if own:
+        seq = sorted(pos for pos in blocks)
+        for pos, hk in list(plan.items()):
+            if hk[1] != "keyword" or pos in blocks:
+                continue
+            # "ARTICLE I ..." / "Part 9 ..." / "CHAPTER 1": same law as the numbered heading that follows it
+            j = bisect.bisect_right(seq, pos)
+            if j < len(seq) and seq[j][0] - pos[0] <= 1 and seq[j] in own:
+                own[pos] = own[seq[j]]
+        for pos, name in own.items():
+            label, kind = plan[pos]
+            plan[pos] = (f"{label} ({name})", kind) if name else ("", "boundary")
 
     current = ("", 0)  # (label, page where its heading was found)
 

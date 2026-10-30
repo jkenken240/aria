@@ -62,3 +62,29 @@ Format: what — why — alternatives.
     user_version). An index made with older rules is dropped, and at start-up the engine re-indexes the documents
     in the knowledge folder in the background. Ken does not need to import them again. Alternative: ask the user
     to re-import (v1.0.1 behaviour; rejected as easy to forget).
+24. **v1.0.3: more section names, same safety checks.** Real heading formats that ARIA skipped are now read:
+    (a) numbering that starts again: PD 1096 and PD 957 print their IRR sections and then the full Decree with the
+    same numbers, and the NBC restarts its numbers in Divisions A, B and C. Before, only the longest run of numbers
+    was kept, so the whole IRR lost its section names. Now a restart is accepted only when the number goes back to
+    the start of the block, and the next 5 headings count up in small steps. For decimal numbers a "Part N" or
+    "Section N" heading must come just before the restart, so a numbered table is never taken as a restart. Blocks
+    with fewer than 5 headings are dropped (for example numbering examples in a preface). (b) "RULE I" with the
+    title on the next line; "ARTICLE I" headings ("Article" only with Roman numbers, because "Article 3.1.11.7."
+    is an NBC cross-reference). (c) NBC Articles and Subsections may have commas and figures in the title when the
+    NBC layout proves it ("3.2.2.47. Group C, Any Height, Sprinklered" followed by Sentence "1) ..."). (d) New
+    safety rules found while testing: a title with a verb ("shall", "is", "may" ...) is a sentence, not a title;
+    a heading followed by a dot-leader line is a contents entry; "Part 3 ..." followed by "Part 4 ..." is a list;
+    "SECTION 27 .  Repeal" (space before the dot) ends the section. Every change was checked with the independent
+    audit (0 failing labels) and a hand check of a random sample of new labels. The audit also gained the verb
+    check, which found 10 sentence-like labels in the v1.0.2 library (for example "5.1 Care shall be taken to
+    provide the correct"); v1.0.3 has 0. Alternative: trust a section name for more pages (rejected: the risk of
+    a wrong name grows with distance). Coverage is reported as the share of library text, not of text parts,
+    because the number of parts changes with the cutting rules.
+25. **v1.0.3 is released as its own version** after v1.0.2, so the installed app gets the extra section names.
+26. **v1.0.3 review rounds 1-3.** A restarted block is another law or Division. Each heading in it is named from the
+    nearest law title or Division page header printed before it ("(RA 544)", "(Division B)"); Rule/Article/Part
+    headings take the name of the numbered heading after them; without a printed name the block is cited by page
+    only (the Decree copy in the PD 1096 file). Table rows, source notes, sentence fragments and contents pages are
+    refused. The round-3 SHOULD FIX items (cut titles, split words, NBC "Section N.N" without Division name, one old
+    BP 220 table row) are left open: they make titles less tidy but do not give a wrong section number, and the 3
+    review rounds allowed by CLAUDE.md are used.

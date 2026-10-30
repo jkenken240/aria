@@ -1,11 +1,17 @@
-# ARIA Stage 1 — Final Report (version 1.0.2)
+# ARIA Stage 1 — Final Report (version 1.0.3)
 
 **Status: Stage 1 is done.** ARIA installs on Windows, chats, runs all 9 calculations from chat and from forms,
 saves projects, makes estimates and exports Excel reports. Every Definition of Done item is met except one part:
 "Chat works with Claude API" was not tested live (no API key yet, your choice). The Ollama fallback was tested live
 (9/9), and the "no brain available" message works.
 
-**Version 1.0.2** comes from one more independent review of the citation fixes. It found three ways a wrong
+**Version 1.0.3** gives more citations a section name, safely. ARIA now reads the Philippine IRR "SECTION 101" and
+"RULE I" styles, "ARTICLE I" headings, and NBC Divisions A, B and C. Laws that are bundled inside one PDF are named
+in the citation, for example "(RA 544)". When ARIA cannot tell which law a part belongs to, it shows document + page.
+Share of library text cited by page only: **58.3 % → 56.2 %** (PD 957: 73 % → 49 %; PD 1096: 85 % → 79 %;
+NBC: 71 % → 67 %). The library check still finds **0** doubtful section names.
+
+**Version 1.0.2** came from one more independent review of the citation fixes. It found three ways a wrong
 section name could still appear (Italian headings stored as font codes, Caltrans section lines, and page headers),
 and it found that the library check was too weak. All are fixed. With the new, stronger check, the v1.0.1 library
 had 1,222 doubtful section names (nearly all in Caltrans); the v1.0.2 library has 0. When you start 1.0.2, it
@@ -26,7 +32,7 @@ rebuilds your library by itself.
 
 | Feature | Status |
 |---|---|
-| Windows installer (`ARIA-Setup-1.0.2.exe`, GitHub Release v1.0.2) | Works. Tested: install, open, calculate, uninstall. |
+| Windows installer (`ARIA-Setup-1.0.3.exe`, GitHub Release v1.0.3) | Works. Tested: install, open, calculate, uninstall. |
 | Chat with the AI brain | Works with Ollama (offline, llama3.1). Claude is built in and tested with a fake AI; add your key to use it. If no brain is available, ARIA says so clearly and the forms still work. |
 | 9 calculation tools, from chat and from forms | All work. All golden answers match exactly. |
 | The AI never does the math | Every number comes from the engine. Every tool call is checked first. A missed step is corrected up to 2 times; otherwise ARIA shows a clear message. Numbers not from the engine are marked "unverified". |
@@ -47,8 +53,8 @@ Screenshots: see `docs/screenshots/` (for example `02-chat-calculation.png`, `03
 ## 2. Test results
 
 - Golden tests: **20 / 20** pass.
-- Python tests: **381** pass, 0 fail. Code coverage **97 %** (goal 90 %).
-- Desktop end-to-end tests: **15 / 15** pass (the live Ollama test needed a third try).
+- Python tests: **394** pass, 0 fail. Code coverage **97 %** (goal 90 %).
+- Desktop end-to-end tests: **15 / 15** pass.
 - Live chat with the Ollama brain, one message per tool: **9 / 9** pass.
 - Installer test: pass.
 
@@ -61,7 +67,7 @@ Details: `TEST_REPORT.md`.
 2. **No documents for Australia (AU) and the UAE (AE).** Their websites block automatic download or need a login.
    ARIA answers "Not in my library for AU/AE" until you add the PDFs.
 3. **Most citations show only document + page.** This is on purpose: when ARIA is not sure of the section
-   name (58 % of library text in v1.0.2), it does not guess one. The app says "section not sure — check the page".
+   name (56 % of library text in v1.0.3, counted in characters of text), it does not guess one. The app says "section not sure — check the page".
    Automatic checks cannot prove every section name is right, so always open the cited page before you rely on it.
    Some section titles are shown as printed in the PDF (for example spaced capitals "C OPRIFERRO") or cut where the
    PDF line ends; the number and page are right.

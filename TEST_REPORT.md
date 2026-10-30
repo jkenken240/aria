@@ -1,4 +1,4 @@
-# ARIA Stage 1 — Test Report (version 1.0.2)
+# ARIA Stage 1 — Test Report (version 1.0.3)
 
 Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.14, Node 26, Electron 37).
 
@@ -7,13 +7,73 @@ Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.
 | Test group | Result |
 |---|---|
 | Golden tests (`test_cases/golden_tests.json`) — 14 calculations + 6 bad inputs | **20 / 20 pass** |
-| Python tests (engine + brain, all) | **381 pass, 0 fail** |
+| Python tests (engine + brain, all) | **394 pass, 0 fail** |
 | Code coverage (engine + brain, test files not counted) | **97 %** (goal: 90 %) |
 | Behavior tests BT-01 to BT-06 with a fake (mocked) AI | **all pass** |
-| Desktop end-to-end tests (Playwright, real app + real engine) | **15 / 15 pass** (the live Ollama test failed twice, then passed — see below) |
+| Desktop end-to-end tests (Playwright, real app + real engine) | **15 / 15 pass** (v1.0.3: first run) |
 | Live chat check — one message per tool, real Ollama brain (llama3.1) | **9 / 9 pass** (2 needed a correction) |
-| Installer test — install, open, calculate, uninstall (v1.0.2) | **pass** |
+| Installer test — install, open, calculate, uninstall (v1.0.3) | **pass** (the first launch after install failed once, then 3 passes) |
 | Live Claude API test | **not run** — no API key yet (Ken's choice). Claude is tested with a fake AI only. |
+
+## New in 1.0.3 — more section names, same safety checks
+
+ARIA now reads real heading formats that it skipped before:
+- **Numbering that starts again.** The PD 1096 and PD 957 files hold the IRR and then other laws with the same
+  section numbers (the Decree, RA 544, RA 9266, a Resolution). Before, ARIA kept only the longest run of numbers, so
+  almost the whole PD 1096 IRR lost its section names. Now each part keeps its names. A later part is named after
+  the law printed just before it, for example "SECTION 23 Preparation of plans … (RA 544)". If no law name is
+  printed (the Decree copy inside the PD 1096 file), that part is cited by document + page only.
+- **NBC Divisions A, B and C.** Their numbers start again at 1.1. Section names now show the Division printed on the
+  page, for example "9.8.8.3 Height of Guards (Division B)".
+- **"RULE I" with the title on the next line, and "ARTICLE I" headings.**
+- **NBC titles with commas or figures** ("3.2.2.47 Group C, Any Height, Any Area, Sprinklered"), only when the NBC
+  layout proves it is a heading (the next line is Sentence "1)" or the first Article).
+
+New safety rules, found during the work: titles with a verb ("shall", "is", "may" …) are sentences, not titles;
+lines that start a sentence ("This method …", "Although …") are not titles; table rows printed in columns
+("Flammable solids Flammable solids") are not titles; a contents page is not text; a heading followed by the next
+number on the next line is a table row.
+
+**Reviewer.** 3 review rounds on this work. Round 1 found 4 MUST FIX items (NBC table rows, an OSHA source note,
+OSHA appendix sentence fragments, and laws inside the PD 1096 file cited as if they were the IRR). Round 2 found 3
+(NBC Part 9 tagged with the wrong Division, RA 544 Article names without the law name, an NBC contents line). All
+are fixed. Round 3 found no MUST FIX items. Its SHOULD FIX items are listed in PROGRESS.md (a few titles cut where
+the PDF line ends, and one old BP 220 table row).
+
+**Library audit.** The audit also became stronger. New independent checks: a title must not contain a verb, must not
+repeat itself, must not run on into a sentence on the next line, and a "(Division X)" name must match the Division
+printed on the page. Result on the rebuilt library (21,856 text parts, 8,879 section labels): **0 labels fail**.
+With the same checks, the v1.0.2 library had 10 sentence-like labels (for example "5.1 Care shall be taken to
+provide the correct"), and it cited 191 parts of the Decree as if they were IRR sections.
+
+**Page-only citations — share of library text** (characters of text cited by document + page only; lower is better):
+
+| Document | v1.0.2 | v1.0.3 |
+|---|---|---|
+| PD 957 IRR (PH) | 73.1 % | **48.6 %** |
+| PD 1096 IRR (PH) | 84.5 % | **78.5 %** |
+| BP 220 IRR (PH) | 82.5 % | **77.8 %** |
+| NBC 2020 (CA) | 70.7 % | **66.9 %** |
+| OSHA 29 CFR 1926 (US) | 73.8 % | **72.8 %** |
+| Caltrans 2024 (US) | 35.0 % | **34.5 %** |
+| NTC 2018 (IT) | 27.8 % | 27.8 % |
+| Circolare 7/2019 (IT) | 57.2 % | 57.2 % |
+| **Whole library** | **58.3 %** | **56.2 %** |
+
+v1.0.1 was 57.9 %. (The audit script also prints the share of text *parts*: 49.3 % in v1.0.2 and 47.5 % in v1.0.3.
+That number depends on how the text is cut, so the share of text above is the fair one.)
+
+**Tests added** (`engine/tests/test_citations.py`, now 65 tests): IRR then another law with the same numbers;
+a numbered table is not a restart; Division restarts; numbering examples in a preface; "RULE I" + title line;
+lists of Parts and contents lines; NBC titles with commas; sentence titles; ARTICLE headings; "SECTION 27 . Repeal";
+table rows in columns; OSHA source note; sentence fragments; Division names per page; law names on Articles;
+contents pages; law title lines end the previous section.
+
+**Desktop tests.** 15 / 15 pass on the first run, including the live Ollama chat.
+
+**Installer test.** `ARIA-Setup-1.0.3.exe`: install, start, disclaimer, 3.780 m³, uninstall — pass. The first
+launch right after the first install failed once (the app did not answer in time); the next 3 runs passed. A fresh
+program is often slow the first time Windows starts it.
 
 ## New in 1.0.2
 

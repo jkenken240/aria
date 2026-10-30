@@ -458,3 +458,144 @@ def test_index_with_older_label_rules_is_rebuilt(kb_docs):
 def test_auto_reindex_with_empty_library(tmp_env):
     from engine import server
     assert server.auto_reindex() is False
+
+
+# ------------------------------------------------------------------ v1.0.3 citation coverage
+BODY = "The owner shall comply with the requirements of this Section before any permit is issued by the office."
+
+
+def _section_names(pages):
+    return [sec for _, sec, _ in chunk_pages(pages)]
+
+
+def test_repeated_numbering_ir_then_decree_both_labelled():
+    """PD 1096 / PD 957: the IRR numbers its sections, then the full Decree (or another law) repeats the numbers.
+    The later block keeps its section names only with the law's name printed before it."""
+    irr = [f"SECTION {n}. Title {chr(65 + i)}rr\n{BODY}" for i, n in enumerate(range(101, 107))]
+    decree = [f"SECTION {n}. Title {chr(65 + i)}ct\n{BODY}" for i, n in enumerate(range(101, 107))]
+    labels = set(_section_names(irr + decree))
+    assert "SECTION 101 Title Arr" in labels and "SECTION 105 Title Err" in labels  # the IRR is not lost
+    assert not any(s.endswith("ct") for s in labels)  # no law name printed: document + page only
+    named = ["REPUBLIC ACT NO. 544\nAN ACT TO REGULATE THE PRACTICE OF CIVIL ENGINEERING\n" + decree[0]] + decree[1:]
+    labels = set(_section_names(irr + named))
+    assert "SECTION 101 Title Act (RA 544)" in labels and "SECTION 106 Title Fct (RA 544)" in labels
+    assert "SECTION 101 Title Arr" in labels
+
+
+def test_numbered_table_is_not_a_restart():
+    """NTC p.172: a table of numbered rows ("1.2 Nervature ...", "3.1 Sostegni ...") inside chapter 5 must not start a
+    new numbering block; decimal numbers restart only after a "Part N" / "Section N" heading."""
+    body = "Le azioni da considerare nella progettazione dei ponti ferroviari sono definite nel seguito del paragrafo."
+    names = ["Primo", "Secondo", "Terzo", "Quarto", "Quinto", "Sesto", "Settimo", "Ottavo", "Nono"]
+    pages = [f"5.{i}.1 Titolo {n}\n{body}" for i, n in enumerate(names, 1)]
+    pages.append("\n".join(f"{a} Elemento {chr(70 + j)}\n{body}" for j, a in enumerate(["1.2", "3.1", "3.4", "4.1", "4.2", "4.3"])))
+    labels = set(_section_names(pages))
+    assert not any(s.startswith(("1.2 ", "3.1 ", "4.1 ")) for s in labels), labels
+
+
+def test_decimal_restart_after_part_heading_is_kept():
+    """NBC Division A then Division B: "Part 1 General" comes just before numbering starts again at 1.1."""
+    body = "This Part applies to all buildings covered in this Code and to the work described in this Section."
+    div_a = [f"1.{i}.1.1. Scope of Part {i} Works\n1) {body}" for i in range(1, 7)]
+    div_b = [f"Part 1\nGeneral\n{body}\n" + "\n".join(f"1.{i}.1.1. Scope of Part {i} Rules\n1) {body}" for i in range(1, 7))]
+    labels = set(_section_names(div_a + ["Division B\n" + div_b[0]]))
+    assert "1.1.1.1 Scope of Part 1 Works" in labels and "Part 1 General (Division B)" in labels
+    assert "1.6.1.1 Scope of Part 6 Rules (Division B)" in labels
+    labels = set(_section_names(div_a + div_b))  # no Division name printed: the second block is page-only
+    assert "1.1.1.1 Scope of Part 1 Works" in labels and not any("Rules" in s for s in labels)
+
+
+def test_tiny_block_before_a_restart_is_dropped():
+    """NBC preface: numbering examples ("3.5.2. Subsection", "3.5.2.1. Article") are not section names."""
+    body = "This Part applies to all buildings covered in this Code and to the work described in this Section."
+    preface = [f"3.5.2. Subsection\n{body}\n3.5.2.1. Article\n{body}"]
+    code = [f"Part 1\nGeneral\n{body}\n" + "\n".join(f"1.{i}.1.1. Scope of Part {i} Rules\n1) {body}" for i in range(1, 7))]
+    labels = set(_section_names(preface + code))
+    assert not any(s.startswith("3.5.2") for s in labels), labels
+
+
+def test_rule_with_title_on_next_line():
+    body = "Residential subdivision projects shall conform with the following minimum design standards."
+    assert _heading_kind("RULE I", ["MINIMUM DESIGN STANDARDS", "Section 1.  Design Standards", body]) == (
+        "RULE I MINIMUM DESIGN STANDARDS", "keyword")
+    assert _heading_kind("RULE I", ["Section 1.  Design Standards", body]) == ("", "boundary")  # no title
+
+
+def test_list_of_parts_and_contents_lines_are_not_headings():
+    body = "This Part applies to all buildings covered in this Code and to the work described in this Section."
+    assert _heading_kind("Part 2 Objectives", ["Part 3 Functional Statements", body])[0] == ""
+    assert _heading_kind("2.2. Objectives", ["2.2.1 . Objectives ........................ 2-2", body])[0] == ""
+
+
+def test_nbc_article_title_may_have_commas_and_figures():
+    s1 = "1) Except as permitted by Articles 3.2.2.48. to 3.2.2.55., a building classified as Group C shall conform."
+    assert _heading("3.2.2.47. Group C, Any Height, Any Area, Sprinklered", [s1]) == \
+        "3.2.2.47 Group C, Any Height, Any Area, Sprinklered"
+    assert _heading("1.3.3.3. Application of Part 9", ["1) Part 9 of Division B applies to all buildings described."]) == \
+        "1.3.3.3 Application of Part 9"
+    assert _heading("9.10.13. Doors, Dampers and Other Closures", ["9.10.13.1. Closures", s1]) == \
+        "9.10.13 Doors, Dampers and Other Closures"
+    # without the NBC layout a title with commas is still refused
+    assert _heading_kind("6.1.3 Place the container, several high", [s1]) == ("", "boundary")
+
+
+def test_sentence_is_not_a_title():
+    assert _heading("SECTION 1.  It is hereby declared a policy of the government to promote", [BODY]) is None
+
+
+def test_article_headings():
+    body = "This Act shall be known as the Civil Engineering Law and shall apply to all civil engineers."
+    assert _heading("ARTICLE I. - TITLE OF THE ACT AND DEFINITION OF TERMS", [body]) == \
+        "ARTICLE I TITLE OF THE ACT AND DEFINITION OF TERMS"
+    assert _heading("Article 3.1.11.7. into compartments not more than 600 m2 in area", [body]) is None
+
+
+def test_space_before_dot_still_ends_the_label():
+    long_line = ("SECTION 27 .  Repeal.  - All laws, parts of laws, orders, ordinances, or regulations in conflict "
+                 "with the provisions hereof are hereby repealed")
+    assert len(long_line) > 120 and _heading_kind(long_line) == ("", "boundary")
+
+
+def test_review_round1_table_rows_source_notes_and_fragments():
+    """v1.0.3 review: NBC Table A-1.4.1.2.(1) rows, an OSHA source note after "Part 1911", OSHA appendix steps."""
+    row = "4.1 Flammable solids Flammable solids Flammable solids"
+    assert _heading_kind(row, ["4.2 Substances liable to spontaneous combustion are listed in this table."])[0] == ""
+    assert _heading_kind("Part 1911", ["SOURCE: 55 FR 47687, Nov. 14, 1990, unless otherwise noted.", BODY])[0] == ""
+    for t in ("1.1 This practice semi-qualitatively tests", "1.4.1 This method can be used for determination",
+              "3.1.1.2 Any recommended limitations upon", "3.1.2.6 Although the respirable crystalline",
+              "2.3.2.1 Current CDC guidelines (See Section"):
+        assert _heading(t, [BODY]) is None, t
+    assert _heading("9.8.8.3. Height of Guards", ["1) Every required guard shall be not less than 1 070 mm high."])
+
+
+def test_audit_finds_table_rows_and_run_on_titles():
+    from engine.kb_audit import runs_on
+    assert runs_on("1.1 This practice semi-qualitatively tests\nthe face-piece fit of a respirator by using a test agent",
+                   "1.1 This practice semi-qualitatively tests")
+    assert not runs_on("9.8.8.3. Height of Guards\n1) Every required guard shall be not less than 1 070 mm high.",
+                       "9.8.8.3 Height of Guards")
+
+
+def test_review_round2_names_contents_and_run_on_titles():
+    """v1.0.3 review round 2: each heading takes the Division / law printed nearest to it; Rule/Article headings
+    take the law of the numbered heading after them; a contents page is not text; run-on titles are refused."""
+    body = "This Part applies to all buildings covered in this Code and to the work described in this Section."
+    div_a = [f"1.{i}.1.1. Scope of Part {i} Works\n1) {body}" for i in range(1, 7)]
+    div_c = ["Division C\nPart 1\nGeneral\n" + body + "\n" +
+             "\n".join(f"1.{i}.1.1. Scope of Part {i} Rules\n1) {body}" for i in range(1, 7))]
+    part9 = ["Division B 9.1.1.1.\n9.1.1.1. Application of Part 9 Rules\n1) " + body]  # numbers go on, Division changes
+    labels = set(_section_names(div_a + div_c + part9))
+    assert "1.6.1.1 Scope of Part 6 Rules (Division C)" in labels
+    assert "9.1.1.1 Application of Part 9 Rules (Division B)" in labels
+    ra = ["REPUBLIC ACT NO. 544\nARTICLE I. - TITLE OF THE ACT AND DEFINITION OF TERMS\n" +
+          "\n".join(f"SECTION {n}. Rule {chr(65 + n)}one\n{BODY}" for n in range(1, 7))]
+    irr = [f"SECTION {n}. Title {chr(65 + i)}rr\n{BODY}" for i, n in enumerate(range(1, 7))]
+    labels = set(_section_names(irr + ra))
+    assert "ARTICLE I TITLE OF THE ACT AND DEFINITION OF TERMS (RA 544)" in labels and "SECTION 2 Rule Cone (RA 544)" in labels
+    toc = ["Table of Contents\nPart 7 Plumbing Services\nPart 8 Safety Measures at Construction and Demolition Sites\n" + body]
+    assert set(_section_names(toc)) == {""}
+    assert _heading("2.1.2.4 Information from records of employment-",
+                    ["related exposures and the results of earlier medical examinations of the employee.", BODY]) is None
+    assert _heading("2.1.2.4 Medical history", ["the employer shall collect the work history of each employee.", BODY]) is None
+    out = list(chunk_pages(irr + ra))
+    assert not [sec for _, sec, text in out if "REPUBLIC ACT" in text and sec.endswith("rr")]  # the title ends the IRR
