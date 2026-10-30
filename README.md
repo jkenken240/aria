@@ -49,7 +49,7 @@ More screenshots are in [docs/screenshots](docs/screenshots).
 
 ## How to install
 
-1. Open the [latest release](https://github.com/jkenken240/aria/releases/latest) of this repository
+1. Open the [latest release](https://github.com/jkenken240/aria/releases/latest) of this repository.
    Under **Assets**, download the file whose name starts with **ARIA-Setup** and ends with **.exe**.
    Older versions are on the [Releases page](https://github.com/jkenken240/aria/releases).
 2. Run it. Windows may show "Windows protected your PC" because the installer is not signed.
