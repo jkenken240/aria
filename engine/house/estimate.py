@@ -125,9 +125,34 @@ def normalize(raw: dict) -> tuple[dict, list[str], dict]:
     rb = fac.setdefault("rebar", {})
     for m, v in (pb.get("rebar_kg_per_m3") or {}).items():
         rb.setdefault(m, u.cv(v, "mass_per_volume"))
+    _check_numbers(a)
     prices = a.pop("prices", None)
     a.pop("currency_given", None)
     return a, conv, prices or {}
+
+
+ZERO_OK = {"overhang", "slope_deg", "openings", "lintels", "windows", "tile_height", "door", "bedrooms", "toilets",
+           "tax_pct", "general_requirements_pct", "overhead_profit_pct", "contingency_pct", "working_space",
+           "height_parapet", "window_pct", "plaster_faces_exterior"}
+SKIP = {"prices", "markups", "grid", "factors"}
+
+
+def _check_numbers(a: dict, path=""):
+    """Reject negative numbers anywhere, and zero for sizes (a footing of 0 m is a mistake, not a choice)."""
+    for k, v in a.items():
+        p = f"{path}{k}"
+        if isinstance(v, dict):
+            if k not in SKIP:
+                _check_numbers(v, p + ".")
+            continue
+        vals = v if isinstance(v, list) else [v]
+        for x in vals:
+            if isinstance(x, bool) or not isinstance(x, (int, float)):
+                continue
+            if x < 0:
+                raise ARIAError(f"{p} must not be negative ({fmt(x)})")
+            if x == 0 and k not in ZERO_OK and not (path.startswith("parapet") or path.startswith("foundation_wall")):
+                raise ARIAError(f"{p} must be greater than zero")
 
 
 def assumptions(facts: dict, overrides: dict | None = None, use_lessons: bool = True) -> dict:
@@ -162,17 +187,17 @@ def _resolve(inp: dict, use_lessons: bool):
     """-> (assumptions, conversions, explicit prices, assumption-lessons applied)"""
     if "facts" in inp:
         res = assumptions(inp["facts"], inp.get("overrides"), use_lessons)
-        return res["assumptions"], res["conversions"], {}, res["lessons_applied"], res["defaults_used"]
+        return res["assumptions"], res["conversions"], {}, res["lessons_applied"], res["defaults_used"], res["entries"]
     if "system_kind" in inp and "footing" not in inp and "raft" not in inp and "strip_footing" not in inp:
         raise ARIAError("house assumptions are incomplete")
     a, conv, prices = normalize(copy.deepcopy(inp))
-    return a, conv, prices, [], []
+    return a, conv, prices, [], [], []
 
 
 def house_estimate(inp: dict, *, prices: dict | None = None, use_lessons: bool = True, run_code_checks: bool = True,
                    fee_amounts: dict | None = None, furniture_amount=None, exclude_items: list | None = None,
                    use_benchmarks: bool = True) -> dict:
-    a, conv, given_prices, applied, defaults_used = _resolve(inp, use_lessons)
+    a, conv, given_prices, applied, defaults_used, entries = _resolve(inp, use_lessons)
     cc = a["country"]
     pb = pbm.country(cc)
     common = pbm.common()
@@ -259,7 +284,7 @@ def house_estimate(inp: dict, *, prices: dict | None = None, use_lessons: bool =
                    "notes": pb["systems"][a["system"]].get("notes", [])},
         "finish": {"level": tier, "label": pb["tiers"][tier]["label"], "includes": pb["tiers"][tier]["includes"]},
         "furnished": {"level": a.get("furnished", "none"), "text": common["furnished_levels"][a.get("furnished", "none")]},
-        "assumptions": a, "conversions": conv, "defaults_used": defaults_used,
+        "assumptions": a, "entries": entries, "conversions": conv, "defaults_used": defaults_used,
         "quantities": q.public(), "values": values,
         "boq": [{k: v for k, v in ln.items() if not k.startswith("_")} | {"labor": _pub(ln["labor"])}
                 for ln in boq["lines"]],

@@ -130,10 +130,12 @@ def ratio_checks(a: dict, q, pb: dict, boq: dict, totals: dict, ranges: dict | N
     add("window_ratio_pct", "Window area / floor area", q.items["window_ratio"]["value"], "%",
         rr.get("window_ratio_pct", [8, 40]))
     # no single item should take a very large part of the direct cost (a 10x error in a rate or quantity shows here)
-    cap = float(rr.get("item_share_max_pct", 30))
+    caps = rr.get("item_share_max_pct") or {"structure": 35, "other": 20}
+    item_caps = {it["code"]: it.get("max_share_pct") for it in pb["items"]}
     if direct:
         for ln in boq["lines"]:
             share = r3(ln["_amount"] / direct * 100)
+            cap = float(item_caps.get(ln["code"]) or caps.get(ln["trade"], caps.get("other", 20)))
             if share > cap:
                 out.append({"id": f"item_share_{ln['code']}", "label": f"Share of direct cost, {ln['desc']}",
                             "value": share, "unit": "%", "range": [0.0, cap], "status": "warn",

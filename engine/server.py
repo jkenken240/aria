@@ -26,7 +26,7 @@ from .paths import RES, SAMPLE_DIR, env_file, knowledge_dir, reports_dir
 
 load_dotenv(env_file(), override=False)
 
-VERSION = "1.0.4"
+VERSION = "1.1.0"
 app = FastAPI(title="ARIA engine", version=VERSION)
 
 
@@ -209,6 +209,122 @@ def project_export(pid: str, body: dict = Body(default={})):
     return {"file": str(path), "name": Path(path).name}
 
 
+# ------------------------------------------------------------------ house estimator (Stage 1 Final)
+HOUSE_OPTS = ("fee_amounts", "furniture_amount", "exclude_items", "use_lessons", "prices")
+
+
+def _house_call(body: dict) -> dict:
+    from .house import house_estimate
+    if not isinstance(body, dict) or not (body.get("facts") or body.get("input")):
+        raise ARIAError("give the house facts (country, length, width ...)")
+    inp = {"facts": body["facts"], "overrides": body.get("overrides") or {}} if body.get("facts") else body["input"]
+    kw = {k: body[k] for k in HOUSE_OPTS if body.get(k) is not None}
+    return house_estimate(inp, **kw)
+
+
+@app.get("/house/playbook/{country}")
+def house_playbook(country: str):
+    from .house import playbook as pbm
+    return pbm.summary(country)
+
+
+@app.get("/house/templates")
+def house_templates():
+    from .house import playbook as pbm
+    c = pbm.common()
+    return {"phases": c["phases"], "templates": c["templates"], "finish_levels": c["finish_levels"],
+            "furnished_levels": c["furnished_levels"], "label": pbm.LABEL}
+
+
+@app.post("/house/assume")
+def house_assume(body: dict = Body(...)):
+    from .house import assumptions
+    return assumptions(body.get("facts") or {}, body.get("overrides") or {}, body.get("use_lessons", True))
+
+
+@app.post("/house/estimate")
+def house_estimate_api(body: dict = Body(...)):
+    res = _house_call(body)
+    _state["last_house"] = (body, res)
+    return res
+
+
+@app.post("/house/export")
+def house_export(body: dict = Body(default={})):
+    from .house_excel import SHEETS, export_house
+    res = _house_call(body) if (body.get("facts") or body.get("input")) else (_state.get("last_house") or (None, None))[1]
+    if not res:
+        raise ARIAError("no house estimate to export yet")
+    p = export_house(res, name=body.get("name") or "")
+    return {"file": str(p), "name": Path(p).name, "sheets": SHEETS}
+
+
+@app.get("/house/prices/{country}/{tier}")
+def house_prices(country: str, tier: str):
+    from .house.pricing import load_prices
+    from .codes.profiles import normalize_country
+    return list(load_prices(normalize_country(country), tier).values())
+
+
+@app.put("/house/prices/{country}/{tier}")
+def house_price_set(country: str, tier: str, body: dict = Body(...)):
+    from .house.pricing import save_price
+    from .codes.profiles import normalize_country
+    return save_price(normalize_country(country), tier, str(body.get("code", "")), body.get("unit_price"))
+
+
+@app.get("/lessons")
+def lessons_list():
+    from .house import lessons
+    return {"lessons": lessons.all_lessons(), "file": str(lessons.path())}
+
+
+@app.post("/lessons")
+def lessons_add(body: dict = Body(...)):
+    from .house import lessons
+    return lessons.add(body)
+
+
+@app.put("/lessons/{lid}")
+def lessons_update(lid: str, body: dict = Body(...)):
+    from .house import lessons
+    return lessons.update(lid, body)
+
+
+@app.delete("/lessons/{lid}")
+def lessons_delete(lid: str):
+    from .house import lessons
+    return {"deleted": lessons.delete(lid)}
+
+
+@app.get("/benchmarks")
+def benchmarks_list():
+    from .house import benchmarks
+    return {"projects": benchmarks.all_rows(), "file": str(benchmarks.path())}
+
+
+@app.post("/benchmarks/import")
+def benchmarks_import(body: dict = Body(...)):
+    from .house import benchmarks
+    return benchmarks.import_file(body.get("path", ""))
+
+
+@app.delete("/benchmarks")
+def benchmarks_clear():
+    from .house import benchmarks
+    return {"removed": benchmarks.clear()}
+
+
+@app.get("/experience")
+def experience():
+    from .house import playbook as pbm
+    exp = pbm.experience()
+    levels = pbm.common()["levels"]
+    return {"levels": levels, "countries": {c: {"level": exp["countries"].get(c, {}).get("level", 0), "of": len(levels),
+                                                "text": f"Experience level: {exp['countries'].get(c, {}).get('level', 0)} of {len(levels)}"}
+                                            for c in SUPPORTED}}
+
+
 # ------------------------------------------------------------------ chat / brain
 @app.post("/chat")
 def chat(body: dict = Body(...)):
@@ -318,6 +434,57 @@ def kb_import_folder(body: dict = Body(...)):
     from . import kb
     docs = kb.import_folder(Path(body.get("path", "")))
     return {"added": len(docs), "documents": docs}
+
+
+@app.get("/kb/counts")
+def kb_counts():
+    """Documents indexed per country (shown in Settings)."""
+    from . import kb
+    docs = kb.documents()
+    return {c: sum(1 for d in docs if d["country"] == c) for c in SUPPORTED}
+
+
+def default_library_folder() -> str:
+    """Where the downloaded documents usually are: ARIA_LIBRARY_SOURCE, else E:\\ARIA\\knowledge if it exists."""
+    cand = [os.environ.get("ARIA_LIBRARY_SOURCE") or "", r"E:\ARIA\knowledge", str(RES / "knowledge")]
+    for c in cand:
+        if c and Path(c).is_dir() and any((Path(c) / cc.lower()).is_dir() for cc in SUPPORTED):
+            if Path(c).resolve() != knowledge_dir().resolve():
+                return c
+    return ""
+
+
+@app.get("/setup/status")
+def setup_status():
+    """First-run check: is the library empty, and is there a folder to import from?"""
+    counts = kb_counts()
+    return {"library_counts": counts, "library_total": sum(counts.values()), "import_from": default_library_folder(),
+            "indexing": bool(_state.get("indexing")), "knowledge_dir": str(knowledge_dir())}
+
+
+@app.post("/kb/import-library")
+def kb_import_library(body: dict = Body(default={})):
+    """First-run 'Import library': copy and index all documents from a folder (ph/au/ca/us/ae/it) in the background."""
+    from . import kb
+    folder = Path(body.get("path") or default_library_folder() or "")
+    if not str(folder) or not folder.is_dir():
+        raise ARIAError(f"folder not found: {folder}")
+    if _state.get("indexing"):
+        return {"started": False, "message": "indexing already running"}
+
+    def run():
+        _state["indexing"] = True
+        log = _state.setdefault("index_log", [])
+        try:
+            docs = kb.import_folder(folder, progress=log.append)
+            log.append(f"import finished: {len(docs)} document(s)")
+        except Exception as e:  # noqa: BLE001
+            log.append(f"import failed: {e}")
+        finally:
+            _state["indexing"] = False
+    _state["indexing"] = True
+    threading.Thread(target=run, daemon=True).start()
+    return {"started": True, "path": str(folder)}
 
 
 @app.post("/kb/reindex")
