@@ -231,7 +231,8 @@ def house_estimate(inp: dict, *, prices: dict | None = None, use_lessons: bool =
     exp = experience_status(cc, int(a.get("storeys", 1)))
     labor_total = sum((ln["labor"]["_amount"] for ln in boq["lines"] if ln.get("labor")), Decimal("0.00"))
     warnings = [f"{r['label']}: {fmt(r['value'])} {r['unit']} is outside the typical range "
-                f"{fmt(r['range'][0])}–{fmt(r['range'][1])}. {r['reason']}" for r in ratios if r["status"] == "warn"]
+                f"{fmt(r['range'][0])}–{fmt(r['range'][1])}. {r['reason']}" + (f" {r['note']}" if r.get("note") else "")
+                for r in ratios if r["status"] == "warn"]
     warnings += [f"{s['label']}. {s['reason']}" for s in scope]
     if exp["warning"]:
         warnings.insert(0, exp["warning"])
