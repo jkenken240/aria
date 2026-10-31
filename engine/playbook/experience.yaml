@@ -1,0 +1,11 @@
+# ARIA experience ladder status per country (see common.yaml "levels").
+# A level counts as passed only when its golden tests and experience tests pass for that country.
+# engine/tests/test_experience_levels.py checks every level claimed here against the real tests.
+label: "Experience status (checked by the test suite)"
+countries:
+  PH: {level: 0}
+  AU: {level: 0}
+  CA: {level: 0}
+  US: {level: 0}
+  AE: {level: 0}
+  IT: {level: 0}

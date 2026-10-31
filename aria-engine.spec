@@ -2,10 +2,11 @@
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 hidden = (collect_submodules("engine") + collect_submodules("brain") + collect_submodules("uvicorn")
-          + ["anthropic", "httpx", "pypdf", "openpyxl", "ezdxf", "dotenv", "multipart", "cryptography"])
+          + ["anthropic", "yaml", "httpx", "pypdf", "openpyxl", "ezdxf", "dotenv", "multipart", "cryptography"])
 hidden = [h for h in hidden if ".tests" not in h]
 datas = [
     ("engine/codes/profiles/*.json", "engine/codes/profiles"),
+    ("engine/playbook/*.yaml", "engine/playbook"),
     ("sample_data/*", "sample_data"),
     ("knowledge/sources.json", "knowledge"),
 ] + collect_data_files("ezdxf")

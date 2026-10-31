@@ -1,0 +1,233 @@
+# ARIA playbook — Philippines (PH)
+# TYPICAL — confirm with your engineer. All prices and rates are SAMPLE — not market rates.
+# This file is data, not code. Ken or an engineer may edit any value. ARIA reads it before every house estimate.
+label: "TYPICAL — confirm with your engineer"
+country: PH
+name: Philippines
+currency: PHP
+units: metric
+hours_per_day: 8
+working_days_per_week: 6
+default_system: rc_frame_masonry
+systems:
+  rc_frame_masonry:
+    name: "RC frame + CHB walls, metal roof on steel trusses"
+    notes:
+      - "Reinforced concrete (RC) frame: footings, columns, tie beams and roof beams."
+      - "Exterior walls 150 mm CHB, interior walls 100 mm CHB, plastered both faces."
+      - "Pre-painted long-span metal roof on light steel trusses and purlins."
+      - "Septic tank where there is no sewer."
+
+defaults:            # used when the user does not say
+  storeys: 1
+  height: 3.0        # floor-to-ceiling, m
+  finish: standard
+  furnished: none
+  kitchen: open
+  sewer_available: false     # most PH lots have no sewer line -> septic tank
+  roof: {type: gable, slope_deg: 30, overhang: 0.6, roofing: "pre-painted long-span metal sheet"}
+  bedrooms_per_floor_area: 25   # if bedrooms not given: floor area / 25 m2, rounded down, at least 1
+  bedrooms_per_toilet: 2        # if toilets not given: 1 toilet and bath per 2 bedrooms, at least 1
+
+rules:
+  grid_max_spacing: 4.0        # m, columns at every grid line crossing
+  column_extra_height: 1.5     # m, footing depth below floor + bearing at roof beam
+  floor_zone: 0.5              # m, extra column height per added storey (floor beam zone)
+  lintels_per_floor_area: 0.01 # m3 of lintels/stiffeners per m2 of floor area
+  lintels_round_up: 0.25       # m3, round lintel volume up to this step
+  bedroom_wall_length: grid    # interior wall per bedroom = one grid bay
+  tb_room: {l: 2.0, w: 2.0}
+  main_door: [1.0, 2.1]
+  service_door: [0.9, 2.1]
+  interior_door: [0.8, 2.1]
+  window_round_up: 0.5         # m2
+  masonry_units_per_area: 12.5 # CHB pcs per m2 (400 x 200 mm face)
+  stairs: {width: 1.0, max_riser: 0.175, tread: 0.25, waist: 0.15}
+  lot_reference_floor_area: 60 # m2: lot prices (electrical, plumbing ...) are for a house up to this size;
+                               # a bigger house uses qty = floor area / 60 lot
+
+tiers:
+  economy:
+    label: Economy
+    includes:
+      - "Floor: 300 x 300 mm ceramic tiles"
+      - "Walls: plain cement plaster, 2 coats latex paint"
+      - "Toilet and bath: wall tiles to 1.5 m"
+      - "Doors: flush doors; windows: aluminium sliding, clear glass"
+      - "Ceiling: fibre-cement board on wood frame"
+      - "Fixtures: basic local brands"
+    window_pct: 12
+    tb_tile_height: 1.5
+    slab_on_grade_t: 0.1
+    suspended_slab_t: 0.1
+    members:
+      footing: {l: 0.9, w: 0.9, t: 0.25}
+      column: {b: 0.25, h: 0.25}
+      tie_beam: {b: 0.2, d: 0.25}
+      roof_beam: {b: 0.2, d: 0.3}
+      floor_beam: {b: 0.25, d: 0.4}
+  standard:
+    label: Standard
+    includes:
+      - "Floor: 600 x 600 mm ceramic tiles"
+      - "Walls: cement plaster with skim coat, 3 coats acrylic paint"
+      - "Toilet and bath: wall tiles to 2.1 m"
+      - "Doors: panel doors; windows: powder-coated aluminium, tinted glass"
+      - "Ceiling: gypsum board on metal furring"
+      - "Fixtures: mid-range brands"
+    window_pct: 14
+    tb_tile_height: 2.1
+    slab_on_grade_t: 0.1
+    suspended_slab_t: 0.125
+    members:
+      footing: {l: 1.0, w: 1.0, t: 0.3}
+      column: {b: 0.3, h: 0.3}
+      tie_beam: {b: 0.25, d: 0.3}
+      roof_beam: {b: 0.25, d: 0.35}
+      floor_beam: {b: 0.25, d: 0.45}
+  premium:
+    label: Premium
+    includes:
+      - "Floor: 600 x 600 mm porcelain tiles"
+      - "Walls: plaster with skim coat, 3 coats premium paint"
+      - "Toilet and bath: full-height wall tiles, glass shower enclosure"
+      - "Doors: solid wood main door; windows: powder-coated aluminium, tempered glass"
+      - "Ceiling: gypsum board with cove lighting"
+      - "Fixtures: premium brands"
+    window_pct: 16
+    tb_tile_height: 3.0
+    slab_on_grade_t: 0.1
+    suspended_slab_t: 0.125
+    members:
+      footing: {l: 1.2, w: 1.2, t: 0.3}
+      column: {b: 0.3, h: 0.3}
+      tie_beam: {b: 0.25, d: 0.3}
+      roof_beam: {b: 0.25, d: 0.4}
+      floor_beam: {b: 0.3, d: 0.45}
+  long_span_extra:          # grid spacing above 3.5 m: add to beam depth and footing size
+    beam_depth_add: 0.05
+    footing_add: 0.1
+
+markups: {general_requirements_pct: 5, overhead_profit_pct: 12, contingency_pct: 10, tax_name: VAT, tax_pct: 12}
+
+fees:                     # final prices, tax included; default = % of construction total (SAMPLE)
+  - {code: permits, label: "Building permit, occupancy permit and other permits", range_pct: [1.0, 3.0], default_pct: 1.5}
+  - {code: design, label: "Architectural and engineering plans (signed and sealed)", range_pct: [4.0, 8.0], default_pct: 6.0}
+  - {code: supervision, label: "Construction supervision", range_pct: [2.0, 5.0], default_pct: 3.0}
+
+furniture:                # final prices, tax included (SAMPLE); lot for the whole house
+  economy: {none: 0, basic: 120000, full: 250000}
+  standard: {none: 0, basic: 200000, full: 420000}
+  premium: {none: 0, basic: 320000, full: 650000}
+
+# BOQ items in the order of work. basis = the engine quantity used. trade: structure / architectural / mepf.
+items:
+  - {code: site_prep, desc: "Site preparation, layout, excavation and backfill", unit: lot, basis: lot, phase: site_prep, trade: structure, required: true,
+     labor: {driver: footprint, rate: 10, crew: {laborer: 4}}}
+  - {code: frame_concrete, desc: "RC frame: footings, columns, tie beams, roof beams (concrete, rebar, formwork)", unit: m3, basis: frame_concrete, phase: structure, trade: structure, required: true,
+     labor: {rate: 0.7, crew: {carpenter: 2, steelman: 2, mason: 1, laborer: 3}}}
+  - {code: suspended_slab, desc: "Suspended floor slab with floor beams (2nd floor)", unit: m3, basis: suspended_floor, phase: structure, trade: structure, storeys_min: 2, required: true,
+     labor: {rate: 1.2, crew: {carpenter: 2, steelman: 2, mason: 1, laborer: 3}}}
+  - {code: stairs, desc: "RC stairs", unit: m3, basis: stairs, phase: structure, trade: structure, storeys_min: 2, required: true,
+     labor: {rate: 0.4, crew: {carpenter: 1, steelman: 1, mason: 1, laborer: 2}}}
+  - {code: slab_on_grade, desc: "Slab on grade with gravel bedding", unit: m3, basis: slab_on_grade, phase: structure, trade: structure, required: true,
+     labor: {rate: 3.0, crew: {mason: 2, laborer: 4}}}
+  - {code: lintels, desc: "Lintels and stiffeners", unit: m3, basis: lintels, phase: structure, trade: structure,
+     labor: {rate: 0.5, crew: {carpenter: 1, mason: 1, laborer: 2}}}
+  - {code: septic_tank, desc: "Septic tank (no sewer)", unit: lot, basis: lot, when: no_sewer, phase: mepf, trade: mepf, required: true,
+     labor: {crew_days: 10, crew: {mason: 2, laborer: 2}}}
+  - {code: sewer_connection, desc: "Sewer connection", unit: lot, basis: lot, when: sewer, phase: mepf, trade: mepf, required: true,
+     labor: {crew_days: 2, crew: {plumber: 1, laborer: 2}}}
+  - {code: chb150, desc: "150 mm CHB exterior walls (net of openings)", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true,
+     labor: {rate: 8, crew: {mason: 1, laborer: 1}}}
+  - {code: chb100, desc: "100 mm CHB interior walls (net of openings)", unit: m2, basis: interior_wall, phase: masonry, trade: architectural,
+     labor: {rate: 10, crew: {mason: 1, laborer: 1}}}
+  - {code: plaster, desc: "Plaster, both faces of walls", unit: m2, basis: plaster, phase: masonry, trade: architectural,
+     labor: {rate: 12, crew: {mason: 1, laborer: 1}}}
+  - {code: trusses, desc: "Steel roof trusses and purlins", unit: m2, basis: roof_area, phase: roofing, trade: structure, required: true,
+     labor: {rate: 15, crew: {welder: 2, laborer: 2}}}
+  - {code: roofing, desc: "Roofing sheets, flashing and gutters", unit: m2, basis: roof_area, phase: roofing, trade: architectural, required: true,
+     labor: {rate: 25, crew: {carpenter: 2, laborer: 2}}}
+  - {code: electrical, desc: "Electrical rough-in and wiring", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf, required: true,
+     labor: {driver: floor_area, rate: 10, crew: {electrician: 1, laborer: 1}}}
+  - {code: plumbing, desc: "Plumbing and sanitary rough-in and fixtures", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf, required: true,
+     labor: {driver: floor_area, rate: 8, crew: {plumber: 1, laborer: 1}}}
+  - {code: ceiling, desc: "Ceiling (interior and eaves soffit)", unit: m2, basis: ceiling, phase: finishes, trade: architectural, required: true,
+     labor: {rate: 10, crew: {carpenter: 2, laborer: 1}}}
+  - {code: floor_tile, desc: "Floor tiles", unit: m2, basis: floor_tile, phase: finishes, trade: architectural, required: true,
+     labor: {rate: 8, crew: {tile_setter: 1, laborer: 1}}}
+  - {code: wall_tile, desc: "Toilet and bath wall tiles", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural,
+     labor: {rate: 6, crew: {tile_setter: 1, laborer: 1}}}
+  - {code: paint, desc: "Painting, walls and ceiling", unit: m2, basis: paint, phase: finishes, trade: architectural, required: true,
+     labor: {rate: 25, crew: {painter: 1, laborer: 1}}}
+  - {code: doors, desc: "Doors with frames and hardware", unit: lot, basis: lot_scaled, phase: fixtures, trade: architectural, required: true,
+     labor: {driver: doors_count, rate: 1, crew: {carpenter: 1, laborer: 1}}}
+  - {code: windows, desc: "Windows", unit: m2, basis: windows, phase: fixtures, trade: architectural, required: true,
+     labor: {rate: 6, crew: {carpenter: 1, laborer: 1}}}
+  - {code: lighting, desc: "Lighting fixtures", unit: lot, basis: lot_scaled, phase: fixtures, trade: mepf,
+     labor: {driver: floor_area, rate: 25, crew: {electrician: 1}}}
+  - {code: kitchen, desc: "Kitchen cabinets and counter", unit: lot, basis: lot, phase: fixtures, trade: architectural, required: true,
+     labor: {crew_days: 4, crew: {carpenter: 2}}}
+  - {code: shower_glass, desc: "Glass shower enclosure", unit: lot, basis: per_toilet, phase: fixtures, trade: architectural,
+     labor: {crew_days: 1, crew: {carpenter: 1, laborer: 1}}}
+  - {code: stair_finish, desc: "Stair finish and railing", unit: lot, basis: lot, phase: fixtures, trade: architectural, storeys_min: 2, required: true,
+     labor: {crew_days: 4, crew: {tile_setter: 1, welder: 1, laborer: 1}}}
+
+labor:
+  rate_basis: daily      # PHP per 8-hour day (SAMPLE — not market rates)
+  rates: {foreman: 1100, carpenter: 850, mason: 850, steelman: 850, welder: 950, tile_setter: 900, painter: 800,
+          electrician: 950, plumber: 950, laborer: 600}
+  item_share_range_pct: [2, 45]     # labor share of one item; outside = warning
+
+schedule:
+  crews: {site_prep: 1, structure: 1, masonry: 2, roofing: 1, mepf: 1, finishes: 2, fixtures: 1}
+  fixed_days: {mobilization: 3, turnover: 3}   # working days (cost is in General requirements)
+  permits_calendar_days: [30, 60]              # before site work starts, not in the construction time
+
+rebar_kg_per_m3: {footings: 85, columns: 180, tie_beams: 140, roof_beams: 150, floor_beams: 150,
+                  suspended_slab: 90, stairs: 110, slab_on_grade: 50, lintels: 100}
+
+materials:   # typical PH estimating factors (editable)
+  - {name: "Cement (40 kg bags), concrete Class A", unit: bag, factor: 9.0, basis: concrete_total, round: up}
+  - {name: "Sand for concrete", unit: m3, factor: 0.5, basis: concrete_total}
+  - {name: "Gravel (3/4 in) for concrete", unit: m3, factor: 1.0, basis: concrete_total}
+  - {name: "Reinforcing steel bars", unit: kg, factor: 1.0, basis: rebar}
+  - {name: "CHB 150 mm", unit: pcs, factor: 1.0, basis: chb_exterior_pcs}
+  - {name: "CHB 100 mm", unit: pcs, factor: 1.0, basis: chb_interior_pcs}
+  - {name: "Cement (40 kg bags), CHB mortar and core fill", unit: bag, terms: [[exterior_wall, 1.27], [interior_wall, 0.792]], round: up}
+  - {name: "Sand for CHB mortar", unit: m3, terms: [[exterior_wall, 0.0696], [interior_wall, 0.0435]]}
+  - {name: "Cement (40 kg bags), plaster 16 mm", unit: bag, factor: 0.24, basis: plaster, round: up}
+  - {name: "Sand for plaster", unit: m3, factor: 0.016, basis: plaster}
+
+ratios:      # benchmark ranges (TYPICAL, editable). Outside = visible warning.
+  cost_per_floor_area: {economy: [18000, 38000], standard: [28000, 55000], premium: [42000, 85000]}   # PHP per m2 (construction total)
+  concrete_per_floor_area: [0.25, 0.60]      # m3 per m2
+  walls_per_floor: [1.2, 3.2]                # m2 of wall (net) per m2 of floor
+  formwork_per_concrete: [4.0, 12.0]         # m2 per m3 of frame concrete
+  labor_share_pct: [8, 40]
+  trade_share_pct: {structure: [20, 45], architectural: [30, 62], mepf: [10, 30]}
+  rebar_kg_per_m3: {footings: [60, 120], columns: [120, 250], tie_beams: [90, 200], roof_beams: [90, 200],
+                    floor_beams: [100, 220], suspended_slab: [60, 130], stairs: [70, 150], slab_on_grade: [20, 80], lintels: [60, 150]}
+
+# Code checks: a check runs ONLY when ARIA finds the quoted words in its library; then it cites document + section/page.
+code_checks:
+  - {id: room_area, label: "Minimum habitable room area", metric: min_bedroom_area, op: ">=", value: 6.00, unit: m2,
+     query: "rooms human habitations least dimension", quotes: ["Rooms for Human Habitations", "6.00 sq. meters", "least dimension of 2.00 meters"]}
+  - {id: room_least_dim, label: "Least dimension of a habitable room", metric: min_bedroom_dim, op: ">=", value: 2.00, unit: m,
+     query: "rooms human habitations least dimension", quotes: ["Rooms for Human Habitations", "least dimension of 2.00 meters"]}
+  - {id: tb_area, label: "Minimum toilet and bath area", metric: tb_area, op: ">=", value: 1.20, unit: m2,
+     query: "bath and toilet least dimension", quotes: ["Bath and toilet", "1.20 sq. meters"]}
+  - {id: tb_least_dim, label: "Least dimension of toilet and bath", metric: tb_least_dim, op: ">=", value: 0.90, unit: m,
+     query: "bath and toilet least dimension", quotes: ["Bath and toilet", "least dimension of 900 millimeters"]}
+  - {id: ceiling_height, label: "Minimum ceiling height (habitable rooms, natural ventilation)", metric: height, op: ">=", value: 2.70, unit: m,
+     query: "ceiling heights natural ventilation", quotes: ["natural ventilation shall have ceiling heights not less than 2.70 meters"]}
+  - {id: window_area, label: "Window area at least 10% of floor area", metric: window_ratio_pct, op: ">=", value: 10, unit: "%",
+     query: "window openings ten percent floor area", quotes: ["Window Openings", "at least ten percent of the floor area"]}
+  - {id: septic, label: "Septic tank required when there is no sewer", metric: septic_ok, op: "==", value: 1, unit: "",
+     query: "septic tanks community sewer not available", quotes: ["Where community sewer system is not available", "individual septic tanks"]}
+
+risks:
+  - "Soil not tested: footing sizes assume firm soil. Get a soil test before the structural design."
+  - "Member sizes are typical, not designed. A licensed civil engineer must design the structure."
+  - "Prices are SAMPLE values and change often. Get supplier quotes before you sign a contract."
+  - "PH is in a high wind and earthquake zone: roof anchorage and column ties need the engineer's design."

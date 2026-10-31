@@ -1,0 +1,148 @@
+{
+  "_note": "Golden house test for Stage 2. Inputs are fixed assumptions (already confirmed). Rounding: quantities 3 decimals, money 2 decimals, ROUND_HALF_UP, round each money line then sum. Prices are SAMPLE premium rates, not market rates.",
+  "id": "GH-01",
+  "input": {
+    "country": "PH",
+    "building_type": "bungalow",
+    "finish": "premium",
+    "furnished": "full",
+    "length_m": 7.0,
+    "width_m": 7.0,
+    "height_m": 3.0,
+    "roof": {
+      "type": "gable",
+      "slope_deg": 30,
+      "overhang_m": 0.6
+    },
+    "grid": {
+      "columns": 9,
+      "spacing_m": 3.5,
+      "beam_lines": 6,
+      "beam_line_length_m": 7.0
+    },
+    "footing": {
+      "count": 9,
+      "l_m": 1.2,
+      "w_m": 1.2,
+      "t_m": 0.3
+    },
+    "column": {
+      "count": 9,
+      "b_m": 0.3,
+      "h_m": 0.3,
+      "height_m": 4.5
+    },
+    "tie_beam": {
+      "total_length_m": 42.0,
+      "b_m": 0.25,
+      "d_m": 0.3
+    },
+    "roof_beam": {
+      "total_length_m": 42.0,
+      "b_m": 0.25,
+      "d_m": 0.4
+    },
+    "slab_on_grade_t_m": 0.1,
+    "lintels_m3": 0.5,
+    "exterior_wall": {
+      "perimeter_m": 28.0,
+      "openings_m2": 11.99
+    },
+    "interior_wall": {
+      "length_m": 11.0,
+      "openings_m2": 5.04
+    },
+    "openings": {
+      "windows_m2": 8.0,
+      "main_door": [
+        1.0,
+        2.1
+      ],
+      "service_door": [
+        0.9,
+        2.1
+      ],
+      "interior_doors": {
+        "count": 3,
+        "size": [
+          0.8,
+          2.1
+        ]
+      }
+    },
+    "tb_room": {
+      "l_m": 2.0,
+      "w_m": 2.0,
+      "tile_height_m": 3.0,
+      "door_m2": 1.68
+    },
+    "sewer_available": false,
+    "markups": {
+      "general_requirements_pct": 5,
+      "overhead_profit_pct": 12,
+      "contingency_pct": 10,
+      "vat_pct": 12
+    },
+    "prices_php": {
+      "site_prep_lot": 60000,
+      "frame_concrete_m3": 24000,
+      "slab_on_grade_m3": 14000,
+      "lintels_m3": 24000,
+      "septic_tank_lot": 85000,
+      "chb150_m2": 1300,
+      "chb100_m2": 1000,
+      "plaster_m2": 450,
+      "trusses_m2": 1800,
+      "roofing_m2": 1400,
+      "ceiling_m2": 1200,
+      "floor_tile_m2": 2200,
+      "wall_tile_m2": 2000,
+      "paint_m2": 280,
+      "doors_lot": 95000,
+      "windows_m2": 9000,
+      "electrical_lot": 90000,
+      "lighting_lot": 60000,
+      "plumbing_lot": 150000,
+      "kitchen_lot": 180000,
+      "shower_glass_lot": 25000
+    }
+  },
+  "expected_quantities": {
+    "footings_m3": 3.888,
+    "columns_m3": 3.645,
+    "tie_beams_m3": 3.15,
+    "roof_beams_m3": 4.2,
+    "frame_concrete_m3": 14.883,
+    "slab_on_grade_m3": 4.9,
+    "exterior_wall_m2": 72.01,
+    "interior_wall_m2": 27.96,
+    "plaster_m2": 199.94,
+    "chb_exterior_pcs": 901,
+    "chb_interior_pcs": 350,
+    "roof_plan_m2": 67.24,
+    "roof_area_m2": 77.642,
+    "eaves_m2": 18.24,
+    "ceiling_m2": 67.24,
+    "floor_tile_m2": 49.0,
+    "tb_wall_tile_m2": 22.32,
+    "paint_m2": 267.18,
+    "window_ratio_pct": 16.327
+  },
+  "expected_code_checks": {
+    "ceiling_height_3.0m": "PASS (if rule in library)",
+    "window_area_16.3pct_vs_10pct": "PASS (if rule in library)",
+    "septic_tank": "required (no sewer)"
+  },
+  "expected_cost_php": {
+    "pricing_rule": "roof trusses and roofing use roof_area_m2; ceiling uses ceiling_m2; paint uses paint_m2; windows use windows_m2; lot items qty 1",
+    "direct_cost": 2022730.8,
+    "general_requirements": 101136.54,
+    "subtotal_after_gr": 2123867.34,
+    "overhead_profit": 254864.08,
+    "subtotal_after_ohp": 2378731.42,
+    "contingency": 237873.14,
+    "subtotal_before_vat": 2616604.56,
+    "vat": 313992.55,
+    "construction_total": 2930597.11
+  }
+}

@@ -1,0 +1,167 @@
+"""Lessons log: corrections from Ken or an engineer, saved and applied to the next similar estimate.
+
+A lesson is saved in <data folder>/lessons/lessons.json (user data, on E: for the installed app, never on GitHub).
+Kinds:
+  assumption  {path: "footing.l", value: 1.5}            -> replaces the typical value
+  price       {code: "chb150", unit_price: 1400}         -> replaces the SAMPLE price of one item
+  playbook    {path: "labor.rates.mason", value: 900}    -> replaces one playbook value (rate, factor, range)
+  add_item    {item: {code, desc, unit, unit_price, qty, phase, trade}}  -> adds a missing scope item
+  remove_item {code: "shower_glass"}                     -> leaves an item out
+Each lesson has: id, country, building_type (bungalow / two_storey / any), finish (or any), reason, enabled.
+The answer shows "Applied lesson: <reason>" for every lesson used.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import threading
+import uuid
+from pathlib import Path
+
+from ..calcs.common import ARIAError, to_decimal
+from ..codes.profiles import normalize_country
+from ..paths import data_dir
+
+KINDS = ("assumption", "price", "playbook", "add_item", "remove_item")
+BTYPES = ("bungalow", "two_storey", "any")
+_lock = threading.RLock()
+
+
+def path() -> Path:
+    d = data_dir() / "lessons"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / "lessons.json"
+
+
+def all_lessons() -> list[dict]:
+    p = path()
+    if not p.is_file():
+        return []
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except ValueError:
+        raise ARIAError(f"the lessons file is damaged: {p}")
+    return data.get("lessons", [])
+
+
+def _save(items: list[dict]):
+    p = path()
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"lessons": items}, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(p)
+
+
+def validate(ls: dict) -> dict:
+    ls = dict(ls)
+    kind = ls.get("kind")
+    if kind not in KINDS:
+        raise ARIAError(f"lesson kind must be one of: {', '.join(KINDS)}")
+    ls["country"] = normalize_country(ls.get("country"))
+    bt = ls.get("building_type") or "any"
+    if bt not in BTYPES:
+        raise ARIAError(f"building_type must be one of: {', '.join(BTYPES)}")
+    ls["building_type"] = bt
+    ls["finish"] = (ls.get("finish") or "any").lower()
+    if ls["finish"] not in ("any", "economy", "standard", "premium"):
+        raise ARIAError("finish must be any, economy, standard or premium")
+    reason = str(ls.get("reason") or "").strip()
+    if not reason:
+        raise ARIAError("a lesson needs a reason (why the correction is right)")
+    ls["reason"] = reason[:300]
+    if kind in ("assumption", "playbook"):
+        if not ls.get("path") or "value" not in ls:
+            raise ARIAError("an assumption or playbook lesson needs a path and a value")
+        if kind == "playbook" and str(ls["path"]).split(".")[0] in ("country", "code_checks"):
+            raise ARIAError("lessons cannot change the country or the code-check quotes")
+    elif kind == "price":
+        if not ls.get("code"):
+            raise ARIAError("a price lesson needs the item code")
+        v = to_decimal(ls.get("unit_price"), "unit_price")
+        if v < 0:
+            raise ARIAError("unit price must not be negative")
+        ls["unit_price"] = str(v)
+    elif kind == "add_item":
+        it = ls.get("item") or {}
+        for k in ("code", "desc", "unit", "unit_price"):
+            if not it.get(k) and it.get(k) != 0:
+                raise ARIAError(f"an added item needs '{k}'")
+        it.setdefault("qty", 1)
+        it.setdefault("phase", "fixtures")
+        it.setdefault("trade", "architectural")
+        if it["trade"] not in ("structure", "architectural", "mepf"):
+            raise ARIAError("trade must be structure, architectural or mepf")
+        to_decimal(it["unit_price"], "unit_price")
+        to_decimal(it["qty"], "qty")
+        ls["item"] = it
+    elif kind == "remove_item" and not ls.get("code"):
+        raise ARIAError("a remove_item lesson needs the item code")
+    ls["enabled"] = bool(ls.get("enabled", True))
+    return ls
+
+
+def add(ls: dict) -> dict:
+    ls = validate(ls)
+    ls["id"] = uuid.uuid4().hex[:10]
+    ls["created"] = dt.datetime.now().isoformat(timespec="seconds")
+    with _lock:
+        items = all_lessons()
+        items.append(ls)
+        _save(items)
+    return ls
+
+
+def update(lid: str, changes: dict) -> dict:
+    with _lock:
+        items = all_lessons()
+        for i, ls in enumerate(items):
+            if ls["id"] == lid:
+                new = validate({**ls, **changes})
+                new["id"], new["created"] = ls["id"], ls["created"]
+                new["updated"] = dt.datetime.now().isoformat(timespec="seconds")
+                items[i] = new
+                _save(items)
+                return new
+    raise ARIAError(f"lesson not found: {lid}")
+
+
+def delete(lid: str) -> bool:
+    with _lock:
+        items = all_lessons()
+        keep = [x for x in items if x["id"] != lid]
+        _save(keep)
+    return len(keep) < len(items)
+
+
+def matching(country: str, building_type: str, finish: str) -> list[dict]:
+    """Enabled lessons for this country, building type and finish level (newest last, so it wins)."""
+    cc = normalize_country(country)
+    return [x for x in all_lessons() if x.get("enabled", True) and x["country"] == cc
+            and x["building_type"] in (building_type, "any") and x.get("finish", "any") in (finish, "any")]
+
+
+def describe(ls: dict) -> str:
+    k = ls["kind"]
+    if k in ("assumption", "playbook"):
+        what = f"{ls['path']} = {ls['value']}"
+    elif k == "price":
+        what = f"price of {ls['code']} = {ls['unit_price']}"
+    elif k == "add_item":
+        what = f"added item '{ls['item']['desc']}'"
+    else:
+        what = f"left out item '{ls['code']}'"
+    return f"Applied lesson: {ls['reason']} ({what})"
+
+
+def set_path(d: dict, dotted: str, value):
+    cur = d
+    parts = dotted.split(".")
+    for p in parts[:-1]:
+        if not isinstance(cur, dict) or p not in cur:
+            raise ARIAError(f"playbook has no '{dotted}'")
+        cur = cur[p]
+    if not isinstance(cur, dict) or parts[-1] not in cur:
+        raise ARIAError(f"playbook has no '{dotted}'")
+    cur[parts[-1]] = value
+
+
+__all__ = ["add", "update", "delete", "all_lessons", "matching", "describe", "validate", "set_path", "KINDS"]

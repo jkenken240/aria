@@ -1,0 +1,116 @@
+# ARIA playbook — shared data for all countries.
+# TYPICAL — confirm with your engineer.
+label: "TYPICAL — confirm with your engineer"
+
+# The real order of work on site. Every BOQ item belongs to one phase.
+phases:
+  - {id: permits, name: "Permits and plans"}
+  - {id: mobilization, name: "Mobilization"}
+  - {id: site_prep, name: "Site preparation"}
+  - {id: structure, name: "Structure"}
+  - {id: masonry, name: "Walls (masonry or framing)"}
+  - {id: roofing, name: "Roofing"}
+  - {id: mepf, name: "MEPF rough-in (electrical, plumbing, sanitary, mechanical)"}
+  - {id: finishes, name: "Finishes"}
+  - {id: fixtures, name: "Doors, windows and fixtures"}
+  - {id: furnishing, name: "Furnishing"}
+  - {id: turnover, name: "Clean-up and turnover"}
+
+trades:
+  structure: "Structure (civil works)"
+  architectural: "Architectural (walls, roof cover, finishes, fixtures)"
+  mepf: "MEPF (electrical, plumbing, sanitary, mechanical)"
+
+finish_levels:
+  economy: "Economy: basic, durable materials; local brands; small windows; partial wall tiles."
+  standard: "Standard: mid-range materials and brands; the usual choice for a family house."
+  premium: "Premium: high-end materials and brands; bigger windows; full-height tiles; better fixtures."
+
+furnished_levels:
+  none: "Not furnished: no loose furniture or appliances."
+  basic: "Basic: beds, sofa, dining set, basic appliances."
+  full: "Full: all rooms furnished, curtains, appliances, decor."
+
+# Work breakdown templates. The house templates are estimated by the engine; the others are scope lists only
+# (an engineer's checklist), estimated in a later level.
+templates:
+  bungalow:
+    name: "Residential bungalow (1 storey)"
+    estimator: house
+    storeys: 1
+    level: 1
+    scope:
+      permits: ["Building permit and plans", "Occupancy permit"]
+      mobilization: ["Temporary facilities, water and power", "Site office and storage", "Safety signs and barriers"]
+      site_prep: ["Clearing and layout", "Excavation for footings", "Backfill and compaction"]
+      structure: ["Footings", "Columns", "Ground beams / tie beams", "Roof beams", "Slab on grade", "Lintels"]
+      masonry: ["Exterior walls", "Interior walls", "Plaster or wall lining"]
+      roofing: ["Roof framing", "Roof cover, flashing and gutters"]
+      mepf: ["Electrical rough-in", "Plumbing and sanitary rough-in", "Septic tank or sewer connection"]
+      finishes: ["Ceiling", "Floor finish", "Wall tiles in toilet and bath", "Painting"]
+      fixtures: ["Doors", "Windows", "Lighting", "Kitchen", "Bathroom fixtures"]
+      furnishing: ["Furniture package (if furnished)"]
+      turnover: ["Clean-up", "Punch list and repairs", "Turnover and as-built documents"]
+  two_storey:
+    name: "Two-storey house"
+    estimator: house
+    storeys: 2
+    level: 2
+    scope:
+      permits: ["Building permit and plans", "Occupancy permit"]
+      mobilization: ["Temporary facilities, water and power", "Scaffolding", "Safety signs and barriers"]
+      site_prep: ["Clearing and layout", "Excavation for footings", "Backfill and compaction"]
+      structure: ["Footings", "Columns (2 storeys)", "Ground beams / tie beams", "2nd floor beams and suspended slab (or floor framing)", "Stairs", "Roof beams", "Slab on grade"]
+      masonry: ["Exterior walls, both floors", "Interior walls, both floors", "Plaster or wall lining"]
+      roofing: ["Roof framing", "Roof cover, flashing and gutters"]
+      mepf: ["Electrical rough-in", "Plumbing and sanitary rough-in (2 floors)", "Septic tank or sewer connection"]
+      finishes: ["Ceilings, both floors", "Floor finish, both floors", "Wall tiles in toilets and baths", "Painting"]
+      fixtures: ["Doors", "Windows", "Stair finish and railing", "Lighting", "Kitchen", "Bathroom fixtures"]
+      furnishing: ["Furniture package (if furnished)"]
+      turnover: ["Clean-up", "Punch list and repairs", "Turnover and as-built documents"]
+  subdivision_road:
+    name: "Subdivision road (scope only)"
+    estimator: none
+    level: 5
+    scope:
+      permits: ["Development permit", "Road and drainage plans"]
+      mobilization: ["Mobilization of equipment", "Traffic management"]
+      site_prep: ["Clearing and grubbing", "Cut and fill (earthworks)", "Subgrade preparation"]
+      structure: ["Aggregate base course", "Concrete or asphalt pavement", "Curb and gutter"]
+      mepf: ["Street lighting", "Water line and power ducts"]
+      finishes: ["Sidewalks", "Road markings and signs"]
+      turnover: ["Testing (compaction, cores)", "As-built survey", "Turnover to the owners' association / LGU"]
+  drainage_line:
+    name: "Drainage line (scope only)"
+    estimator: none
+    level: 5
+    scope:
+      permits: ["Drainage plan approval"]
+      mobilization: ["Equipment and dewatering pumps"]
+      site_prep: ["Layout and survey", "Trench excavation", "Shoring where deeper than the safe limit"]
+      structure: ["Pipe bedding", "Pipes (RCP / PVC)", "Manholes and catch basins", "Backfill and compaction"]
+      finishes: ["Pavement restoration"]
+      turnover: ["Pipe and leak test", "CCTV or visual inspection", "As-built drawings"]
+  perimeter_fence:
+    name: "Perimeter fence (scope only)"
+    estimator: none
+    level: 3
+    scope:
+      permits: ["Fencing permit"]
+      site_prep: ["Layout on the property line", "Excavation for footings"]
+      structure: ["Footings", "Columns / posts", "Tie beam / grade beam"]
+      masonry: ["CHB or block wall panels", "Plaster both faces"]
+      fixtures: ["Gate"]
+      finishes: ["Painting"]
+      turnover: ["Clean-up"]
+
+# Experience ladder. ARIA must pass a level in all six countries before the next level is allowed.
+# "passed" lists the golden test ids (test_cases/golden_house*.json) and experience tests that prove the level.
+# The test suite checks that every country marked passed really has passing tests.
+levels:
+  - {level: 1, name: "1-storey house", template: bungalow}
+  - {level: 2, name: "2-storey house with stairs and suspended floor", template: two_storey}
+  - {level: 3, name: "Duplex / row house", template: null}
+  - {level: 4, name: "Small commercial building", template: null}
+  - {level: 5, name: "Subdivision road and drainage package", template: null}
+  - {level: 6, name: "Mid-rise building", template: null}
