@@ -205,7 +205,7 @@ labor:
   rate_basis: hourly       # AUD per hour (SAMPLE — not market rates); daily = hourly × 7.6
   rates: {supervisor: 75, carpenter: 60, bricklayer: 62, concreter: 58, steel_fixer: 58, roofer: 58, plasterer: 58,
           painter: 52, tiler: 58, electrician: 70, plumber: 72, ac_technician: 70, operator: 65, laborer: 42}
-  item_share_range_pct: [5, 65]
+  item_share_range_pct: [2, 65]
 
 schedule:
   crews: {site_prep: 1, structure: 1, masonry: 2, roofing: 1, mepf: 3, finishes: 2, fixtures: 2}

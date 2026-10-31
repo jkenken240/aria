@@ -2920,13 +2920,13 @@
     },
     {
      "label": "frame_concrete: crew-days",
-     "expr": "round3(50.944 ÷ 1.8)",
-     "value": "28.302"
+     "expr": "round3(50.944 ÷ 2.5)",
+     "value": "20.378"
     },
     {
      "label": "frame_concrete: labor",
-     "expr": "round2(28.302 × (2 × 180 + 2 × 180 + 1 × 180 + 3 × 110))",
-     "value": "34811.46"
+     "expr": "round2(20.378 × (2 × 180 + 2 × 180 + 1 × 180 + 3 × 110))",
+     "value": "25064.94"
     },
     {
      "label": "slab_on_grade: amount",
@@ -2950,13 +2950,13 @@
     },
     {
      "label": "roof_slab: crew-days",
-     "expr": "round3(28.8 ÷ 2)",
-     "value": "14.4"
+     "expr": "round3(28.8 ÷ 2.5)",
+     "value": "11.52"
     },
     {
      "label": "roof_slab: labor",
-     "expr": "round2(14.4 × (2 × 180 + 2 × 180 + 1 × 180 + 3 × 110))",
-     "value": "17712"
+     "expr": "round2(11.52 × (2 × 180 + 2 × 180 + 1 × 180 + 3 × 110))",
+     "value": "14169.6"
     },
     {
      "label": "lintels: amount",
@@ -2965,13 +2965,13 @@
     },
     {
      "label": "lintels: crew-days",
-     "expr": "round3(1.75 ÷ 1)",
-     "value": "1.75"
+     "expr": "round3(1.75 ÷ 1.3)",
+     "value": "1.346"
     },
     {
      "label": "lintels: labor",
-     "expr": "round2(1.75 × (1 × 180 + 1 × 180 + 2 × 110))",
-     "value": "1015"
+     "expr": "round2(1.346 × (1 × 180 + 1 × 180 + 2 × 110))",
+     "value": "780.68"
     },
     {
      "label": "block200: amount",
@@ -2995,13 +2995,13 @@
     },
     {
      "label": "block100: crew-days",
-     "expr": "round3(81.17 ÷ 12)",
-     "value": "6.764"
+     "expr": "round3(81.17 ÷ 15)",
+     "value": "5.411"
     },
     {
      "label": "block100: labor",
-     "expr": "round2(6.764 × (1 × 180 + 1 × 110))",
-     "value": "1961.56"
+     "expr": "round2(5.411 × (1 × 180 + 1 × 110))",
+     "value": "1569.19"
     },
     {
      "label": "parapet: amount",
@@ -3025,13 +3025,13 @@
     },
     {
      "label": "plaster: crew-days",
-     "expr": "round3(521 ÷ 22)",
-     "value": "23.682"
+     "expr": "round3(521 ÷ 28)",
+     "value": "18.607"
     },
     {
      "label": "plaster: labor",
-     "expr": "round2(23.682 × (1 × 180 + 1 × 110))",
-     "value": "6867.78"
+     "expr": "round2(18.607 × (1 × 180 + 1 × 110))",
+     "value": "5396.03"
     },
     {
      "label": "waterproofing: amount",
@@ -3145,13 +3145,13 @@
     },
     {
      "label": "ceiling: crew-days",
-     "expr": "round3(144 ÷ 15)",
-     "value": "9.6"
+     "expr": "round3(144 ÷ 20)",
+     "value": "7.2"
     },
     {
      "label": "ceiling: labor",
-     "expr": "round2(9.6 × (2 × 180 + 1 × 110))",
-     "value": "4512"
+     "expr": "round2(7.2 × (2 × 180 + 1 × 110))",
+     "value": "3384"
     },
     {
      "label": "floor_tile: amount",
@@ -3175,13 +3175,13 @@
     },
     {
      "label": "wall_tile: crew-days",
-     "expr": "round3(59.13 ÷ 8)",
-     "value": "7.391"
+     "expr": "round3(59.13 ÷ 10)",
+     "value": "5.913"
     },
     {
      "label": "wall_tile: labor",
-     "expr": "round2(7.391 × (1 × 190 + 1 × 110))",
-     "value": "2217.3"
+     "expr": "round2(5.913 × (1 × 190 + 1 × 110))",
+     "value": "1773.9"
     },
     {
      "label": "paint: amount",
@@ -3190,13 +3190,13 @@
     },
     {
      "label": "paint: crew-days",
-     "expr": "round3(665 ÷ 40)",
-     "value": "16.625"
+     "expr": "round3(665 ÷ 50)",
+     "value": "13.3"
     },
     {
      "label": "paint: labor",
-     "expr": "round2(16.625 × (1 × 160 + 1 × 110))",
-     "value": "4488.75"
+     "expr": "round2(13.3 × (1 × 160 + 1 × 110))",
+     "value": "3591"
     },
     {
      "label": "doors: lot quantity",
@@ -3340,13 +3340,13 @@
     },
     {
      "label": "Labor total",
-     "expr": "5280 + 34811.46 + 4320 + 17712 + 1015 + 3808.57 + 1961.56 + 2320 + 6867.78 + 1692 + 696 + 3720 + 4464 + 4752 + 840 + 4512 + 4320 + 2217.3 + 4488.75 + 1740 + 634.52 + 960 + 1440",
-     "value": "114572.94"
+     "expr": "5280 + 25064.94 + 4320 + 14169.6 + 780.68 + 3808.57 + 1569.19 + 2320 + 5396.03 + 1692 + 696 + 3720 + 4464 + 4752 + 840 + 3384 + 4320 + 1773.9 + 3591 + 1740 + 634.52 + 960 + 1440",
+     "value": "96716.43"
     },
     {
      "label": "Materials total",
-     "expr": "414137.45 − 114572.94",
-     "value": "299564.51"
+     "expr": "414137.45 − 96716.43",
+     "value": "317421.02"
     },
     {
      "label": "Working days, site_prep",
@@ -3355,13 +3355,13 @@
     },
     {
      "label": "Working days, structure",
-     "expr": "ceil(49.852 ÷ 1)",
-     "value": "50"
+     "expr": "ceil(38.644 ÷ 1)",
+     "value": "39"
     },
     {
      "label": "Working days, masonry",
-     "expr": "ceil(51.579 ÷ 2)",
-     "value": "26"
+     "expr": "ceil(45.151 ÷ 2)",
+     "value": "23"
     },
     {
      "label": "Working days, roofing",
@@ -3375,8 +3375,8 @@
     },
     {
      "label": "Working days, finishes",
-     "expr": "ceil(48.016 ÷ 2)",
-     "value": "25"
+     "expr": "ceil(40.813 ÷ 2)",
+     "value": "21"
     },
     {
      "label": "Working days, fixtures",
@@ -3385,13 +3385,13 @@
     },
     {
      "label": "Working days, total",
-     "expr": "168",
-     "value": "168"
+     "expr": "150",
+     "value": "150"
     },
     {
      "label": "Calendar days",
-     "expr": "ceil(168 × 7 ÷ 6)",
-     "value": "196"
+     "expr": "ceil(150 × 7 ÷ 6)",
+     "value": "175"
     },
     {
      "label": "Window ratio %",
@@ -3447,24 +3447,24 @@
    },
    "expected_labor": {
     "site_prep": 5280.0,
-    "frame_concrete": 34811.46,
+    "frame_concrete": 25064.94,
     "slab_on_grade": 4320.0,
-    "roof_slab": 17712.0,
-    "lintels": 1015.0,
+    "roof_slab": 14169.6,
+    "lintels": 780.68,
     "block200": 3808.57,
-    "block100": 1961.56,
+    "block100": 1569.19,
     "parapet": 2320.0,
-    "plaster": 6867.78,
+    "plaster": 5396.03,
     "waterproofing": 1692.0,
     "roof_insulation": 696.0,
     "electrical": 3720.0,
     "plumbing": 4464.0,
     "ac": 4752.0,
     "sewer_connection": 840.0,
-    "ceiling": 4512.0,
+    "ceiling": 3384.0,
     "floor_tile": 4320.0,
-    "wall_tile": 2217.3,
-    "paint": 4488.75,
+    "wall_tile": 1773.9,
+    "paint": 3591.0,
     "doors": 1740.0,
     "windows": 634.52,
     "lighting": 960.0,
@@ -3483,11 +3483,11 @@
     "fees_total": 54870.29,
     "furniture": 90000.0,
     "project_total": 722452.26,
-    "labor_total": 114572.94
+    "labor_total": 96716.43
    },
    "expected_schedule": {
-    "working_days": 168,
-    "calendar_days": 196
+    "working_days": 150,
+    "calendar_days": 175
    }
   },
   {
@@ -3889,13 +3889,13 @@
     },
     {
      "label": "block_ext: crew-days",
-     "expr": "round3(88.91 ÷ 20)",
-     "value": "4.446"
+     "expr": "round3(88.91 ÷ 12)",
+     "value": "7.409"
     },
     {
      "label": "block_ext: labor",
-     "expr": "round2(4.446 × (1 × 240 + 1 × 192))",
-     "value": "1920.67"
+     "expr": "round2(7.409 × (1 × 240 + 1 × 192))",
+     "value": "3200.69"
     },
     {
      "label": "block_int: amount",
@@ -3904,13 +3904,13 @@
     },
     {
      "label": "block_int: crew-days",
-     "expr": "round3(24.298 ÷ 12)",
-     "value": "2.025"
+     "expr": "round3(24.298 ÷ 20)",
+     "value": "1.215"
     },
     {
      "label": "block_int: labor",
-     "expr": "round2(2.025 × (1 × 240 + 1 × 192))",
-     "value": "874.8"
+     "expr": "round2(1.215 × (1 × 240 + 1 × 192))",
+     "value": "524.88"
     },
     {
      "label": "plaster: amount",
@@ -4249,13 +4249,13 @@
     },
     {
      "label": "Labor total",
-     "expr": "3840.19 + 20961.41 + 2879.71 + 448.22 + 1920.67 + 874.8 + 1665.9 + 3888.11 + 7085.57 + 2834.5 + 4480 + 5600 + 5600 + 896 + 2052.16 + 2880.14 + 302.4 + 964.99 + 600 + 1080 + 853.25 + 960",
-     "value": "72668.02"
+     "expr": "3840.19 + 20961.41 + 2879.71 + 448.22 + 3200.69 + 524.88 + 1665.9 + 3888.11 + 7085.57 + 2834.5 + 4480 + 5600 + 5600 + 896 + 2052.16 + 2880.14 + 302.4 + 964.99 + 600 + 1080 + 853.25 + 960",
+     "value": "73598.12"
     },
     {
      "label": "Materials total",
-     "expr": "206525.36 − 72668.02",
-     "value": "133857.34"
+     "expr": "206525.36 − 73598.12",
+     "value": "132927.24"
     },
     {
      "label": "Working days, site_prep",
@@ -4269,8 +4269,8 @@
     },
     {
      "label": "Working days, masonry",
-     "expr": "ceil(16.327 ÷ 2)",
-     "value": "9"
+     "expr": "ceil(18.48 ÷ 2)",
+     "value": "10"
     },
     {
      "label": "Working days, roofing",
@@ -4294,13 +4294,13 @@
     },
     {
      "label": "Working days, total",
-     "expr": "107",
-     "value": "107"
+     "expr": "108",
+     "value": "108"
     },
     {
      "label": "Calendar days",
-     "expr": "ceil(107 × 7 ÷ 5)",
-     "value": "150"
+     "expr": "ceil(108 × 7 ÷ 5)",
+     "value": "152"
     },
     {
      "label": "Window ratio %",
@@ -4356,8 +4356,8 @@
     "frame_concrete": 20961.41,
     "ground_floor": 2879.71,
     "lintels": 448.22,
-    "block_ext": 1920.67,
-    "block_int": 874.8,
+    "block_ext": 3200.69,
+    "block_int": 524.88,
     "plaster": 1665.9,
     "etics": 3888.11,
     "roof_structure": 7085.57,
@@ -4388,11 +4388,11 @@
     "fees_total": 42244.86,
     "furniture": 0.0,
     "project_total": 343993.9,
-    "labor_total": 72668.02
+    "labor_total": 73598.12
    },
    "expected_schedule": {
-    "working_days": 107,
-    "calendar_days": 150
+    "working_days": 108,
+    "calendar_days": 152
    }
   },
   {
@@ -8571,13 +8571,13 @@
     },
     {
      "label": "frame_concrete: crew-days",
-     "expr": "round3(69.568 ÷ 1.8)",
-     "value": "38.649"
+     "expr": "round3(69.568 ÷ 2.5)",
+     "value": "27.827"
     },
     {
      "label": "frame_concrete: labor",
-     "expr": "round2(38.649 × (2 × 180 + 2 × 180 + 1 × 180 + 3 × 110))",
-     "value": "47538.27"
+     "expr": "round2(27.827 × (2 × 180 + 2 × 180 + 1 × 180 + 3 × 110))",
+     "value": "34227.21"
     },
     {
      "label": "suspended_slab: amount",
@@ -8586,13 +8586,13 @@
     },
     {
      "label": "suspended_slab: crew-days",
-     "expr": "round3(43.992 ÷ 2)",
-     "value": "21.996"
+     "expr": "round3(43.992 ÷ 2.5)",
+     "value": "17.597"
     },
     {
      "label": "suspended_slab: labor",
-     "expr": "round2(21.996 × (2 × 180 + 2 × 180 + 1 × 180 + 3 × 110))",
-     "value": "27055.08"
+     "expr": "round2(17.597 × (2 × 180 + 2 × 180 + 1 × 180 + 3 × 110))",
+     "value": "21644.31"
     },
     {
      "label": "stairs: amount",
@@ -8631,13 +8631,13 @@
     },
     {
      "label": "roof_slab: crew-days",
-     "expr": "round3(30 ÷ 2)",
-     "value": "15"
+     "expr": "round3(30 ÷ 2.5)",
+     "value": "12"
     },
     {
      "label": "roof_slab: labor",
-     "expr": "round2(15 × (2 × 180 + 2 × 180 + 1 × 180 + 3 × 110))",
-     "value": "18450"
+     "expr": "round2(12 × (2 × 180 + 2 × 180 + 1 × 180 + 3 × 110))",
+     "value": "14760"
     },
     {
      "label": "lintels: amount",
@@ -8646,13 +8646,13 @@
     },
     {
      "label": "lintels: crew-days",
-     "expr": "round3(3 ÷ 1)",
-     "value": "3"
+     "expr": "round3(3 ÷ 1.3)",
+     "value": "2.308"
     },
     {
      "label": "lintels: labor",
-     "expr": "round2(3 × (1 × 180 + 1 × 180 + 2 × 110))",
-     "value": "1740"
+     "expr": "round2(2.308 × (1 × 180 + 1 × 180 + 2 × 110))",
+     "value": "1338.64"
     },
     {
      "label": "block200: amount",
@@ -8676,13 +8676,13 @@
     },
     {
      "label": "block100: crew-days",
-     "expr": "round3(96.052 ÷ 12)",
-     "value": "8.004"
+     "expr": "round3(96.052 ÷ 15)",
+     "value": "6.403"
     },
     {
      "label": "block100: labor",
-     "expr": "round2(8.004 × (1 × 180 + 1 × 110))",
-     "value": "2321.16"
+     "expr": "round2(6.403 × (1 × 180 + 1 × 110))",
+     "value": "1856.87"
     },
     {
      "label": "parapet: amount",
@@ -8706,13 +8706,13 @@
     },
     {
      "label": "plaster: crew-days",
-     "expr": "round3(765.764 ÷ 22)",
-     "value": "34.807"
+     "expr": "round3(765.764 ÷ 28)",
+     "value": "27.349"
     },
     {
      "label": "plaster: labor",
-     "expr": "round2(34.807 × (1 × 180 + 1 × 110))",
-     "value": "10094.03"
+     "expr": "round2(27.349 × (1 × 180 + 1 × 110))",
+     "value": "7931.21"
     },
     {
      "label": "waterproofing: amount",
@@ -8826,13 +8826,13 @@
     },
     {
      "label": "ceiling: crew-days",
-     "expr": "round3(240 ÷ 15)",
-     "value": "16"
+     "expr": "round3(240 ÷ 20)",
+     "value": "12"
     },
     {
      "label": "ceiling: labor",
-     "expr": "round2(16 × (2 × 180 + 1 × 110))",
-     "value": "7520"
+     "expr": "round2(12 × (2 × 180 + 1 × 110))",
+     "value": "5640"
     },
     {
      "label": "floor_tile: amount",
@@ -8856,13 +8856,13 @@
     },
     {
      "label": "wall_tile: crew-days",
-     "expr": "round3(107.64 ÷ 8)",
-     "value": "13.455"
+     "expr": "round3(107.64 ÷ 10)",
+     "value": "10.764"
     },
     {
      "label": "wall_tile: labor",
-     "expr": "round2(13.455 × (1 × 190 + 1 × 110))",
-     "value": "4036.5"
+     "expr": "round2(10.764 × (1 × 190 + 1 × 110))",
+     "value": "3229.2"
     },
     {
      "label": "paint: amount",
@@ -8871,13 +8871,13 @@
     },
     {
      "label": "paint: crew-days",
-     "expr": "round3(1005.764 ÷ 40)",
-     "value": "25.144"
+     "expr": "round3(1005.764 ÷ 50)",
+     "value": "20.115"
     },
     {
      "label": "paint: labor",
-     "expr": "round2(25.144 × (1 × 160 + 1 × 110))",
-     "value": "6788.88"
+     "expr": "round2(20.115 × (1 × 160 + 1 × 110))",
+     "value": "5431.05"
     },
     {
      "label": "doors: lot quantity",
@@ -9051,13 +9051,13 @@
     },
     {
      "label": "Labor total",
-     "expr": "4400 + 47538.27 + 27055.08 + 1453.88 + 3600 + 18450 + 1740 + 7042.07 + 2321.16 + 2126.57 + 10094.03 + 1410 + 580 + 6200 + 7440 + 7920 + 840 + 7520 + 6978.3 + 4036.5 + 6788.88 + 2126.57 + 1232.5 + 1600 + 1440 + 1160 + 2400",
-     "value": "185493.81"
+     "expr": "4400 + 34227.21 + 21644.31 + 1453.88 + 3600 + 14760 + 1338.64 + 7042.07 + 1856.87 + 2126.57 + 7931.21 + 1410 + 580 + 6200 + 7440 + 7920 + 840 + 5640 + 6978.3 + 3229.2 + 5431.05 + 2126.57 + 1232.5 + 1600 + 1440 + 1160 + 2400",
+     "value": "156008.38"
     },
     {
      "label": "Materials total",
-     "expr": "908277.25 − 185493.81",
-     "value": "722783.44"
+     "expr": "908277.25 − 156008.38",
+     "value": "752268.87"
     },
     {
      "label": "Working days, site_prep",
@@ -9066,13 +9066,13 @@
     },
     {
      "label": "Working days, structure",
-     "expr": "ceil(85.058 ÷ 1)",
-     "value": "86"
+     "expr": "ceil(66.145 ÷ 1)",
+     "value": "67"
     },
     {
      "label": "Working days, masonry",
-     "expr": "ceil(74.427 ÷ 2)",
-     "value": "38"
+     "expr": "ceil(65.368 ÷ 2)",
+     "value": "33"
     },
     {
      "label": "Working days, roofing",
@@ -9086,8 +9086,8 @@
     },
     {
      "label": "Working days, finishes",
-     "expr": "ceil(77.86 ÷ 2)",
-     "value": "39"
+     "expr": "ceil(66.14 ÷ 2)",
+     "value": "34"
     },
     {
      "label": "Working days, fixtures",
@@ -9096,13 +9096,13 @@
     },
     {
      "label": "Working days, total",
-     "expr": "256",
-     "value": "256"
+     "expr": "227",
+     "value": "227"
     },
     {
      "label": "Calendar days",
-     "expr": "ceil(256 × 7 ÷ 6)",
-     "value": "299"
+     "expr": "ceil(227 × 7 ÷ 6)",
+     "value": "265"
     },
     {
      "label": "Window ratio %",
@@ -9165,26 +9165,26 @@
    },
    "expected_labor": {
     "site_prep": 4400.0,
-    "frame_concrete": 47538.27,
-    "suspended_slab": 27055.08,
+    "frame_concrete": 34227.21,
+    "suspended_slab": 21644.31,
     "stairs": 1453.88,
     "slab_on_grade": 3600.0,
-    "roof_slab": 18450.0,
-    "lintels": 1740.0,
+    "roof_slab": 14760.0,
+    "lintels": 1338.64,
     "block200": 7042.07,
-    "block100": 2321.16,
+    "block100": 1856.87,
     "parapet": 2126.57,
-    "plaster": 10094.03,
+    "plaster": 7931.21,
     "waterproofing": 1410.0,
     "roof_insulation": 580.0,
     "electrical": 6200.0,
     "plumbing": 7440.0,
     "ac": 7920.0,
     "sewer_connection": 840.0,
-    "ceiling": 7520.0,
+    "ceiling": 5640.0,
     "floor_tile": 6978.3,
-    "wall_tile": 4036.5,
-    "paint": 6788.88,
+    "wall_tile": 3229.2,
+    "paint": 5431.05,
     "doors": 2126.57,
     "windows": 1232.5,
     "lighting": 1600.0,
@@ -9205,11 +9205,11 @@
     "fees_total": 120340.32,
     "furniture": 0.0,
     "project_total": 1387080.54,
-    "labor_total": 185493.81
+    "labor_total": 156008.38
    },
    "expected_schedule": {
-    "working_days": 256,
-    "calendar_days": 299
+    "working_days": 227,
+    "calendar_days": 265
    }
   },
   {
@@ -9728,13 +9728,13 @@
     },
     {
      "label": "block_ext: crew-days",
-     "expr": "round3(166.31 ÷ 20)",
-     "value": "8.316"
+     "expr": "round3(166.31 ÷ 12)",
+     "value": "13.859"
     },
     {
      "label": "block_ext: labor",
-     "expr": "round2(8.316 × (1 × 240 + 1 × 192))",
-     "value": "3592.51"
+     "expr": "round2(13.859 × (1 × 240 + 1 × 192))",
+     "value": "5987.09"
     },
     {
      "label": "block_int: amount",
@@ -9743,13 +9743,13 @@
     },
     {
      "label": "block_int: crew-days",
-     "expr": "round3(46.68 ÷ 12)",
-     "value": "3.89"
+     "expr": "round3(46.68 ÷ 20)",
+     "value": "2.334"
     },
     {
      "label": "block_int: labor",
-     "expr": "round2(3.89 × (1 × 240 + 1 × 192))",
-     "value": "1680.48"
+     "expr": "round2(2.334 × (1 × 240 + 1 × 192))",
+     "value": "1008.29"
     },
     {
      "label": "plaster: amount",
@@ -10103,13 +10103,13 @@
     },
     {
      "label": "Labor total",
-     "expr": "3071.81 + 17950.9 + 4240.8 + 2900.35 + 674.02 + 2304.29 + 672 + 3592.51 + 1680.48 + 3145.66 + 7273.07 + 5797.34 + 2319.07 + 7168 + 8960 + 8960 + 896 + 3035.84 + 4478.98 + 604.8 + 1637.66 + 840 + 1728 + 1365.25 + 960 + 1920",
-     "value": "98176.83"
+     "expr": "3071.81 + 17950.9 + 4240.8 + 2900.35 + 674.02 + 2304.29 + 672 + 5987.09 + 1008.29 + 3145.66 + 7273.07 + 5797.34 + 2319.07 + 7168 + 8960 + 8960 + 896 + 3035.84 + 4478.98 + 604.8 + 1637.66 + 840 + 1728 + 1365.25 + 960 + 1920",
+     "value": "99899.22"
     },
     {
      "label": "Materials total",
-     "expr": "280161.93 − 98176.83",
-     "value": "181985.1"
+     "expr": "280161.93 − 99899.22",
+     "value": "180262.71"
     },
     {
      "label": "Working days, site_prep",
@@ -10123,8 +10123,8 @@
     },
     {
      "label": "Working days, masonry",
-     "expr": "ceil(30.712 ÷ 2)",
-     "value": "16"
+     "expr": "ceil(34.699 ÷ 2)",
+     "value": "18"
     },
     {
      "label": "Working days, roofing",
@@ -10148,13 +10148,13 @@
     },
     {
      "label": "Working days, total",
-     "expr": "139",
-     "value": "139"
+     "expr": "141",
+     "value": "141"
     },
     {
      "label": "Calendar days",
-     "expr": "ceil(139 × 7 ÷ 5)",
-     "value": "195"
+     "expr": "ceil(141 × 7 ÷ 5)",
+     "value": "198"
     },
     {
      "label": "Window ratio %",
@@ -10220,8 +10220,8 @@
     "stairs": 674.02,
     "ground_floor": 2304.29,
     "lintels": 672.0,
-    "block_ext": 3592.51,
-    "block_int": 1680.48,
+    "block_ext": 5987.09,
+    "block_int": 1008.29,
     "plaster": 3145.66,
     "etics": 7273.07,
     "roof_structure": 5797.34,
@@ -10253,11 +10253,11 @@
     "fees_total": 57307.26,
     "furniture": 0.0,
     "project_total": 466644.85,
-    "labor_total": 98176.83
+    "labor_total": 99899.22
    },
    "expected_schedule": {
-    "working_days": 139,
-    "calendar_days": 195
+    "working_days": 141,
+    "calendar_days": 198
    }
   }
  ]

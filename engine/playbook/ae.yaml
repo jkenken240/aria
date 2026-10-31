@@ -128,25 +128,25 @@ items:
   - {code: site_prep, desc: "Site clearing, setting out, excavation, anti-termite and backfill", unit: lot, basis: lot, phase: site_prep, trade: structure, required: true,
      labor: {driver: footprint, rate: 12, crew: {laborer: 4}}}
   - {code: frame_concrete, desc: "RC frame: footings, columns, ground beams, roof beams (concrete, rebar, formwork)", unit: m3, basis: frame_concrete, phase: structure, trade: structure, required: true,
-     labor: {rate: 1.8, crew: {carpenter: 2, steel_fixer: 2, mason: 1, laborer: 3}}}
+     labor: {rate: 2.5, crew: {carpenter: 2, steel_fixer: 2, mason: 1, laborer: 3}}}
   - {code: suspended_slab, desc: "1st floor slab with floor beams", unit: m3, basis: suspended_floor, phase: structure, trade: structure, storeys_min: 2, required: true,
-     labor: {rate: 2.0, crew: {carpenter: 2, steel_fixer: 2, mason: 1, laborer: 3}}}
+     labor: {rate: 2.5, crew: {carpenter: 2, steel_fixer: 2, mason: 1, laborer: 3}}}
   - {code: stairs, desc: "RC stairs", unit: m3, basis: stairs, phase: structure, trade: structure, storeys_min: 2, required: true,
      labor: {rate: 1.0, crew: {carpenter: 1, steel_fixer: 1, mason: 1, laborer: 2}}}
   - {code: slab_on_grade, desc: "Ground slab on polythene and compacted fill", unit: m3, basis: slab_on_grade, phase: structure, trade: structure, required: true,
      labor: {rate: 4.0, crew: {mason: 2, laborer: 4}}}
   - {code: roof_slab, desc: "Flat RC roof slab", unit: m3, basis: roof_slab, when: flat_roof, phase: structure, trade: structure, required: true,
-     labor: {rate: 2.0, crew: {carpenter: 2, steel_fixer: 2, mason: 1, laborer: 3}}}
+     labor: {rate: 2.5, crew: {carpenter: 2, steel_fixer: 2, mason: 1, laborer: 3}}}
   - {code: lintels, desc: "Lintels and tie columns", unit: m3, basis: lintels, phase: structure, trade: structure,
-     labor: {rate: 1.0, crew: {carpenter: 1, mason: 1, laborer: 2}}}
+     labor: {rate: 1.3, crew: {carpenter: 1, mason: 1, laborer: 2}}}
   - {code: block200, desc: "200 mm concrete block exterior walls (net of openings)", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true,
      labor: {rate: 10, crew: {mason: 1, laborer: 1}}}
   - {code: block100, desc: "100 mm concrete block interior walls (net of openings)", unit: m2, basis: interior_wall, phase: masonry, trade: architectural,
-     labor: {rate: 12, crew: {mason: 1, laborer: 1}}}
+     labor: {rate: 15, crew: {mason: 1, laborer: 1}}}
   - {code: parapet, desc: "Roof parapet wall (block, plaster and coping)", unit: m2, basis: parapet_wall, when: flat_roof, phase: masonry, trade: architectural,
      labor: {rate: 6, crew: {mason: 1, laborer: 1}}}
   - {code: plaster, desc: "Cement plaster, both faces", unit: m2, basis: plaster, phase: masonry, trade: architectural,
-     labor: {rate: 22, crew: {mason: 1, laborer: 1}}}
+     labor: {rate: 28, crew: {mason: 1, laborer: 1}}}
   - {code: waterproofing, desc: "Roof waterproofing membrane, screed to falls and protection", unit: m2, basis: roof_plan, when: flat_roof, phase: roofing, trade: architectural, required: true,
      labor: {rate: 40, crew: {waterproofer: 2, laborer: 1}}}
   - {code: roof_insulation, desc: "Roof thermal insulation boards", unit: m2, basis: roof_plan, when: flat_roof, phase: roofing, trade: architectural,
@@ -162,13 +162,13 @@ items:
   - {code: sewer_connection, desc: "Sewer connection to the municipal line", unit: lot, basis: lot, when: sewer, phase: mepf, trade: mepf, required: true,
      labor: {crew_days: 2, crew: {plumber: 1, laborer: 2}}}
   - {code: ceiling, desc: "Gypsum false ceiling", unit: m2, basis: ceiling, phase: finishes, trade: architectural, required: true,
-     labor: {rate: 15, crew: {carpenter: 2, laborer: 1}}}
+     labor: {rate: 20, crew: {carpenter: 2, laborer: 1}}}
   - {code: floor_tile, desc: "Floor tiles with skirting", unit: m2, basis: floor_tile, phase: finishes, trade: architectural, required: true,
      labor: {rate: 10, crew: {tile_setter: 1, laborer: 1}}}
   - {code: wall_tile, desc: "Toilet and bath wall tiles", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural,
-     labor: {rate: 8, crew: {tile_setter: 1, laborer: 1}}}
+     labor: {rate: 10, crew: {tile_setter: 1, laborer: 1}}}
   - {code: paint, desc: "Painting, walls and ceilings", unit: m2, basis: paint, phase: finishes, trade: architectural, required: true,
-     labor: {rate: 40, crew: {painter: 1, laborer: 1}}}
+     labor: {rate: 50, crew: {painter: 1, laborer: 1}}}
   - {code: doors, desc: "Doors with frames and ironmongery", unit: lot, basis: lot_scaled, phase: fixtures, trade: architectural, required: true,
      labor: {driver: doors_count, rate: 1.5, crew: {carpenter: 1, laborer: 1}}}
   - {code: windows, desc: "Aluminium windows", unit: m2, basis: windows, phase: fixtures, trade: architectural, required: true,

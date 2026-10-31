@@ -228,7 +228,7 @@ labor:
   rate_basis: hourly      # USD per hour (SAMPLE — not market rates); daily = hourly × 8
   rates: {foreman: 48, carpenter: 38, framer: 34, concrete_finisher: 36, ironworker: 42, mason: 40, roofer: 34,
           drywaller: 34, painter: 30, tile_setter: 36, electrician: 48, plumber: 50, hvac_tech: 48, operator: 45, laborer: 24}
-  item_share_range_pct: [5, 70]
+  item_share_range_pct: [2, 70]
 
 schedule:
   crews: {site_prep: 1, structure: 1, masonry: 1, roofing: 1, mepf: 3, finishes: 2, fixtures: 2}

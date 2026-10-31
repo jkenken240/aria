@@ -134,9 +134,9 @@ items:
   - {code: lintels, desc: "Lintels and ring beams over openings", unit: m3, basis: lintels, phase: structure, trade: structure,
      labor: {rate: 1.5, crew: {carpenter: 1, mason: 1, laborer: 1}}}
   - {code: block_ext, desc: "300 mm insulating clay block exterior walls (net of openings)", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true,
-     labor: {rate: 20, crew: {mason: 1, laborer: 1}}}
-  - {code: block_int, desc: "80 mm hollow clay block interior walls (net of openings)", unit: m2, basis: interior_wall, phase: masonry, trade: architectural,
      labor: {rate: 12, crew: {mason: 1, laborer: 1}}}
+  - {code: block_int, desc: "80 mm hollow clay block interior walls (net of openings)", unit: m2, basis: interior_wall, phase: masonry, trade: architectural,
+     labor: {rate: 20, crew: {mason: 1, laborer: 1}}}
   - {code: plaster, desc: "Interior plaster (intonaco civile)", unit: m2, basis: plaster, phase: masonry, trade: architectural,
      labor: {rate: 35, crew: {plasterer: 1, laborer: 1}}}
   - {code: etics, desc: "External insulation 120 mm with render (cappotto)", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true,
@@ -180,7 +180,7 @@ labor:
   rate_basis: hourly       # EUR per hour (SAMPLE — not market rates); daily = hourly × 8
   rates: {foreman: 38, carpenter: 30, mason: 30, steel_fixer: 30, plasterer: 29, etics_installer: 29, roofer: 30,
           tile_setter: 30, painter: 28, electrician: 32, plumber: 32, laborer: 24}
-  item_share_range_pct: [3, 55]
+  item_share_range_pct: [3, 60]
 
 schedule:
   crews: {site_prep: 1, structure: 1, masonry: 2, roofing: 1, mepf: 2, finishes: 2, fixtures: 1}

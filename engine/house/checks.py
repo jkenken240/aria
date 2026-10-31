@@ -49,6 +49,8 @@ REASONS = {
                         "above": "This trade is a big part of the total: check its quantities and prices."},
     "rebar": {"below": "Rebar factor is low for this member type: check the kg per m3 factor.",
               "above": "Rebar factor is high for this member type: check the kg per m3 factor (possible 10× error)."},
+    "window_ratio_pct": {"below": "Window area is small for the floor area: check the window schedule (daylight and code minimum).",
+                         "above": "Window area is very large for the floor area: check the window schedule (possible 10× error)."},
     "item_labor": {"below": "Labor share of this item is low: check its productivity rate.",
                    "above": "Labor share of this item is high (labor may be larger than the all-in rate): check the productivity and the rate."},
 }
@@ -124,6 +126,19 @@ def ratio_checks(a: dict, q, pb: dict, boq: dict, totals: dict, ranges: dict | N
         if a.get("units", native) != native:
             v = r3(v * convert_value(1, mu_t, mu_n) / convert_value(1, VOL_UNIT[a["units"]], vu_n))
         add(f"rebar_{mem}", f"Rebar, {mem.replace('_', ' ')}", v, f"{mu_n}/{vu_n}", rng, kind="rebar")
+    # window area against floor area (a 10x error in the window schedule shows here)
+    add("window_ratio_pct", "Window area / floor area", q.items["window_ratio"]["value"], "%",
+        rr.get("window_ratio_pct", [8, 40]))
+    # no single item should take a very large part of the direct cost (a 10x error in a rate or quantity shows here)
+    cap = float(rr.get("item_share_max_pct", 30))
+    if direct:
+        for ln in boq["lines"]:
+            share = r3(ln["_amount"] / direct * 100)
+            if share > cap:
+                out.append({"id": f"item_share_{ln['code']}", "label": f"Share of direct cost, {ln['desc']}",
+                            "value": share, "unit": "%", "range": [0.0, cap], "status": "warn",
+                            "reason": "One item takes a very large part of the direct cost: check its quantity, "
+                                      "unit and price (possible 10× error).", "tuned": ""})
     # labor share per item
     dflt = pb["labor"].get("item_share_range_pct")
     ranges_by_code = {it["code"]: it.get("labor_share_pct") for it in pb["items"]}

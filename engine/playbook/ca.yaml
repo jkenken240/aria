@@ -228,7 +228,7 @@ labor:
   rate_basis: hourly      # CAD per hour (SAMPLE — not market rates); daily = hourly × 8
   rates: {foreman: 55, carpenter: 45, framer: 40, concrete_finisher: 42, ironworker: 48, mason: 46, roofer: 38,
           drywaller: 40, painter: 34, tile_setter: 42, electrician: 55, plumber: 56, hvac_tech: 55, operator: 50, laborer: 30}
-  item_share_range_pct: [5, 70]
+  item_share_range_pct: [2, 70]
 
 schedule:
   crews: {site_prep: 1, structure: 1, masonry: 1, roofing: 1, mepf: 3, finishes: 2, fixtures: 2}
