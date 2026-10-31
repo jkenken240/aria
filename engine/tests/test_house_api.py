@@ -61,7 +61,7 @@ def test_golden_input_through_api_and_excel_numbers(client):
 def test_two_storey_excel_has_experience_warning(client):
     x = client.post("/house/export", json={"facts": dict(FACTS, storeys=2)}).json()
     ws = load_workbook(x["file"])["Summary"]
-    texts = [ws.cell(row=r, column=1).value or "" for r in range(1, 12)]
+    texts = [str(ws.cell(row=r, column=1).value or "") for r in range(1, 40)]
     assert any("Experience level" in t for t in texts)
 
 

@@ -135,3 +135,33 @@ table.grid input { width: 100%; padding: 4px; }
 .toast { position: fixed; bottom: 34px; right: 20px; background: var(--top); color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 420px; z-index: 60; }
 .toast.on { opacity: 1; }
 .toast.bad { background: var(--err); }
+
+/* ---------------------------------------------------------------- house estimate (Stage 1 Final) */
+.badge.exp { background: #3a4a1d; }
+.rcard.house { white-space: normal; }
+.rcard.house h4 { margin: 0 0 6px; }
+.exp-line { font-size: 12px; font-weight: 600; color: var(--brand); margin-bottom: 4px; }
+.lesson-line { font-size: 12px; background: var(--accent); border-left: 3px solid var(--brand); padding: 4px 8px; margin: 4px 0; }
+.ok-line { font-size: 12px; color: var(--ok); margin: 6px 0; }
+.warn-list { margin: 6px 0; }
+.totals { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.totals > div { background: var(--accent); border-radius: 8px; padding: 6px 10px; display: flex; flex-direction: column; min-width: 140px; }
+.totals span { font-size: 11px; color: var(--muted); }
+.totals b { font-size: 15px; }
+table.grid tr.grp th { text-align: left; background: var(--code); font-size: 12px; }
+table.grid tr.bad td { background: var(--err-bg); }
+table.grid tr.total td { font-weight: 700; }
+table.assume td input, table.assume td select { width: 110px; }
+.src { font-size: 11px; padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+.src-typical { background: var(--warn-bg); color: var(--warn); }
+.src-given { background: #d4edda; color: #1d5e3e; }
+.src-edited { background: var(--accent); color: var(--brand); }
+.src-lesson { background: #e2d9f3; color: #4a2a8a; }
+.cc-PASS { color: var(--ok); font-weight: 700; } .cc-FAIL { color: var(--err); font-weight: 700; } .cc-NOT-CHECKED { color: var(--muted); }
+.lesson-form { display: inline-flex; gap: 4px; margin-left: 6px; }
+.lesson-form input { width: 220px; }
+.counts .cnt { display: inline-block; padding: 2px 8px; border-radius: 8px; margin: 2px; font-size: 12px; }
+.counts .cnt.ok { background: #d4edda; color: #1d5e3e; } .counts .cnt.none { background: var(--err-bg); color: var(--err); }
+ol.scope li { margin-bottom: 3px; }
+.frow .unit { font-size: 12px; color: var(--muted); padding-left: 6px; }
+details summary { cursor: pointer; font-weight: 600; margin-top: 8px; }

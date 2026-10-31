@@ -8,8 +8,19 @@ const net = require('net');
 const http = require('http');
 const crypto = require('crypto');
 
-// Test hook: a separate user folder, so a test run is a true first start (no "started once" flag, own engine.log).
-if (process.env.ARIA_USER_DATA_DIR) app.setPath('userData', process.env.ARIA_USER_DATA_DIR);
+// Where ARIA keeps user data (projects, library index, lessons, benchmarks, reports, settings, .env).
+// Ken's rule: all user data on E: (the C: drive is almost full). Order: test hook ARIA_USER_DATA_DIR, then ARIA_HOME,
+// then E:\ARIAppdata when this PC has an E: drive (installed app only), else Windows' default user folder.
+function pickDataRoot() {
+  if (process.env.ARIA_USER_DATA_DIR) return process.env.ARIA_USER_DATA_DIR;
+  if (process.env.ARIA_HOME) return process.env.ARIA_HOME;
+  try { if (app.isPackaged && fs.existsSync('E:\\')) return 'E:\\ARIA\\appdata'; } catch (e) { /* no E: drive */ }
+  return null;
+}
+const DATA_ROOT = pickDataRoot();
+if (DATA_ROOT) {
+  try { fs.mkdirSync(DATA_ROOT, { recursive: true }); app.setPath('userData', DATA_ROOT); } catch (e) { /* keep the default */ }
+}
 
 let engine = null;
 let port = 0;
@@ -41,7 +52,7 @@ function engineEnv() {
     const ud = app.getPath('userData');
     env.ARIA_DATA_DIR = env.ARIA_DATA_DIR || path.join(ud, 'data');
     env.ARIA_KNOWLEDGE_DIR = env.ARIA_KNOWLEDGE_DIR || path.join(ud, 'knowledge');
-    env.ARIA_REPORTS_DIR = env.ARIA_REPORTS_DIR || path.join(app.getPath('documents'), 'ARIA Reports');
+    env.ARIA_REPORTS_DIR = env.ARIA_REPORTS_DIR || (DATA_ROOT ? path.join(ud, 'Reports') : path.join(app.getPath('documents'), 'ARIA Reports'));
     env.ARIA_ENV_FILE = env.ARIA_ENV_FILE || path.join(ud, '.env');
   }
   return env;

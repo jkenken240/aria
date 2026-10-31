@@ -26,7 +26,7 @@ defaults:            # used when the user does not say
   kitchen: open
   sewer_available: false     # most PH lots have no sewer line -> septic tank
   roof: {type: gable, slope_deg: 30, overhang: 0.6, roofing: "pre-painted long-span metal sheet"}
-  bedrooms_per_floor_area: 25   # if bedrooms not given: floor area / 25 m2, rounded down, at least 1
+  bedrooms_per_floor_area: 25   # if bedrooms not given: floor area / 25 m2, rounded to the nearest whole number, at least 1
   bedrooms_per_toilet: 2        # if toilets not given: 1 toilet and bath per 2 bedrooms, at least 1
 
 rules:

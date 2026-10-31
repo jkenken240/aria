@@ -13,7 +13,7 @@ Only the floor size (length and width) and the country have no default.
 from __future__ import annotations
 
 import math
-from decimal import ROUND_CEILING, Decimal
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 
 from ..calcs.common import ARIAError, fmt, r3
 from ..calcs.units import convert_value, norm_unit
@@ -254,7 +254,7 @@ class Builder:
         if self.fact("bedrooms") is not None:
             b0, bg = _num(f["bedrooms"], "bedrooms", integer=True, allow_zero=True), True
         else:
-            b0, bg = max(1, int(fa_native // dfl["bedrooms_per_floor_area"])), False
+            b0, bg = max(1, int((D(fa_native) / D(dfl["bedrooms_per_floor_area"])).quantize(Decimal(1), rounding=ROUND_HALF_UP))), False
             self.defaults_used.append(f"Bedrooms not given: assumed {b0} for {fmt(r3(floor_area))} {au} of floor.")
         bedrooms = self.pick("bedrooms", b0, "Bedrooms", "", group="Rooms", given=bg,
                              check=lambda v: _num(v, "bedrooms", integer=True, allow_zero=True))

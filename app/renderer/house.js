@@ -354,3 +354,4 @@ function bindHouse() {
 }
 
 window.ariaHouse = { renderHouseForm, refreshExperience, loadLibraryCounts, firstRunCheck, loadLessons, bindHouse, HOUSE };
+bindHouse(); // this script loads after app.js, so the page elements already exist

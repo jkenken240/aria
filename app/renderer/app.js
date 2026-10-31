@@ -106,6 +106,7 @@ function renderCards(cards, container) {
     else if (c.type === 'citations') container.appendChild(citationCard(c.search));
     else if (c.type === 'file') container.appendChild(fileCard(c));
     else if (c.type === 'error') container.appendChild(errorCard(c.message));
+    else if (c.type && c.type.startsWith('house_') && window.houseCard) { const el = window.houseCard(c); if (el) container.appendChild(el); }
   }
 }
 
@@ -154,6 +155,7 @@ function setCountry(c, sync = true) {
   state.country = c || '';
   $('#country').value = state.country;
   $('#side-country').textContent = state.country || 'not set';
+  if (window.ariaHouse) window.ariaHouse.refreshExperience();
   if (sync) api('/chat/session', { body: { session_id: state.sessionId, country: state.country } }).then((s) => { state.sessionId = s.session_id; }).catch(() => {});
 }
 function setUnits(u, sync = true) {
@@ -563,6 +565,8 @@ function bind() {
       if (pg === 'library') { $('#lib-country').value = state.country || $('#lib-country').value; loadLibrary(); }
       if (pg === 'settings') { loadSettings(); refreshBrain(); }
       if (pg === 'calc') renderCalcForm();
+      if (pg === 'house' && window.ariaHouse) window.ariaHouse.renderHouseForm();
+      if (pg === 'settings' && window.ariaHouse) { window.ariaHouse.loadLibraryCounts(); window.ariaHouse.loadLessons(); }
     };
   });
   $('#chat-send').onclick = () => { const v = $('#chat-input').value; $('#chat-input').value = ''; sendChat(v); };
@@ -573,7 +577,7 @@ function bind() {
     try { const r = await api('/chat/export', { body: { session_id: state.sessionId, title: state.project ? state.project.name : null } }); const m = addMsg('ARIA', 'Excel report saved.'); $('.bubble', m).appendChild(fileCard({ path: r.file, sheets: r.sheets })); } catch (e) { toast(e.message, true); }
   };
   $('#country').onchange = () => { setCountry($('#country').value); if (state.calcTool === 'cost_estimate') renderCalcForm(); };
-  $$('.seg button').forEach((b) => { b.onclick = () => setUnits(b.dataset.units); });
+  $$('.seg button').forEach((b) => { b.onclick = () => { state.unitsChosen = true; setUnits(b.dataset.units); if ($('#page-house').classList.contains('on') && window.ariaHouse) window.ariaHouse.renderHouseForm(); }; });
   $('#theme-btn').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); api('/settings', { method: 'PUT', body: { theme: t } }).catch(() => {}); };
   $('#calc-form').addEventListener('submit', runCalc);
   $('#new-project').onsubmit = async (e) => {
@@ -625,7 +629,8 @@ function bind() {
       setTheme(s.theme); toast('Settings saved.');
     } catch (e) { toast(e.message, true); }
   };
-  $('#disclaimer-ok').onclick = () => { $('#disclaimer-modal').classList.add('hidden'); $('#chat-input').focus(); };
+  $('#disclaimer-ok').onclick = () => { $('#disclaimer-modal').classList.add('hidden'); $('#chat-input').focus(); if (window.ariaHouse) window.ariaHouse.firstRunCheck(); };
+
 }
 
 function engineStatusText(s) {
@@ -685,12 +690,13 @@ async function init() {
   state.tools = tools;
   profs.forEach((p) => { state.profiles[p.code] = p; });
   setTheme(s.theme || 'light');
-  setCountry(s.default_country || '', false);
+  setCountry(state.country || s.default_country || '', false); // keep a country the user picked while ARIA was starting
   setUnits(s.default_units || 'metric', false);
   renderCalcTabs();
   renderCalcForm();
   refreshBrain();
   setInterval(refreshBrain, 30000);
+  if (window.ariaHouse) window.ariaHouse.refreshExperience();
   if (window.aria && window.aria.appInfo) {
     const info = await window.aria.appInfo();
     $('#app-info').textContent = `ARIA ${info.version}${info.packaged ? '' : ' (development)'} · data folder: ${info.userData}`;

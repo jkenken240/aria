@@ -21,6 +21,19 @@
     </div>
   </div>
 
+  <!-- First run: import the code library -->
+  <div id="import-modal" class="modal hidden" data-testid="import-modal">
+    <div class="modal-box">
+      <h3>Import library</h3>
+      <p class="small">ARIA's code library is empty. Code documents are not part of the installer (copyright), so ARIA
+        imports them from the folder where they were downloaded. The folder must have sub-folders named ph, au, ca, us, ae, it.</p>
+      <label>Folder <input id="import-path" data-testid="import-path"></label>
+      <div id="import-progress" class="small muted" data-testid="import-progress"></div>
+      <div class="btns"><button id="import-go" class="primary" data-testid="import-go">Import library</button>
+        <button id="import-skip" data-testid="import-skip">Skip for now</button></div>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="logo">ARIA</div>
     <div class="project-pill" id="project-pill" data-testid="current-project" title="Current project">No project</div>
@@ -40,6 +53,7 @@
       <button id="u-metric" class="on" data-units="metric" data-testid="units-metric">Metric</button>
       <button id="u-imperial" data-units="imperial" data-testid="units-imperial">Imperial</button>
     </div>
+    <div class="badge exp" id="exp-badge" data-testid="experience-badge" title="Experience ladder">Experience level: …</div>
     <div class="badge" id="brain-badge" data-testid="brain-badge" title="Active AI brain">Brain: …</div>
     <button id="theme-btn" class="icon-btn" data-testid="theme-toggle" title="Light / dark mode">◐</button>
   </header>
@@ -47,6 +61,7 @@
   <div class="layout">
     <nav class="sidebar">
       <button class="nav on" data-page="chat" data-testid="nav-chat">💬 Chat</button>
+      <button class="nav" data-page="house" data-testid="nav-house">🏠 House estimate</button>
       <button class="nav" data-page="calc" data-testid="nav-calc">🧮 Calculators</button>
       <button class="nav" data-page="projects" data-testid="nav-projects">📁 Projects</button>
       <button class="nav" data-page="prices" data-testid="nav-prices">💲 Unit prices</button>
@@ -63,6 +78,7 @@
             <div class="who">ARIA</div>
             <div class="bubble">Hello. Ask me for a takeoff or an estimate, for example:
               <div class="chips">
+                <button class="chip" data-ex="Estimate a 7x7 m bungalow, 3 m height, premium, fully furnished, PH, include workers and professional fees">House estimate</button>
                 <button class="chip" data-ex="Compute concrete for a 6 x 4 m slab, 150 mm thick, add 5% waste.">Slab concrete</button>
                 <button class="chip" data-ex="Rebar weight: 50 pcs 12 mm x 6 m and 30 pcs 16 mm x 6 m.">Rebar weight</button>
                 <button class="chip" data-ex="Trench 50 m long, 0.9 m wide, 1.5 m deep, 600 mm pipe. Excavation and backfill?">Trench</button>
@@ -78,6 +94,14 @@
             <button id="chat-export" data-testid="chat-export" title="Export this chat's results to Excel">Export Excel</button>
             <button id="chat-new" data-testid="chat-new" title="Start a new chat">New chat</button>
           </div>
+        </div>
+      </section>
+
+      <!-- HOUSE ESTIMATE -->
+      <section id="page-house" class="page">
+        <div class="calc-grid">
+          <form id="house-form" class="card form" data-testid="house-form" autocomplete="off"></form>
+          <div id="house-out" data-testid="house-output"><div class="card muted small">Fill in the facts on the left and click “Make assumptions”. ARIA shows every typical value first; pricing runs only after you confirm.</div></div>
         </div>
       </section>
 
@@ -161,6 +185,21 @@
               <select id="brain-pref" data-testid="brain-pref"><option value="auto">Automatic (Claude, then Ollama)</option><option value="claude">Claude first</option><option value="ollama">Ollama first (offline)</option></select></label>
           </div>
           <div class="card">
+            <h3>Code library</h3>
+            <div id="lib-counts" class="counts" data-testid="lib-counts"></div>
+            <label>Import from folder <input id="lib-import-path" data-testid="lib-import-path" placeholder="E:\ARIA\knowledge"></label>
+            <div class="btns"><button id="lib-import-btn" class="primary" data-testid="lib-import-btn">Import library</button><button id="lib-import-browse">Browse…</button></div>
+            <div id="lib-import-status" class="small muted" data-testid="lib-import-status"></div>
+          </div>
+          <div class="card">
+            <h3>Lessons (corrections ARIA remembers)</h3>
+            <div id="lessons-list" data-testid="lessons-list"></div>
+            <h4>Real project benchmarks (optional)</h4>
+            <p class="small muted">Import past project totals (CSV or Excel, names removed): country, building_type, finish, floor_area, construction_total. ARIA uses them to tune its typical ranges. The file never leaves this PC.</p>
+            <div class="btns"><button id="bench-import" data-testid="bench-import">Import benchmarks…</button><button id="bench-clear">Remove all</button></div>
+            <div id="bench-status" class="small muted"></div>
+          </div>
+          <div class="card">
             <h3>Defaults</h3>
             <label>Default country <select id="def-country" data-testid="def-country"><option value="">none (ask)</option><option>PH</option><option>AU</option><option>CA</option><option>US</option><option>AE</option><option>IT</option></select></label>
             <label>Default units <select id="def-units" data-testid="def-units"><option value="metric">metric</option><option value="imperial">imperial</option></select></label>
@@ -176,5 +215,6 @@
   <footer class="footer" data-testid="footer-disclaimer">⚠ ARIA is an engineering assistant. All results must be checked and approved by a licensed engineer.</footer>
   <div id="toast" class="toast" data-testid="toast"></div>
   <script src="app.js"></script>
+  <script src="house.js"></script>
 </body>
 </html>
