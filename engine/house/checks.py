@@ -36,7 +36,7 @@ def _status(v, rng):
 
 REASONS = {
     "cost_per_floor_area": {"below": "Cost per floor area is low for this finish level: a scope item or a quantity may be missing, or a price is too low.",
-                            "above": "Cost per floor area is high for this finish level: check for a quantity error (for example a wrong unit or an extra zero) or a price that is too high."},
+                            "above": "Cost per floor area is high for this finish level: check for a quantity error (for example a wrong unit or an extra zero) or a price that is too high. Very small houses also cost more per floor area (the kitchen and services do not shrink)."},
     "concrete_per_floor_area": {"below": "Too little concrete for the floor area: a structural member may be missing or too small.",
                                 "above": "Too much concrete for the floor area: check member sizes and counts (possible 10× error)."},
     "walls_per_floor": {"below": "Wall area is low for the floor area: check the wall height, perimeter and interior walls.",
@@ -84,8 +84,16 @@ def ratio_checks(a: dict, q, pb: dict, boq: dict, totals: dict, ranges: dict | N
     ct = float(totals["construction_total"])
     cpa = r3(Decimal(str(ct)) / Decimal(str(fa)))
     cfa = rr.get("cost_per_floor_area", {})
-    add("cost_per_floor_area", f"Cost per floor area ({tier})", cpa, f"{pb['currency']}/{au_n}",
-        cfa.get(tier) if isinstance(cfa, dict) else cfa)
+    crng = cfa.get(tier) if isinstance(cfa, dict) else cfa
+    small = rr.get("small_house_area")
+    extra = ""
+    if crng and small and fa < float(small):
+        crng = [float(crng[0]), r3(float(crng[1]) * 1.4)]
+        extra = (f"(Range raised by 40% because the house is small: under {fmt(float(small))} {au_n}; "
+                 "the kitchen, services and site costs do not shrink with the floor area.)")
+    add("cost_per_floor_area", f"Cost per floor area ({tier})", cpa, f"{pb['currency']}/{au_n}", crng)
+    if extra and out and out[-1]["id"] == "cost_per_floor_area":
+        out[-1]["note"] = extra
     conc = nat("concrete_total")
     if conc is not None:
         add("concrete_per_floor_area", "Concrete per floor area", r3(D(conc) / D(fa)), f"{vu_n}/{au_n}",
@@ -206,8 +214,11 @@ def code_checks(a: dict, q, pb: dict, boq: dict) -> list[dict]:
     vals = _metric_values(a, q, boq)
     out = []
     for rule in pb.get("code_checks", []):
-        need = f"{OP_TXT[rule['op']]} {fmt(rule['value'])} {rule['unit']}".strip()
-        if rule["metric"] in ("septic_ok",):
+        has_rule = rule.get("value") is not None and bool(rule.get("quotes"))
+        need = f"{OP_TXT[rule['op']]} {fmt(rule['value'])} {rule['unit']}".strip() if has_rule else "—"
+        if not has_rule:
+            pass
+        elif rule["metric"] in ("septic_ok",):
             need = "septic tank (or sewer connection) included"
         elif rule["metric"] == "toilets_count":
             need = "at least 1 toilet and bath (water closet, lavatory, bath or shower)"
@@ -219,9 +230,11 @@ def code_checks(a: dict, q, pb: dict, boq: dict) -> list[dict]:
             out.append(row)
             continue
         v, unit = mv
-        row["actual"] = ({1: "included", 0: "missing"}[v] if rule["metric"] == "septic_ok" else
-                         f"{fmt(v)} {unit}".strip())
-        hit = find_rule(cc, rule)
+        if rule["metric"] == "septic_ok":
+            row["actual"] = "sewer connection" if a.get("sewer_available") else {1: "septic tank included", 0: "missing"}[v]
+        else:
+            row["actual"] = f"{fmt(v)} {unit}".strip()
+        hit = find_rule(cc, rule) if has_rule else None
         if hit is None:
             row["message"] = f"Not in my library for {cc}."
             out.append(row)

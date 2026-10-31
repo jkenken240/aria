@@ -1,0 +1,247 @@
+# ARIA playbook — Australia (AU)
+# TYPICAL — confirm with your engineer. All prices and rates are SAMPLE — not market rates.
+label: "TYPICAL — confirm with your engineer"
+country: AU
+name: Australia
+currency: AUD
+units: metric
+hours_per_day: 7.6
+working_days_per_week: 5
+default_system: framed_veneer
+systems:
+  framed_veneer:
+    kind: framed_veneer
+    name: "Timber or steel frame on a concrete raft (waffle) slab, brick veneer, pre-painted steel roof"
+    notes:
+      - "Concrete raft / waffle-pod slab with edge beams, designed for the site soil class."
+      - "Wall frames: timber (MGP10 pine) or light-gauge steel, with sarking and insulation batts."
+      - "Brick veneer outside, plasterboard inside."
+      - "Roof: prefabricated trusses with pre-painted steel sheeting (or concrete / terracotta tiles)."
+  rc_frame_masonry:
+    kind: rc_frame_masonry
+    name: "RC frame + concrete block walls (alternative system)"
+    notes:
+      - "Reinforced concrete frame with block walls, rendered; used for some coastal or custom homes."
+
+defaults:
+  storeys: 1
+  height: 2.55
+  finish: standard
+  furnished: none
+  kitchen: open
+  sewer_available: true
+  roof: {type: hip, slope_deg: 22.5, overhang: 0.45, roofing: "pre-painted steel roof sheeting"}
+  bedrooms_per_floor_area: 35
+  bedrooms_per_toilet: 2
+
+rules:
+  bedroom_size: [3.0, 3.3]
+  bedroom_wall_length: 3.3
+  closed_kitchen_wall: 3.0
+  tb_room: {l: 2.0, w: 2.4}
+  main_door: [0.92, 2.04]
+  service_door: [0.82, 2.04]
+  interior_door: [0.82, 2.04]
+  window_round_up: 0.5
+  bricks_per_area: 50
+  stairs: {width: 1.0, max_riser: 0.19, tread: 0.24, waist: 0.15}
+  floor_zone: 0.35
+  lot_reference_floor_area: 120
+  lot_min_qty: 0.4
+  # alternative RC frame system
+  grid_max_spacing: 4.0
+  column_extra_height: 1.5
+  lintels_per_floor_area: 0.008
+  lintels_round_up: 0.25
+  masonry_units_per_area: 12.5
+  plaster_faces_exterior: 2
+
+tiers:
+  economy:
+    label: Economy
+    includes:
+      - "Floor: tiles in wet areas, carpet and vinyl plank elsewhere"
+      - "Walls: plasterboard, 2 coats acrylic"
+      - "Bathroom: tiles to 1.2 m, shower to 2.0 m"
+      - "Windows: aluminium, single glazed; doors: hollow-core"
+      - "Frame: timber (MGP10 pine)"
+    window_pct: 12
+    tb_tile_height: 1.2
+    frame_material: "timber (MGP10 pine)"
+    raft: {slab_t: 0.1, edge_b: 0.3, edge_d: 0.4}
+    suspended_slab_t: 0.15
+    slab_on_grade_t: 0.1
+    members:
+      footing: {l: 1.0, w: 1.0, t: 0.4}
+      column: {b: 0.3, h: 0.3}
+      tie_beam: {b: 0.25, d: 0.4}
+      roof_beam: {b: 0.25, d: 0.4}
+      floor_beam: {b: 0.25, d: 0.45}
+  standard:
+    label: Standard
+    includes:
+      - "Floor: porcelain tiles in living and wet areas, carpet in bedrooms"
+      - "Walls: plasterboard, 3 coats low-sheen acrylic"
+      - "Bathroom: tiles to 2.0 m"
+      - "Windows: aluminium, double glazed; doors: solid-core front door"
+      - "Frame: timber (MGP10 pine)"
+    window_pct: 14
+    tb_tile_height: 2.0
+    frame_material: "timber (MGP10 pine)"
+    raft: {slab_t: 0.1, edge_b: 0.3, edge_d: 0.45}
+    suspended_slab_t: 0.15
+    slab_on_grade_t: 0.1
+    members:
+      footing: {l: 1.2, w: 1.2, t: 0.4}
+      column: {b: 0.3, h: 0.3}
+      tie_beam: {b: 0.3, d: 0.4}
+      roof_beam: {b: 0.3, d: 0.45}
+      floor_beam: {b: 0.3, d: 0.5}
+  premium:
+    label: Premium
+    includes:
+      - "Floor: engineered timber and large-format tiles"
+      - "Walls: plasterboard with square-set corners, premium paint"
+      - "Bathroom: floor-to-ceiling tiles, frameless glass shower"
+      - "Windows: thermally broken aluminium, double glazed low-E"
+      - "Frame: light-gauge steel; extra insulation"
+    window_pct: 17
+    tb_tile_height: 2.55
+    frame_material: "light-gauge steel"
+    raft: {slab_t: 0.1, edge_b: 0.3, edge_d: 0.5}
+    suspended_slab_t: 0.15
+    slab_on_grade_t: 0.1
+    members:
+      footing: {l: 1.4, w: 1.4, t: 0.45}
+      column: {b: 0.35, h: 0.35}
+      tie_beam: {b: 0.3, d: 0.45}
+      roof_beam: {b: 0.3, d: 0.5}
+      floor_beam: {b: 0.3, d: 0.55}
+  long_span_extra: {beam_depth_add: 0.05, footing_add: 0.1}
+
+markups: {general_requirements_pct: 5, overhead_profit_pct: 15, contingency_pct: 10, tax_name: GST, tax_pct: 10}
+
+fees:
+  - {code: permits, label: "Building permit, private certifier and council fees", range_pct: [1.0, 3.0], default_pct: 1.5}
+  - {code: design, label: "House design and structural engineering", range_pct: [3.0, 8.0], default_pct: 4.0}
+  - {code: survey, label: "Site survey, soil test and energy rating", range_pct: [0.5, 2.0], default_pct: 1.0}
+
+furniture:
+  economy: {none: 0, basic: 12000, full: 25000}
+  standard: {none: 0, basic: 20000, full: 45000}
+  premium: {none: 0, basic: 40000, full: 90000}
+
+items:
+  - {code: site_prep, desc: "Site cut and fill, set-out, termite management and services trenching", unit: lot, basis: lot, phase: site_prep, trade: structure, required: true,
+     labor: {driver: footprint, rate: 40, crew: {operator: 1, laborer: 2}}}
+  - {code: raft_slab, desc: "Raft / waffle slab with edge beams, mesh and bars", unit: m3, basis: raft_slab, phase: structure, trade: structure, required: true, systems: [framed_veneer],
+     labor: {rate: 8, crew: {concreter: 3, steel_fixer: 1, laborer: 2}}}
+  - {code: frame_concrete, desc: "RC frame: footings, columns, tie beams, roof beams", unit: m3, basis: frame_concrete, phase: structure, trade: structure, required: true, systems: [rc_frame_masonry],
+     labor: {rate: 3.5, crew: {carpenter: 2, steel_fixer: 2, concreter: 1, laborer: 2}}}
+  - {code: slab_on_grade, desc: "Slab on ground", unit: m3, basis: slab_on_grade, phase: structure, trade: structure, required: true, systems: [rc_frame_masonry],
+     labor: {rate: 8, crew: {concreter: 2, laborer: 2}}}
+  - {code: suspended_slab, desc: "Suspended 1st floor slab with beams", unit: m3, basis: suspended_floor, phase: structure, trade: structure, storeys_min: 2, required: true, systems: [rc_frame_masonry],
+     labor: {rate: 4.5, crew: {carpenter: 2, steel_fixer: 2, concreter: 1, laborer: 2}}}
+  - {code: rc_stairs, desc: "RC stairs", unit: m3, basis: stairs, phase: structure, trade: structure, storeys_min: 2, required: true, systems: [rc_frame_masonry],
+     labor: {rate: 1.5, crew: {carpenter: 1, steel_fixer: 1, laborer: 1}}}
+  - {code: lintels, desc: "Lintels", unit: m3, basis: lintels, phase: structure, trade: structure, systems: [rc_frame_masonry],
+     labor: {rate: 1.5, crew: {bricklayer: 1, laborer: 1}}}
+  - {code: floor_framing, desc: "Upper floor framing (joists and flooring sheets)", unit: m2, basis: floor_framing, phase: structure, trade: structure, systems: [framed_veneer],
+     labor: {rate: 35, crew: {carpenter: 2, laborer: 1}}}
+  - {code: stairs, desc: "Timber stairs with balustrade", unit: lot, basis: lot, phase: structure, trade: structure, storeys_min: 2, required: true, systems: [framed_veneer],
+     labor: {crew_days: 3, crew: {carpenter: 2}}}
+  - {code: wall_frames, desc: "Wall frames (exterior + interior) with bracing and sarking", unit: m2, basis: wall_frames, phase: masonry, trade: structure, required: true, systems: [framed_veneer],
+     labor: {rate: 40, crew: {carpenter: 2, laborer: 1}}}
+  - {code: brick_veneer, desc: "Brick veneer with ties, flashings and weep holes", unit: m2, basis: brick_veneer, phase: masonry, trade: architectural, required: true, systems: [framed_veneer],
+     labor: {rate: 15, crew: {bricklayer: 2, laborer: 1}}}
+  - {code: block_ext, desc: "Concrete block exterior walls, rendered", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true, systems: [rc_frame_masonry],
+     labor: {rate: 9, crew: {bricklayer: 1, laborer: 1}}}
+  - {code: block_int, desc: "Concrete block interior walls", unit: m2, basis: interior_wall, phase: masonry, trade: architectural, systems: [rc_frame_masonry],
+     labor: {rate: 11, crew: {bricklayer: 1, laborer: 1}}}
+  - {code: plaster, desc: "Render and set plaster, both faces", unit: m2, basis: plaster, phase: masonry, trade: architectural, systems: [rc_frame_masonry],
+     labor: {rate: 25, crew: {plasterer: 1, laborer: 1}}}
+  - {code: roof_trusses, desc: "Roof trusses, battens and sarking", unit: m2, basis: roof_area, phase: roofing, trade: structure, required: true,
+     labor: {rate: 70, crew: {carpenter: 3, laborer: 1}}}
+  - {code: roofing, desc: "Pre-painted steel roof sheeting, flashings, gutters and downpipes", unit: m2, basis: roof_area, phase: roofing, trade: architectural, required: true,
+     labor: {rate: 55, crew: {roofer: 2, laborer: 1}}}
+  - {code: electrical, desc: "Electrical: switchboard, wiring, power points, smoke alarms", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf, required: true,
+     labor: {driver: floor_area, rate: 18, crew: {electrician: 1, laborer: 1}}}
+  - {code: plumbing, desc: "Plumbing, drainage, hot water and sanitary fixtures", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf, required: true,
+     labor: {driver: floor_area, rate: 14, crew: {plumber: 1, laborer: 1}}}
+  - {code: ac, desc: "Air conditioning (split systems or ducted)", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf,
+     labor: {driver: floor_area, rate: 30, crew: {ac_technician: 1, laborer: 1}}}
+  - {code: septic_tank, desc: "On-site wastewater system (septic and absorption trench)", unit: lot, basis: lot, when: no_sewer, phase: mepf, trade: mepf, required: true,
+     labor: {crew_days: 4, crew: {operator: 1, plumber: 1, laborer: 1}}}
+  - {code: sewer_connection, desc: "Sewer, stormwater and water connections", unit: lot, basis: lot, when: sewer, phase: mepf, trade: mepf, required: true,
+     labor: {crew_days: 2, crew: {plumber: 1, operator: 1, laborer: 1}}}
+  - {code: insulation_walls, desc: "Wall insulation batts", unit: m2, basis: wall_insulation, phase: finishes, trade: architectural, required: true, systems: [framed_veneer],
+     labor: {rate: 120, crew: {laborer: 2}}}
+  - {code: insulation_ceiling, desc: "Ceiling insulation batts", unit: m2, basis: ceiling_insulation, phase: finishes, trade: architectural, systems: [framed_veneer],
+     labor: {rate: 110, crew: {laborer: 2}}}
+  - {code: plasterboard, desc: "Plasterboard walls and ceilings, set and cornices", unit: m2, basis: plasterboard, phase: finishes, trade: architectural, required: true, systems: [framed_veneer],
+     labor: {rate: 80, crew: {plasterer: 2, laborer: 1}}}
+  - {code: ceiling, desc: "Plasterboard ceilings and eaves lining", unit: m2, basis: ceiling, phase: finishes, trade: architectural, required: true, systems: [rc_frame_masonry],
+     labor: {rate: 45, crew: {plasterer: 2}}}
+  - {code: eaves_lining, desc: "Eaves lining (fibre-cement)", unit: m2, basis: soffit, phase: finishes, trade: architectural, systems: [framed_veneer],
+     labor: {rate: 30, crew: {carpenter: 1, laborer: 1}}}
+  - {code: paint, desc: "Interior painting", unit: m2, basis: paint, phase: finishes, trade: architectural, required: true,
+     labor: {rate: 90, crew: {painter: 2}}}
+  - {code: floor_tile, desc: "Floor finishes (tiles, carpet, timber)", unit: m2, basis: floor_tile, phase: finishes, trade: architectural, required: true,
+     labor: {rate: 25, crew: {tiler: 1, laborer: 1}}}
+  - {code: wall_tile, desc: "Wet area wall tiles and waterproofing", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural,
+     labor: {rate: 10, crew: {tiler: 1}}}
+  - {code: doors, desc: "Doors, frames and hardware", unit: lot, basis: lot_scaled, phase: fixtures, trade: architectural, required: true,
+     labor: {driver: doors_count, rate: 4, crew: {carpenter: 1}}}
+  - {code: windows, desc: "Aluminium windows and sliding doors", unit: m2, basis: windows, phase: fixtures, trade: architectural, required: true,
+     labor: {rate: 14, crew: {carpenter: 2}}}
+  - {code: lighting, desc: "Light fittings", unit: lot, basis: lot_scaled, phase: fixtures, trade: mepf,
+     labor: {driver: floor_area, rate: 55, crew: {electrician: 1}}}
+  - {code: kitchen, desc: "Kitchen cabinets, benchtops and appliances", unit: lot, basis: lot, phase: fixtures, trade: architectural, required: true,
+     labor: {crew_days: 3, crew: {carpenter: 2}}}
+  - {code: shower_glass, desc: "Frameless glass shower screen", unit: lot, basis: per_toilet, phase: fixtures, trade: architectural,
+     labor: {crew_days: 0.5, crew: {carpenter: 1}}}
+
+labor:
+  rate_basis: hourly       # AUD per hour (SAMPLE — not market rates); daily = hourly × 7.6
+  rates: {supervisor: 75, carpenter: 60, bricklayer: 62, concreter: 58, steel_fixer: 58, roofer: 58, plasterer: 58,
+          painter: 52, tiler: 58, electrician: 70, plumber: 72, ac_technician: 70, operator: 65, laborer: 42}
+  item_share_range_pct: [5, 65]
+
+schedule:
+  crews: {site_prep: 1, structure: 1, masonry: 2, roofing: 1, mepf: 3, finishes: 2, fixtures: 2}
+  fixed_days: {mobilization: 3, turnover: 4}
+  permits_calendar_days: [20, 60]
+
+rebar_kg_per_m3: {raft_slab: 90, footings: 85, columns: 180, tie_beams: 140, roof_beams: 150, floor_beams: 150,
+                  suspended_slab: 100, stairs: 110, slab_on_grade: 50, lintels: 100}
+
+materials:
+  - {name: "Ready-mix concrete", unit: m3, factor: 1.0, basis: concrete_total}
+  - {name: "Reinforcement (mesh and trench bars)", unit: kg, factor: 1.0, basis: rebar}
+  - {name: "Bricks (230 x 76 mm, +5% waste)", unit: pcs, factor: 1.05, basis: bricks, round: up}
+  - {name: "Plasterboard sheets 1.2 x 2.4 m (+10% waste)", unit: pcs, factor: 0.382, basis: plasterboard, round: up}
+  - {name: "Roof sheeting (+5% laps and waste)", unit: m2, factor: 1.05, basis: roof_area}
+
+ratios:
+  cost_per_floor_area: {economy: [1500, 2600], standard: [2100, 3700], premium: [3200, 6500]}   # AUD per m2
+  small_house_area: 90
+  concrete_per_floor_area: [0.06, 0.25]
+  walls_per_floor: [0.9, 3.0]
+  formwork_per_concrete: [4.0, 12.0]
+  labor_share_pct: [15, 60]
+  trade_share_pct: {structure: [15, 40], architectural: [35, 65], mepf: [10, 30]}
+  rebar_kg_per_m3: {raft_slab: [50, 130], footings: [60, 120], columns: [120, 250], tie_beams: [90, 200], roof_beams: [90, 200],
+                    floor_beams: [100, 220], suspended_slab: [60, 130], stairs: [70, 150], slab_on_grade: [20, 80], lintels: [60, 150]}
+
+# AU has no building code document in ARIA's library yet (the NCC needs a free ABCB login; see BLOCKERS.md).
+code_checks:
+  - {id: room_area, label: "Minimum habitable room size", metric: min_bedroom_area, op: ">=", value: null, unit: m2, query: "habitable room minimum", quotes: []}
+  - {id: ceiling_height, label: "Minimum ceiling height (habitable rooms)", metric: height, op: ">=", value: null, unit: m, query: "ceiling height habitable room", quotes: []}
+  - {id: window_area, label: "Minimum natural light (window area)", metric: window_ratio_pct, op: ">=", value: null, unit: "%", query: "natural light window area", quotes: []}
+
+risks:
+  - "Soil class not known: the slab design depends on the site classification (A, S, M, H, E, P). Get a soil test."
+  - "Member sizes are typical, not designed. Frame and slab need an engineer's design or AS 1684 span tables."
+  - "Bushfire (BAL) and wind ratings can add cost: check the site."
+  - "Prices are SAMPLE values; get builder and supplier quotes."
+  - "Energy rating (NatHERS) may need more insulation or better windows."

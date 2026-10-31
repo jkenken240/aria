@@ -203,6 +203,8 @@ def _rc(q: Q, a, L, W, H, storeys, fp, fa, per, rp, ext, intw, opening):
         ss = q.add("suspended_slab", "Suspended slab (2nd floor)", q.vol((fp - opening) * st), vu,
                    q.vtxt(f"({fmt(float(fp))} − {fmt(float(opening))}) × {fmt(float(st))}"), S)
         fb = q.get("floor_beams")
+        q.add("suspended_slab_area", "Suspended slab area (2nd floor)", fp - opening, au,
+              f"{fmt(float(fp))} − {fmt(float(opening))}", S)
         sf = q.add("suspended_floor", "Suspended floor (slab + 2nd floor beams)", ss + fb, vu,
                    f"{fmt(float(ss))} + {fmt(float(fb))}", S)
         s = a["stairs"]
@@ -295,9 +297,10 @@ def _wood(q: Q, a, L, W, H, storeys, fp, fa, per, ext, intw, egross, igross, int
     F = "Framing"
     q.add("wall_framing_exterior", "Exterior wall framing (gross wall area)", egross, au, f"{fmt(float(egross))}", F)
     q.add("wall_framing_interior", "Interior wall framing (gross wall area)", igross, au, f"{fmt(float(igross))}", F)
-    if storeys > 1:
-        q.add("floor_framing", "2nd floor framing (joists + subfloor)", fp - opening, au,
-              f"{fmt(float(fp))} − {fmt(float(opening))}", F)
+    framed = storeys - 1 + (1 if a.get("foundation") in ("basement", "crawlspace") else 0)
+    if framed:
+        q.add("floor_framing", "Floor framing (joists + subfloor)", fp * framed - opening, au,
+              f"{fmt(float(fp))} × {framed} floor(s)" + (f" − {fmt(float(opening))} stair opening" if opening else ""), F)
     spl = D(a.get("factors", {}).get("studs_per_length", 1))
     q.count("studs", "Studs (incl. plates, corners, openings)", (per * storeys + int_len) * spl, "pcs",
             f"({fmt(float(per))} × {storeys} + {fmt(float(int_len))}) × {fmt(float(spl))}, rounded up", F)

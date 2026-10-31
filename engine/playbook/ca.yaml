@@ -1,0 +1,277 @@
+# ARIA playbook — Canada (CA)
+# TYPICAL — confirm with your engineer. All prices and rates are SAMPLE — not market rates.
+label: "TYPICAL — confirm with your engineer"
+country: CA
+name: Canada
+currency: CAD
+units: metric
+hours_per_day: 8
+working_days_per_week: 5
+default_system: wood_frame
+systems:
+  wood_frame:
+    kind: wood_frame
+    name: "Wood frame with 2x6 (38 x 140 mm) exterior walls, high insulation, full basement below frost depth"
+    notes:
+      - "Exterior walls 38 x 140 mm (2x6) studs at 400 mm (16 in) on centre, R-20+ insulation, air/vapour barrier."
+      - "Foundation: full basement with poured concrete walls on strip footings below frost depth (default),"
+      - "or a crawlspace / slab with a frost wall."
+      - "Roof: wood trusses, asphalt shingles, high attic insulation."
+  rc_frame_masonry:
+    kind: rc_frame_masonry
+    name: "RC frame + concrete block walls (alternative system)"
+    notes:
+      - "Reinforced concrete frame with block walls and insulation; unusual for houses in Canada."
+
+defaults:
+  storeys: 1
+  height: 2.44
+  finish: standard
+  furnished: none
+  kitchen: open
+  sewer_available: true
+  foundation: basement
+  roof: {type: gable, slope_deg: 26.565, overhang: 0.45, roofing: "architectural asphalt shingles"}
+  bedrooms_per_floor_area: 35
+  bedrooms_per_toilet: 2
+
+rules:
+  stem_wall_height: 1.2          # frost wall for a slab
+  crawl_wall_height: 1.5
+  basement_wall_height: 2.6
+  basement_excavation_depth: 2.3
+  excavation_working_space: 0.6
+  studs_per_length: 3.3          # studs per m of wall (400 mm o.c. plus plates, corners and openings)
+  stud_spacing_label: "400 mm (16 in)"
+  bedroom_size: [3.3, 3.6]
+  bedroom_wall_length: 3.6
+  closed_kitchen_wall: 3.0
+  tb_room: {l: 1.5, w: 2.4}
+  main_door: [0.915, 2.03]
+  service_door: [0.865, 2.03]
+  interior_door: [0.76, 2.03]
+  window_round_up: 0.5
+  stairs: {width: 0.9, max_riser: 0.2, tread: 0.255, waist: 0.15}
+  floor_zone: 0.3
+  lot_reference_floor_area: 110
+  lot_min_qty: 0.4
+  # alternative RC frame system
+  grid_max_spacing: 4.0
+  column_extra_height: 1.8
+  lintels_per_floor_area: 0.008
+  lintels_round_up: 0.25
+  masonry_units_per_area: 12.5
+  plaster_faces_exterior: 2
+
+tiers:
+  economy:
+    label: Economy
+    includes:
+      - "Floor: laminate and vinyl; carpet in bedrooms"
+      - "Walls: 1/2 in drywall, latex paint"
+      - "Bathroom: acrylic tub surround, tile to 1.5 m"
+      - "Windows: vinyl, double glazed low-E; doors: hollow-core"
+      - "Basement: unfinished"
+    window_pct: 10
+    tb_tile_height: 1.5
+    exterior_stud: "38 x 140 mm (2x6)"
+    interior_stud: "38 x 89 mm (2x4)"
+    strip_footing: {b: 0.5, d: 0.2}
+    foundation_wall_t: 0.2
+    slab_on_grade_t: 0.075
+    suspended_slab_t: 0.15
+    members:
+      footing: {l: 1.2, w: 1.2, t: 0.4}
+      column: {b: 0.3, h: 0.3}
+      tie_beam: {b: 0.25, d: 0.4}
+      roof_beam: {b: 0.25, d: 0.4}
+      floor_beam: {b: 0.25, d: 0.45}
+  standard:
+    label: Standard
+    includes:
+      - "Floor: engineered hardwood; tile in wet areas"
+      - "Walls: 1/2 in drywall, eggshell paint"
+      - "Bathroom: tiled shower, tile to 2.0 m"
+      - "Windows: vinyl, triple glazed in cold zones; doors: solid-core"
+      - "Basement: unfinished, insulated walls"
+    window_pct: 12
+    tb_tile_height: 2.0
+    exterior_stud: "38 x 140 mm (2x6)"
+    interior_stud: "38 x 89 mm (2x4)"
+    strip_footing: {b: 0.6, d: 0.2}
+    foundation_wall_t: 0.2
+    slab_on_grade_t: 0.1
+    suspended_slab_t: 0.15
+    members:
+      footing: {l: 1.4, w: 1.4, t: 0.4}
+      column: {b: 0.3, h: 0.3}
+      tie_beam: {b: 0.3, d: 0.4}
+      roof_beam: {b: 0.3, d: 0.45}
+      floor_beam: {b: 0.3, d: 0.5}
+  premium:
+    label: Premium
+    includes:
+      - "Floor: solid hardwood; heated tile floors in wet areas"
+      - "Walls: 5/8 in drywall, premium paint"
+      - "Bathroom: full-height tile, frameless glass shower"
+      - "Windows: fibreglass or wood-clad, triple glazed; doors: solid wood"
+      - "Exterior: stone or fibre-cement cladding; extra exterior insulation"
+    window_pct: 15
+    tb_tile_height: 2.4
+    exterior_stud: "38 x 140 mm (2x6) + 50 mm exterior insulation"
+    interior_stud: "38 x 89 mm (2x4)"
+    strip_footing: {b: 0.6, d: 0.25}
+    foundation_wall_t: 0.25
+    slab_on_grade_t: 0.1
+    suspended_slab_t: 0.15
+    members:
+      footing: {l: 1.5, w: 1.5, t: 0.45}
+      column: {b: 0.35, h: 0.35}
+      tie_beam: {b: 0.3, d: 0.45}
+      roof_beam: {b: 0.3, d: 0.5}
+      floor_beam: {b: 0.3, d: 0.55}
+  long_span_extra: {beam_depth_add: 0.05, footing_add: 0.1}
+
+markups: {general_requirements_pct: 6, overhead_profit_pct: 15, contingency_pct: 10, tax_name: "HST (Ontario)", tax_pct: 13}
+
+fees:
+  - {code: permits, label: "Building permit, development charges and utility connections", range_pct: [1.5, 6.0], default_pct: 2.0}
+  - {code: design, label: "House design (BCIN designer or architect) and engineering", range_pct: [3.0, 8.0], default_pct: 4.0}
+  - {code: survey, label: "Survey, soils report and energy modelling", range_pct: [0.5, 2.0], default_pct: 1.0}
+
+furniture:
+  economy: {none: 0, basic: 15000, full: 30000}
+  standard: {none: 0, basic: 25000, full: 55000}
+  premium: {none: 0, basic: 50000, full: 110000}
+
+items:
+  - {code: site_prep, desc: "Site clearing, layout, grading and services trenching", unit: lot, basis: lot, phase: site_prep, trade: structure, required: true,
+     labor: {driver: footprint, rate: 40, crew: {operator: 1, laborer: 2}}}
+  - {code: excavation, desc: "Basement excavation and backfill", unit: m3, basis: excavation, phase: site_prep, trade: structure, systems: [wood_frame],
+     labor: {rate: 50, crew: {operator: 1, laborer: 1}}}
+  - {code: footings, desc: "Concrete strip footings below frost depth", unit: m3, basis: strip_footings, phase: structure, trade: structure, required: true, systems: [wood_frame],
+     labor: {rate: 5, crew: {concrete_finisher: 2, laborer: 2}}}
+  - {code: foundation_walls, desc: "Poured concrete foundation walls", unit: m3, basis: foundation_walls, phase: structure, trade: structure, systems: [wood_frame],
+     labor: {rate: 4, crew: {concrete_finisher: 2, carpenter: 1, laborer: 2}}}
+  - {code: dampproofing, desc: "Damp-proofing, drainage board and weeping tile", unit: m2, basis: dampproofing, phase: structure, trade: structure, systems: [wood_frame],
+     labor: {rate: 80, crew: {laborer: 2}}}
+  - {code: slab_on_grade, desc: "Basement floor slab (or slab on grade) on gravel and poly", unit: m3, basis: slab_on_grade, phase: structure, trade: structure,
+     labor: {rate: 8, crew: {concrete_finisher: 2, laborer: 2}}}
+  - {code: frame_concrete, desc: "RC frame: footings, columns, tie beams, roof beams", unit: m3, basis: frame_concrete, phase: structure, trade: structure, required: true, systems: [rc_frame_masonry],
+     labor: {rate: 3.0, crew: {carpenter: 2, ironworker: 2, concrete_finisher: 1, laborer: 2}}}
+  - {code: suspended_slab, desc: "Suspended 2nd floor slab with beams", unit: m3, basis: suspended_floor, phase: structure, trade: structure, storeys_min: 2, required: true, systems: [rc_frame_masonry],
+     labor: {rate: 4.0, crew: {carpenter: 2, ironworker: 2, concrete_finisher: 1, laborer: 2}}}
+  - {code: rc_stairs, desc: "RC stairs", unit: m3, basis: stairs, phase: structure, trade: structure, storeys_min: 2, required: true, systems: [rc_frame_masonry],
+     labor: {rate: 1.2, crew: {carpenter: 1, ironworker: 1, laborer: 1}}}
+  - {code: lintels, desc: "Concrete lintels", unit: m3, basis: lintels, phase: structure, trade: structure, systems: [rc_frame_masonry],
+     labor: {rate: 1.2, crew: {mason: 1, laborer: 1}}}
+  - {code: floor_framing, desc: "Floor framing over basement / 2nd floor (engineered joists and subfloor)", unit: m2, basis: floor_framing, phase: structure, trade: structure, systems: [wood_frame],
+     labor: {rate: 40, crew: {framer: 2, laborer: 1}}}
+  - {code: wall_framing_ext, desc: "2x6 exterior wall framing with sheathing and air barrier", unit: m2, basis: wall_framing_exterior, phase: masonry, trade: structure, required: true, systems: [wood_frame],
+     labor: {rate: 22, crew: {framer: 2, laborer: 1}}}
+  - {code: wall_framing_int, desc: "2x4 interior wall framing", unit: m2, basis: wall_framing_interior, phase: masonry, trade: structure, systems: [wood_frame],
+     labor: {rate: 32, crew: {framer: 2, laborer: 1}}}
+  - {code: stairs, desc: "Wood stairs with railing (to upper floor)", unit: lot, basis: lot, phase: structure, trade: structure, storeys_min: 2, required: true, systems: [wood_frame],
+     labor: {crew_days: 3, crew: {carpenter: 2}}}
+  - {code: basement_stairs, desc: "Basement stairs", unit: lot, basis: lot, when: "foundation:basement", phase: structure, trade: structure, systems: [wood_frame],
+     labor: {crew_days: 1.5, crew: {carpenter: 2}}}
+  - {code: block_ext, desc: "Concrete block exterior walls with insulation", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true, systems: [rc_frame_masonry],
+     labor: {rate: 9, crew: {mason: 1, laborer: 1}}}
+  - {code: block_int, desc: "Concrete block interior walls", unit: m2, basis: interior_wall, phase: masonry, trade: architectural, systems: [rc_frame_masonry],
+     labor: {rate: 11, crew: {mason: 1, laborer: 1}}}
+  - {code: plaster, desc: "Plaster / parging, both faces", unit: m2, basis: plaster, phase: masonry, trade: architectural, systems: [rc_frame_masonry],
+     labor: {rate: 20, crew: {mason: 1, laborer: 1}}}
+  - {code: roof_trusses, desc: "Wood roof trusses and roof sheathing", unit: m2, basis: roof_area, phase: roofing, trade: structure, required: true,
+     labor: {rate: 55, crew: {framer: 3, laborer: 1}}}
+  - {code: roofing, desc: "Asphalt shingles, ice and water shield, flashing and eavestroughs", unit: m2, basis: roof_area, phase: roofing, trade: architectural, required: true,
+     labor: {rate: 45, crew: {roofer: 2, laborer: 1}}}
+  - {code: siding, desc: "Exterior cladding and trim", unit: m2, basis: siding, phase: masonry, trade: architectural, required: true, systems: [wood_frame],
+     labor: {rate: 25, crew: {carpenter: 2}}}
+  - {code: electrical, desc: "Electrical: service, panel, wiring and devices", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf, required: true,
+     labor: {driver: floor_area, rate: 10, crew: {electrician: 1, laborer: 1}}}
+  - {code: plumbing, desc: "Plumbing: rough-in, water heater and fixtures", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf, required: true,
+     labor: {driver: floor_area, rate: 8, crew: {plumber: 1, laborer: 1}}}
+  - {code: hvac, desc: "Heating and ventilation: furnace or heat pump, HRV and ducts", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf, required: true,
+     labor: {driver: floor_area, rate: 12, crew: {hvac_tech: 1, laborer: 1}}}
+  - {code: septic_tank, desc: "Private sewage system (septic tank and bed)", unit: lot, basis: lot, when: no_sewer, phase: mepf, trade: mepf, required: true,
+     labor: {crew_days: 4, crew: {operator: 1, laborer: 2}}}
+  - {code: sewer_connection, desc: "Sewer and water service connection", unit: lot, basis: lot, when: sewer, phase: mepf, trade: mepf, required: true,
+     labor: {crew_days: 1.5, crew: {plumber: 1, operator: 1, laborer: 1}}}
+  - {code: insulation_walls, desc: "Wall insulation and vapour barrier", unit: m2, basis: wall_insulation, phase: finishes, trade: architectural, required: true, systems: [wood_frame],
+     labor: {rate: 90, crew: {laborer: 2}}}
+  - {code: insulation_ceiling, desc: "Attic insulation (R-50 blown-in)", unit: m2, basis: ceiling_insulation, phase: finishes, trade: architectural, systems: [wood_frame],
+     labor: {rate: 110, crew: {laborer: 2}}}
+  - {code: drywall, desc: "Drywall, taped and finished (walls and ceilings)", unit: m2, basis: drywall, phase: finishes, trade: architectural, required: true, systems: [wood_frame],
+     labor: {rate: 65, crew: {drywaller: 2, laborer: 1}}}
+  - {code: ceiling, desc: "Ceiling (drywall on furring) and soffits", unit: m2, basis: ceiling, phase: finishes, trade: architectural, required: true, systems: [rc_frame_masonry],
+     labor: {rate: 35, crew: {drywaller: 2}}}
+  - {code: paint, desc: "Interior painting", unit: m2, basis: paint, phase: finishes, trade: architectural, required: true,
+     labor: {rate: 75, crew: {painter: 2}}}
+  - {code: flooring, desc: "Floor finish", unit: m2, basis: floor_tile, phase: finishes, trade: architectural, required: true,
+     labor: {rate: 22, crew: {carpenter: 1, laborer: 1}}}
+  - {code: wall_tile, desc: "Bathroom wall tile", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural,
+     labor: {rate: 7, crew: {tile_setter: 1}}}
+  - {code: soffit, desc: "Soffit and fascia", unit: m2, basis: soffit, phase: finishes, trade: architectural, systems: [wood_frame],
+     labor: {rate: 18, crew: {carpenter: 1, laborer: 1}}}
+  - {code: doors, desc: "Exterior and interior doors with trim and hardware", unit: lot, basis: lot_scaled, phase: fixtures, trade: architectural, required: true,
+     labor: {driver: doors_count, rate: 2, crew: {carpenter: 1}}}
+  - {code: windows, desc: "Windows (energy rated)", unit: m2, basis: windows, phase: fixtures, trade: architectural, required: true,
+     labor: {rate: 14, crew: {carpenter: 2}}}
+  - {code: lighting, desc: "Light fixtures", unit: lot, basis: lot_scaled, phase: fixtures, trade: mepf,
+     labor: {driver: floor_area, rate: 55, crew: {electrician: 1}}}
+  - {code: kitchen, desc: "Kitchen cabinets and countertops", unit: lot, basis: lot, phase: fixtures, trade: architectural, required: true,
+     labor: {crew_days: 3, crew: {carpenter: 2}}}
+  - {code: shower_glass, desc: "Frameless glass shower door", unit: lot, basis: per_toilet, phase: fixtures, trade: architectural,
+     labor: {crew_days: 0.5, crew: {carpenter: 1}}}
+
+labor:
+  rate_basis: hourly      # CAD per hour (SAMPLE — not market rates); daily = hourly × 8
+  rates: {foreman: 55, carpenter: 45, framer: 40, concrete_finisher: 42, ironworker: 48, mason: 46, roofer: 38,
+          drywaller: 40, painter: 34, tile_setter: 42, electrician: 55, plumber: 56, hvac_tech: 55, operator: 50, laborer: 30}
+  item_share_range_pct: [5, 70]
+
+schedule:
+  crews: {site_prep: 1, structure: 1, masonry: 1, roofing: 1, mepf: 3, finishes: 2, fixtures: 2}
+  fixed_days: {mobilization: 3, turnover: 4}
+  permits_calendar_days: [30, 120]
+
+rebar_kg_per_m3: {strip_footings: 50, foundation_walls: 60, slab_on_grade: 15, footings: 85, columns: 180,
+                  tie_beams: 140, roof_beams: 150, floor_beams: 150, suspended_slab: 100, stairs: 110, lintels: 100}
+
+materials:
+  - {name: "Ready-mix concrete", unit: m3, factor: 1.0, basis: concrete_total}
+  - {name: "Rebar", unit: kg, factor: 1.0, basis: rebar}
+  - {name: "Studs 2x6 / 2x4", unit: pcs, factor: 1.0, basis: studs}
+  - {name: "Drywall sheets 1.2 x 2.4 m (+10% waste)", unit: pcs, factor: 0.382, basis: drywall, round: up}
+  - {name: "Shingle bundles (3 per 9.29 m2, +10% waste)", unit: bundle, factor: 0.356, basis: roof_area, round: up}
+
+ratios:
+  cost_per_floor_area: {economy: [2200, 3800], standard: [2800, 4600], premium: [4000, 7500]}   # CAD per m2 (above-grade floor)
+  small_house_area: 80
+  concrete_per_floor_area: [0.08, 0.60]
+  walls_per_floor: [0.9, 3.0]
+  formwork_per_concrete: [4.0, 12.0]
+  labor_share_pct: [15, 60]
+  trade_share_pct: {structure: [20, 45], architectural: [30, 62], mepf: [12, 35]}
+  rebar_kg_per_m3: {strip_footings: [30, 120], foundation_walls: [30, 130], slab_on_grade: [0, 70], footings: [60, 120],
+                    columns: [120, 250], tie_beams: [90, 200], roof_beams: [90, 200], floor_beams: [100, 220],
+                    suspended_slab: [60, 130], stairs: [70, 150], lintels: [60, 150]}
+
+# From the National Building Code of Canada 2020 (in ARIA's library). Minimum room areas and window glass areas
+# are not rules in this edition's text found by ARIA, so those stay NOT CHECKED.
+code_checks:
+  - {id: ceiling_height, label: "Minimum ceiling height (living rooms, kitchens, bedrooms)", metric: height, op: ">=", value: 2.1, unit: m,
+     query: "Room Ceiling Heights minimum ceiling height", quotes: ["Table 9.5.3.1. Room Ceiling Heights", "Living room or space", "Minimum Ceiling Height, m", "2.1 2.1 2.1"]}
+  - {id: fixtures, label: "Required fixtures: kitchen sink, lavatory, bath or shower, water closet", metric: toilets_count, op: ">=", value: 1, unit: "",
+     query: "Required Fixtures kitchen sink lavatory water closet dwelling unit", quotes: ["9.31.4.1. Required Fixtures", "water closet shall be provided for every dwelling unit"]}
+  - {id: septic, label: "Private sewage system where no public sewer", metric: septic_ok, op: "==", value: 1, unit: "",
+     query: "Discharge of Sewage public sewage system private sewage disposal", quotes: ["9.31.5.2. Discharge of Sewage", "Where a public sewage system is not available"]}
+  - {id: room_area, label: "Minimum bedroom area", metric: min_bedroom_area, op: ">=", value: null, unit: m2, query: "bedroom minimum area", quotes: []}
+  - {id: window_area, label: "Minimum window glass area", metric: window_ratio_pct, op: ">=", value: null, unit: "%", query: "window glass area", quotes: []}
+
+risks:
+  - "Frost depth and soil not known: footings must be below the local frost depth; get a soils check."
+  - "Member sizes are typical, not designed. Joists, beams, lintels and trusses need engineering or Part 9 span tables."
+  - "Prices are SAMPLE values; lumber prices change fast. Get supplier quotes."
+  - "Energy code (insulation, windows, air tightness) depends on the province and climate zone."
+  - "Tax is set to Ontario HST 13%: change it for your province."

@@ -148,11 +148,15 @@ def price_boq(a: dict, q, pb: dict, prices: dict, extra_items: list | None = Non
         if basis == "lot":
             qty, qformula = Decimal(1), "1 lot"
         elif basis == "lot_scaled":
-            if ref and fa_nat > ref:
-                qty = Decimal(str(r3(fa_nat / ref)))
-                qformula = f"{fmt(float(fa_nat))} / {fmt(float(ref))} (lot is for a house up to {fmt(float(ref))} {AREA_UNIT[pb['units']]})"
+            lot_min = D(pb["rules"].get("lot_min_qty", 1))
+            scaled = Decimal(str(r3(fa_nat / ref))) if ref else Decimal(1)
+            if ref and scaled > lot_min:
+                qty = scaled
+                qformula = (f"{fmt(float(fa_nat))} / {fmt(float(ref))} (one lot is priced for a "
+                            f"{fmt(float(ref))} {AREA_UNIT[pb['units']]} house)")
             else:
-                qty, qformula = Decimal(1), "1 lot"
+                qty = lot_min
+                qformula = f"{fmt(float(lot_min))} lot (minimum)" if lot_min != 1 else "1 lot"
         elif basis == "per_toilet":
             qty = Decimal(int(a.get("toilets", 1)))
             qformula = f"{int(qty)} toilet and bath(s)"
@@ -299,6 +303,8 @@ def materials(q, pb: dict) -> list[dict]:
         total, parts, ok = Decimal(0), [], True
         for basis, factor in terms:
             v = q.get(basis)
+            if v is None and basis.endswith("_pcs"):
+                v = q.get(basis[:-4])
             if v is None:
                 ok = False
                 break

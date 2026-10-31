@@ -1,0 +1,224 @@
+# ARIA playbook — Italy (IT)
+# TYPICAL — confirm with your engineer. All prices and rates are SAMPLE — not market rates.
+label: "TYPICAL — confirm with your engineer"
+country: IT
+name: Italy
+currency: EUR
+units: metric
+hours_per_day: 8
+working_days_per_week: 5
+default_system: rc_frame_masonry
+systems:
+  rc_frame_masonry:
+    name: "Seismic RC frame (NTC 2018) + clay block (laterizio) walls with external insulation, pitched clay-tile roof"
+    notes:
+      - "Reinforced concrete frame designed for the local seismic zone (NTC 2018) by a licensed engineer."
+      - "Exterior walls 300 mm insulating clay block (laterizio) with 120 mm external insulation (cappotto)."
+      - "Interior walls 80 mm hollow clay block, plastered both faces."
+      - "Ventilated ground floor (vespaio aerato) with concrete slab."
+      - "Pitched roof: insulated timber structure with clay tiles."
+
+defaults:
+  storeys: 1
+  height: 2.7
+  finish: standard
+  furnished: none
+  kitchen: open
+  sewer_available: true
+  roof: {type: gable, slope_deg: 17, overhang: 0.5, roofing: "clay tiles on insulated timber roof"}
+  bedrooms_per_floor_area: 30
+  bedrooms_per_toilet: 2
+
+rules:
+  grid_max_spacing: 4.5
+  long_span_threshold: 4.0
+  column_extra_height: 1.2
+  floor_zone: 0.3
+  lintels_per_floor_area: 0.008
+  lintels_round_up: 0.25
+  bedroom_wall_length: grid
+  closed_kitchen_wall: grid
+  tb_room: {l: 2.0, w: 2.2}
+  main_door: [1.0, 2.2]
+  service_door: [0.9, 2.1]
+  interior_door: [0.8, 2.1]
+  window_round_up: 0.5
+  masonry_units_per_area: {exterior: 21, interior: 16}   # 300 mm block 250 x 190 face; 80 mm hollow block 250 x 250
+  plaster_faces_exterior: 1       # outside face is covered by the external insulation (render included)
+  stairs: {width: 1.0, max_riser: 0.18, tread: 0.28, waist: 0.15}
+  lot_reference_floor_area: 80
+  lot_min_qty: 0.5
+
+tiers:
+  economy:
+    label: Economy
+    includes:
+      - "Floor: ceramic tiles (gres) 30 x 30 cm"
+      - "Walls: plaster (intonaco civile), 2 coats washable paint"
+      - "Bathroom: wall tiles to 1.2 m"
+      - "Doors: laminate interior doors; windows: PVC double glazed"
+      - "Heating: condensing boiler and radiators"
+    window_pct: 13
+    tb_tile_height: 1.2
+    slab_on_grade_t: 0.1
+    suspended_slab_t: 0.25
+    members:
+      footing: {l: 1.2, w: 1.2, t: 0.5}
+      column: {b: 0.3, h: 0.3}
+      tie_beam: {b: 0.3, d: 0.5}
+      roof_beam: {b: 0.3, d: 0.3}
+      floor_beam: {b: 0.3, d: 0.5}
+  standard:
+    label: Standard
+    includes:
+      - "Floor: porcelain stoneware (gres porcellanato) 60 x 60 cm"
+      - "Walls: plaster with smooth finish, 3 coats paint"
+      - "Bathroom: wall tiles to 2.0 m"
+      - "Doors: wood-finish interior doors; windows: PVC double glazed low-E"
+      - "Heating: air-to-water heat pump with radiant floor"
+    window_pct: 15
+    tb_tile_height: 2.0
+    slab_on_grade_t: 0.1
+    suspended_slab_t: 0.25
+    members:
+      footing: {l: 1.4, w: 1.4, t: 0.5}
+      column: {b: 0.3, h: 0.4}
+      tie_beam: {b: 0.3, d: 0.6}
+      roof_beam: {b: 0.3, d: 0.35}
+      floor_beam: {b: 0.3, d: 0.5}
+  premium:
+    label: Premium
+    includes:
+      - "Floor: large-format porcelain or oak parquet"
+      - "Walls: fine plaster, premium paint"
+      - "Bathroom: full-height tiles, glass shower enclosure"
+      - "Doors: solid wood; windows: wood-aluminium triple glazed"
+      - "Heating: heat pump, radiant floor, mechanical ventilation with heat recovery"
+    window_pct: 17
+    tb_tile_height: 2.7
+    slab_on_grade_t: 0.12
+    suspended_slab_t: 0.25
+    members:
+      footing: {l: 1.5, w: 1.5, t: 0.6}
+      column: {b: 0.4, h: 0.4}
+      tie_beam: {b: 0.4, d: 0.6}
+      roof_beam: {b: 0.3, d: 0.4}
+      floor_beam: {b: 0.3, d: 0.55}
+  long_span_extra: {beam_depth_add: 0.05, footing_add: 0.1}
+
+markups: {general_requirements_pct: 5, overhead_profit_pct: 15, contingency_pct: 10, tax_name: IVA, tax_pct: 10}
+
+fees:
+  - {code: permits, label: "Building permit (permesso di costruire) and municipal charges", range_pct: [2.0, 6.0], default_pct: 3.0}
+  - {code: design, label: "Architectural, structural (seismic) design and energy certificate", range_pct: [6.0, 10.0], default_pct: 7.0}
+  - {code: supervision, label: "Works direction and site safety coordination", range_pct: [3.0, 6.0], default_pct: 4.0}
+
+furniture:
+  economy: {none: 0, basic: 8000, full: 18000}
+  standard: {none: 0, basic: 14000, full: 30000}
+  premium: {none: 0, basic: 28000, full: 60000}
+
+items:
+  - {code: site_prep, desc: "Site set-up, setting out, excavation and backfill", unit: lot, basis: lot, phase: site_prep, trade: structure, required: true,
+     labor: {driver: footprint, rate: 15, crew: {laborer: 3}}}
+  - {code: frame_concrete, desc: "Seismic RC frame: footings, columns, foundation beams, ring beams (concrete, rebar, formwork)", unit: m3, basis: frame_concrete, phase: structure, trade: structure, required: true,
+     labor: {rate: 2.0, crew: {carpenter: 2, steel_fixer: 1, laborer: 1}}}
+  - {code: floor_beams, desc: "1st floor beams (RC)", unit: m3, basis: floor_beams, phase: structure, trade: structure, storeys_min: 2, required: true,
+     labor: {rate: 2.0, crew: {carpenter: 2, steel_fixer: 1, laborer: 1}}}
+  - {code: suspended_slab, desc: "1st floor slab, clay block and concrete (latero-cemento)", unit: m2, basis: suspended_slab_area, phase: structure, trade: structure, storeys_min: 2, required: true,
+     labor: {rate: 35, crew: {carpenter: 2, steel_fixer: 1, mason: 1, laborer: 2}}}
+  - {code: stairs, desc: "RC stairs", unit: m3, basis: stairs, phase: structure, trade: structure, storeys_min: 2, required: true,
+     labor: {rate: 1.2, crew: {carpenter: 1, steel_fixer: 1, laborer: 1}}}
+  - {code: ground_floor, desc: "Ventilated ground floor (vespaio aerato) with concrete slab and vapour barrier", unit: m2, basis: footprint, phase: structure, trade: structure, required: true,
+     labor: {rate: 30, crew: {mason: 2, laborer: 2}}}
+  - {code: lintels, desc: "Lintels and ring beams over openings", unit: m3, basis: lintels, phase: structure, trade: structure,
+     labor: {rate: 1.5, crew: {carpenter: 1, mason: 1, laborer: 1}}}
+  - {code: block_ext, desc: "300 mm insulating clay block exterior walls (net of openings)", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true,
+     labor: {rate: 20, crew: {mason: 1, laborer: 1}}}
+  - {code: block_int, desc: "80 mm hollow clay block interior walls (net of openings)", unit: m2, basis: interior_wall, phase: masonry, trade: architectural,
+     labor: {rate: 12, crew: {mason: 1, laborer: 1}}}
+  - {code: plaster, desc: "Interior plaster (intonaco civile)", unit: m2, basis: plaster, phase: masonry, trade: architectural,
+     labor: {rate: 35, crew: {plasterer: 1, laborer: 1}}}
+  - {code: etics, desc: "External insulation 120 mm with render (cappotto)", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true,
+     labor: {rate: 15, crew: {etics_installer: 2, laborer: 1}}}
+  - {code: roof_structure, desc: "Insulated timber roof structure with membrane", unit: m2, basis: roof_area, phase: roofing, trade: structure, required: true,
+     labor: {rate: 12, crew: {carpenter: 2, laborer: 1}}}
+  - {code: roof_tiles, desc: "Clay roof tiles, gutters and flashing", unit: m2, basis: roof_area, phase: roofing, trade: architectural, required: true,
+     labor: {rate: 30, crew: {roofer: 2, laborer: 1}}}
+  - {code: electrical, desc: "Electrical installation", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf, required: true,
+     labor: {driver: floor_area, rate: 10, crew: {electrician: 1, laborer: 1}}}
+  - {code: plumbing, desc: "Plumbing, drainage and sanitary fixtures", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf, required: true,
+     labor: {driver: floor_area, rate: 8, crew: {plumber: 1, laborer: 1}}}
+  - {code: heating, desc: "Heating and hot water (heat pump or boiler, emitters)", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf, required: true,
+     labor: {driver: floor_area, rate: 8, crew: {plumber: 1, laborer: 1}}}
+  - {code: septic_tank, desc: "Septic (Imhoff) tank and soak-away (no sewer)", unit: lot, basis: lot, when: no_sewer, phase: mepf, trade: mepf, required: true,
+     labor: {crew_days: 5, crew: {mason: 1, laborer: 2}}}
+  - {code: sewer_connection, desc: "Sewer connection", unit: lot, basis: lot, when: sewer, phase: mepf, trade: mepf, required: true,
+     labor: {crew_days: 2, crew: {plumber: 1, laborer: 1}}}
+  - {code: ceiling, desc: "Ceilings: plasterboard and eaves lining", unit: m2, basis: ceiling, phase: finishes, trade: architectural, required: true,
+     labor: {rate: 25, crew: {plasterer: 1, laborer: 1}}}
+  - {code: floor_tile, desc: "Floor finish with screed and skirting", unit: m2, basis: floor_tile, phase: finishes, trade: architectural, required: true,
+     labor: {rate: 15, crew: {tile_setter: 1, laborer: 1}}}
+  - {code: wall_tile, desc: "Bathroom wall tiles", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural,
+     labor: {rate: 12, crew: {tile_setter: 1}}}
+  - {code: paint, desc: "Painting, walls and ceilings", unit: m2, basis: paint, phase: finishes, trade: architectural, required: true,
+     labor: {rate: 60, crew: {painter: 1}}}
+  - {code: doors, desc: "Front door (security) and interior doors", unit: lot, basis: lot_scaled, phase: fixtures, trade: architectural, required: true,
+     labor: {driver: doors_count, rate: 2, crew: {carpenter: 1}}}
+  - {code: windows, desc: "Windows with shutters", unit: m2, basis: windows, phase: fixtures, trade: architectural, required: true,
+     labor: {rate: 6, crew: {carpenter: 1, laborer: 1}}}
+  - {code: lighting, desc: "Lighting fixtures", unit: lot, basis: lot_scaled, phase: fixtures, trade: mepf,
+     labor: {driver: floor_area, rate: 30, crew: {electrician: 1}}}
+  - {code: kitchen, desc: "Kitchen units and worktop", unit: lot, basis: lot, phase: fixtures, trade: architectural, required: true,
+     labor: {crew_days: 2, crew: {carpenter: 2}}}
+  - {code: shower_glass, desc: "Glass shower enclosure", unit: lot, basis: per_toilet, phase: fixtures, trade: architectural,
+     labor: {crew_days: 0.5, crew: {carpenter: 1}}}
+  - {code: stair_finish, desc: "Stair stone cladding and railing", unit: lot, basis: lot, phase: fixtures, trade: architectural, storeys_min: 2, required: true,
+     labor: {crew_days: 4, crew: {tile_setter: 1, carpenter: 1}}}
+
+labor:
+  rate_basis: hourly       # EUR per hour (SAMPLE — not market rates); daily = hourly × 8
+  rates: {foreman: 38, carpenter: 30, mason: 30, steel_fixer: 30, plasterer: 29, etics_installer: 29, roofer: 30,
+          tile_setter: 30, painter: 28, electrician: 32, plumber: 32, laborer: 24}
+  item_share_range_pct: [3, 55]
+
+schedule:
+  crews: {site_prep: 1, structure: 1, masonry: 2, roofing: 1, mepf: 2, finishes: 2, fixtures: 1}
+  fixed_days: {mobilization: 5, turnover: 5}
+  permits_calendar_days: [60, 120]
+
+rebar_kg_per_m3: {footings: 100, columns: 220, tie_beams: 160, roof_beams: 140, floor_beams: 170,
+                  stairs: 120, slab_on_grade: 40, lintels: 110}
+
+materials:
+  - {name: "Ready-mix concrete, all members", unit: m3, factor: 1.0, basis: concrete_total}
+  - {name: "Reinforcing steel B450C", unit: kg, factor: 1.0, basis: rebar}
+  - {name: "Clay blocks 300 mm (exterior)", unit: pcs, factor: 1.0, basis: chb_exterior_pcs}
+  - {name: "Hollow clay blocks 80 mm (interior)", unit: pcs, factor: 1.0, basis: chb_interior_pcs}
+  - {name: "Mortar (premixed bags 25 kg)", unit: bag, terms: [[exterior_wall, 1.2], [interior_wall, 0.5]], round: up}
+  - {name: "Plaster (premixed bags 25 kg)", unit: bag, factor: 0.6, basis: plaster, round: up}
+
+ratios:
+  cost_per_floor_area: {economy: [1500, 2600], standard: [1900, 3300], premium: [2700, 4800]}   # EUR per m2
+  small_house_area: 70
+  concrete_per_floor_area: [0.30, 0.90]
+  walls_per_floor: [1.0, 3.0]
+  formwork_per_concrete: [3.5, 12.0]
+  labor_share_pct: [18, 55]
+  trade_share_pct: {structure: [25, 50], architectural: [30, 60], mepf: [10, 30]}
+  rebar_kg_per_m3: {footings: [70, 140], columns: [150, 280], tie_beams: [110, 220], roof_beams: [100, 200], floor_beams: [110, 230],
+                    stairs: [80, 160], slab_on_grade: [20, 80], lintels: [70, 160]}
+
+# ARIA's IT library holds NTC 2018 and its Circolare (structural rules only). Room sizes, ceiling heights and window
+# ratios are in other decrees that are not in the library, so these checks stay NOT CHECKED.
+code_checks:
+  - {id: room_area, label: "Minimum bedroom area", metric: min_bedroom_area, op: ">=", value: null, unit: m2, query: "superficie minima camera", quotes: []}
+  - {id: ceiling_height, label: "Minimum ceiling height (habitable rooms)", metric: height, op: ">=", value: null, unit: m, query: "altezza minima locali abitazione", quotes: []}
+  - {id: window_area, label: "Minimum window area (daylight ratio)", metric: window_ratio_pct, op: ">=", value: null, unit: "%", query: "superficie finestrata", quotes: []}
+
+risks:
+  - "Seismic zone: NTC 2018 requires a structural design and calculation report by a licensed engineer."
+  - "Soil not tested: a geological and geotechnical report is needed for the permit."
+  - "Member sizes are typical, not designed. A licensed engineer must design the structure."
+  - "Energy rules: insulation and windows must meet the local minimum energy requirements (energy certificate)."
+  - "Prices are SAMPLE values; check with local price lists (prezzari) and supplier quotes."

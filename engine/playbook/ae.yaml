@@ -1,0 +1,232 @@
+# ARIA playbook — United Arab Emirates (AE)
+# TYPICAL — confirm with your engineer. All prices and rates are SAMPLE — not market rates.
+label: "TYPICAL — confirm with your engineer"
+country: AE
+name: United Arab Emirates
+currency: AED
+units: metric
+hours_per_day: 8
+working_days_per_week: 6
+default_system: rc_frame_masonry
+systems:
+  rc_frame_masonry:
+    name: "RC frame + 200 mm concrete block walls, flat RC roof with waterproofing and insulation"
+    notes:
+      - "Reinforced concrete frame on isolated footings; ground beams tie the footings."
+      - "Exterior walls 200 mm concrete block, interior walls 100 mm block, plastered both faces."
+      - "Flat RC roof slab with parapet, waterproofing membrane, insulation and screed to falls."
+      - "Heavy air-conditioning load: ducted split units sized for the whole house."
+
+defaults:
+  storeys: 1
+  height: 3.2
+  finish: standard
+  furnished: none
+  kitchen: closed
+  sewer_available: true
+  roof: {type: flat, slope_deg: 0, overhang: 0, roofing: "RC slab, waterproofing membrane, insulation, screed and tiles"}
+  bedrooms_per_floor_area: 30
+  bedrooms_per_toilet: 1
+
+rules:
+  grid_max_spacing: 4.5
+  long_span_threshold: 4.0
+  column_extra_height: 1.8      # deeper footings (sand) + roof slab bearing
+  floor_zone: 0.6
+  lintels_per_floor_area: 0.012
+  lintels_round_up: 0.25
+  bedroom_wall_length: grid
+  closed_kitchen_wall: grid
+  tb_room: {l: 2.0, w: 2.5}
+  main_door: [1.2, 2.4]
+  service_door: [0.9, 2.1]
+  interior_door: [0.9, 2.1]
+  window_round_up: 0.5
+  masonry_units_per_area: 12.5   # 400 x 200 mm block face
+  plaster_faces_exterior: 2
+  parapet_height: 1.0
+  stairs: {width: 1.2, max_riser: 0.17, tread: 0.28, waist: 0.15}
+  lot_reference_floor_area: 150
+  lot_min_qty: 0.35
+
+tiers:
+  economy:
+    label: Economy
+    includes:
+      - "Floor: 600 x 600 mm ceramic tiles"
+      - "Walls: cement plaster, 2 coats emulsion paint"
+      - "Toilet and bath: wall tiles to 2.4 m"
+      - "Doors: flush doors; windows: aluminium, single tinted glass"
+      - "False ceiling: gypsum board in wet areas, plain plaster elsewhere"
+      - "Air conditioning: split units, basic brands"
+    window_pct: 10
+    tb_tile_height: 2.4
+    slab_on_grade_t: 0.15
+    suspended_slab_t: 0.2
+    roof_slab_t: 0.2
+    members:
+      footing: {l: 1.2, w: 1.2, t: 0.4}
+      column: {b: 0.3, h: 0.3}
+      tie_beam: {b: 0.25, d: 0.4}
+      roof_beam: {b: 0.25, d: 0.5}
+      floor_beam: {b: 0.25, d: 0.5}
+  standard:
+    label: Standard
+    includes:
+      - "Floor: 800 x 800 mm porcelain tiles"
+      - "Walls: plaster, 3 coats acrylic emulsion"
+      - "Toilet and bath: wall tiles to 2.4 m"
+      - "Doors: solid core doors; windows: aluminium, double glazed"
+      - "False ceiling: gypsum board throughout"
+      - "Air conditioning: ducted split units, mid-range brands"
+    window_pct: 12
+    tb_tile_height: 2.4
+    slab_on_grade_t: 0.15
+    suspended_slab_t: 0.2
+    roof_slab_t: 0.2
+    members:
+      footing: {l: 1.4, w: 1.4, t: 0.4}
+      column: {b: 0.3, h: 0.4}
+      tie_beam: {b: 0.3, d: 0.5}
+      roof_beam: {b: 0.3, d: 0.5}
+      floor_beam: {b: 0.3, d: 0.55}
+  premium:
+    label: Premium
+    includes:
+      - "Floor: large-format porcelain or marble"
+      - "Walls: plaster with skim coat, premium paint"
+      - "Toilet and bath: full-height tiles, glass shower enclosure"
+      - "Doors: solid wood; windows: thermally broken aluminium, double glazed low-E"
+      - "False ceiling: gypsum with cove lighting"
+      - "Air conditioning: ducted inverter units, premium brands"
+    window_pct: 14
+    tb_tile_height: 3.2
+    slab_on_grade_t: 0.15
+    suspended_slab_t: 0.25
+    roof_slab_t: 0.25
+    members:
+      footing: {l: 1.5, w: 1.5, t: 0.5}
+      column: {b: 0.4, h: 0.4}
+      tie_beam: {b: 0.3, d: 0.5}
+      roof_beam: {b: 0.3, d: 0.6}
+      floor_beam: {b: 0.3, d: 0.6}
+  long_span_extra: {beam_depth_add: 0.05, footing_add: 0.1}
+
+markups: {general_requirements_pct: 5, overhead_profit_pct: 15, contingency_pct: 10, tax_name: VAT, tax_pct: 5}
+
+fees:
+  - {code: permits, label: "Building permit, civil defence and utility connection approvals", range_pct: [1.5, 3.5], default_pct: 2.0}
+  - {code: design, label: "Architectural and structural design (licensed consultant)", range_pct: [3.0, 7.0], default_pct: 5.0}
+  - {code: supervision, label: "Consultant site supervision", range_pct: [2.0, 4.0], default_pct: 2.5}
+
+furniture:
+  economy: {none: 0, basic: 25000, full: 50000}
+  standard: {none: 0, basic: 40000, full: 90000}
+  premium: {none: 0, basic: 80000, full: 180000}
+
+items:
+  - {code: site_prep, desc: "Site clearing, setting out, excavation, anti-termite and backfill", unit: lot, basis: lot, phase: site_prep, trade: structure, required: true,
+     labor: {driver: footprint, rate: 12, crew: {laborer: 4}}}
+  - {code: frame_concrete, desc: "RC frame: footings, columns, ground beams, roof beams (concrete, rebar, formwork)", unit: m3, basis: frame_concrete, phase: structure, trade: structure, required: true,
+     labor: {rate: 1.8, crew: {carpenter: 2, steel_fixer: 2, mason: 1, laborer: 3}}}
+  - {code: suspended_slab, desc: "1st floor slab with floor beams", unit: m3, basis: suspended_floor, phase: structure, trade: structure, storeys_min: 2, required: true,
+     labor: {rate: 2.0, crew: {carpenter: 2, steel_fixer: 2, mason: 1, laborer: 3}}}
+  - {code: stairs, desc: "RC stairs", unit: m3, basis: stairs, phase: structure, trade: structure, storeys_min: 2, required: true,
+     labor: {rate: 1.0, crew: {carpenter: 1, steel_fixer: 1, mason: 1, laborer: 2}}}
+  - {code: slab_on_grade, desc: "Ground slab on polythene and compacted fill", unit: m3, basis: slab_on_grade, phase: structure, trade: structure, required: true,
+     labor: {rate: 4.0, crew: {mason: 2, laborer: 4}}}
+  - {code: roof_slab, desc: "Flat RC roof slab", unit: m3, basis: roof_slab, when: flat_roof, phase: structure, trade: structure, required: true,
+     labor: {rate: 2.0, crew: {carpenter: 2, steel_fixer: 2, mason: 1, laborer: 3}}}
+  - {code: lintels, desc: "Lintels and tie columns", unit: m3, basis: lintels, phase: structure, trade: structure,
+     labor: {rate: 1.0, crew: {carpenter: 1, mason: 1, laborer: 2}}}
+  - {code: block200, desc: "200 mm concrete block exterior walls (net of openings)", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true,
+     labor: {rate: 10, crew: {mason: 1, laborer: 1}}}
+  - {code: block100, desc: "100 mm concrete block interior walls (net of openings)", unit: m2, basis: interior_wall, phase: masonry, trade: architectural,
+     labor: {rate: 12, crew: {mason: 1, laborer: 1}}}
+  - {code: parapet, desc: "Roof parapet wall (block, plaster and coping)", unit: m2, basis: parapet_wall, when: flat_roof, phase: masonry, trade: architectural,
+     labor: {rate: 6, crew: {mason: 1, laborer: 1}}}
+  - {code: plaster, desc: "Cement plaster, both faces", unit: m2, basis: plaster, phase: masonry, trade: architectural,
+     labor: {rate: 22, crew: {mason: 1, laborer: 1}}}
+  - {code: waterproofing, desc: "Roof waterproofing membrane, screed to falls and protection", unit: m2, basis: roof_plan, when: flat_roof, phase: roofing, trade: architectural, required: true,
+     labor: {rate: 40, crew: {waterproofer: 2, laborer: 1}}}
+  - {code: roof_insulation, desc: "Roof thermal insulation boards", unit: m2, basis: roof_plan, when: flat_roof, phase: roofing, trade: architectural,
+     labor: {rate: 60, crew: {waterproofer: 1, laborer: 1}}}
+  - {code: electrical, desc: "Electrical installation (conduits, wiring, DB)", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf, required: true,
+     labor: {driver: floor_area, rate: 12, crew: {electrician: 1, laborer: 1}}}
+  - {code: plumbing, desc: "Plumbing, drainage and sanitary fixtures", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf, required: true,
+     labor: {driver: floor_area, rate: 10, crew: {plumber: 1, laborer: 1}}}
+  - {code: ac, desc: "Air conditioning (ducted split units, ducts, grilles)", unit: lot, basis: lot_scaled, phase: mepf, trade: mepf, required: true,
+     labor: {driver: floor_area, rate: 10, crew: {ac_technician: 1, laborer: 1}}}
+  - {code: septic_tank, desc: "Septic tank and soak-away (no sewer)", unit: lot, basis: lot, when: no_sewer, phase: mepf, trade: mepf, required: true,
+     labor: {crew_days: 8, crew: {mason: 2, laborer: 2}}}
+  - {code: sewer_connection, desc: "Sewer connection to the municipal line", unit: lot, basis: lot, when: sewer, phase: mepf, trade: mepf, required: true,
+     labor: {crew_days: 2, crew: {plumber: 1, laborer: 2}}}
+  - {code: ceiling, desc: "Gypsum false ceiling", unit: m2, basis: ceiling, phase: finishes, trade: architectural, required: true,
+     labor: {rate: 15, crew: {carpenter: 2, laborer: 1}}}
+  - {code: floor_tile, desc: "Floor tiles with skirting", unit: m2, basis: floor_tile, phase: finishes, trade: architectural, required: true,
+     labor: {rate: 10, crew: {tile_setter: 1, laborer: 1}}}
+  - {code: wall_tile, desc: "Toilet and bath wall tiles", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural,
+     labor: {rate: 8, crew: {tile_setter: 1, laborer: 1}}}
+  - {code: paint, desc: "Painting, walls and ceilings", unit: m2, basis: paint, phase: finishes, trade: architectural, required: true,
+     labor: {rate: 40, crew: {painter: 1, laborer: 1}}}
+  - {code: doors, desc: "Doors with frames and ironmongery", unit: lot, basis: lot_scaled, phase: fixtures, trade: architectural, required: true,
+     labor: {driver: doors_count, rate: 1.5, crew: {carpenter: 1, laborer: 1}}}
+  - {code: windows, desc: "Aluminium windows", unit: m2, basis: windows, phase: fixtures, trade: architectural, required: true,
+     labor: {rate: 8, crew: {carpenter: 1, laborer: 1}}}
+  - {code: lighting, desc: "Lighting fixtures", unit: lot, basis: lot_scaled, phase: fixtures, trade: mepf,
+     labor: {driver: floor_area, rate: 30, crew: {electrician: 1}}}
+  - {code: kitchen, desc: "Kitchen cabinets and worktop", unit: lot, basis: lot, phase: fixtures, trade: architectural, required: true,
+     labor: {crew_days: 4, crew: {carpenter: 2}}}
+  - {code: shower_glass, desc: "Glass shower enclosure", unit: lot, basis: per_toilet, phase: fixtures, trade: architectural,
+     labor: {crew_days: 1, crew: {carpenter: 1, laborer: 1}}}
+  - {code: stair_finish, desc: "Stair finish (marble or tiles) and railing", unit: lot, basis: lot, phase: fixtures, trade: architectural, storeys_min: 2, required: true,
+     labor: {crew_days: 5, crew: {tile_setter: 1, carpenter: 1, laborer: 1}}}
+
+labor:
+  rate_basis: daily       # AED per 8-hour day (SAMPLE — not market rates)
+  rates: {foreman: 300, carpenter: 180, mason: 180, steel_fixer: 180, tile_setter: 190, painter: 160, waterproofer: 180,
+          electrician: 200, plumber: 200, ac_technician: 220, laborer: 110}
+  item_share_range_pct: [2, 45]
+
+schedule:
+  crews: {site_prep: 1, structure: 1, masonry: 2, roofing: 1, mepf: 2, finishes: 2, fixtures: 1}
+  fixed_days: {mobilization: 5, turnover: 5}
+  permits_calendar_days: [30, 90]
+
+rebar_kg_per_m3: {footings: 90, columns: 200, tie_beams: 150, roof_beams: 160, floor_beams: 160,
+                  suspended_slab: 100, stairs: 120, slab_on_grade: 40, lintels: 100, roof_slab: 100}
+
+materials:
+  - {name: "Ready-mix concrete, all members", unit: m3, factor: 1.0, basis: concrete_total}
+  - {name: "Reinforcing steel", unit: kg, factor: 1.0, basis: rebar}
+  - {name: "Concrete blocks 200 mm", unit: pcs, factor: 1.0, basis: chb_exterior_pcs}
+  - {name: "Concrete blocks 100 mm", unit: pcs, factor: 1.0, basis: chb_interior_pcs}
+  - {name: "Cement (50 kg bags), block mortar", unit: bag, terms: [[exterior_wall, 0.45], [interior_wall, 0.25]], round: up}
+  - {name: "Cement (50 kg bags), plaster 20 mm", unit: bag, factor: 0.2, basis: plaster, round: up}
+  - {name: "Sand for mortar and plaster", unit: m3, terms: [[exterior_wall, 0.03], [interior_wall, 0.017], [plaster, 0.022]]}
+
+ratios:
+  cost_per_floor_area: {economy: [2400, 3800], standard: [3200, 5200], premium: [4800, 9000]}   # AED per m2
+  small_house_area: 90
+  concrete_per_floor_area: [0.40, 1.10]
+  walls_per_floor: [1.0, 3.2]
+  formwork_per_concrete: [4.0, 12.0]
+  labor_share_pct: [6, 35]
+  trade_share_pct: {structure: [20, 50], architectural: [25, 55], mepf: [15, 40]}
+  rebar_kg_per_m3: {footings: [60, 130], columns: [130, 260], tie_beams: [100, 220], roof_beams: [100, 220], floor_beams: [100, 220],
+                    suspended_slab: [70, 140], stairs: [80, 160], slab_on_grade: [20, 80], lintels: [60, 150], roof_slab: [70, 140]}
+
+# AE has no building code document in ARIA's library yet (see BLOCKERS.md). These checks stay NOT CHECKED
+# ("Not in my library for AE") until the Dubai Building Code is added AND its exact words are entered here.
+code_checks:
+  - {id: room_area, label: "Minimum habitable room area", metric: min_bedroom_area, op: ">=", value: null, unit: m2, query: "habitable room minimum area", quotes: []}
+  - {id: ceiling_height, label: "Minimum ceiling height", metric: height, op: ">=", value: null, unit: m, query: "minimum ceiling height", quotes: []}
+  - {id: window_area, label: "Minimum window (daylight) area", metric: window_ratio_pct, op: ">=", value: null, unit: "%", query: "window area daylight", quotes: []}
+  - {id: tb_area, label: "Minimum toilet and bath size", metric: tb_area, op: ">=", value: null, unit: m2, query: "toilet minimum size", quotes: []}
+
+risks:
+  - "Soil not tested: sabkha or loose sand is common. Get a soil investigation before the footing design."
+  - "Member sizes are typical, not designed. A licensed structural engineer must design the structure."
+  - "Prices are SAMPLE values; steel and concrete prices change often. Get supplier quotes."
+  - "Air-conditioning load is high: the MEP engineer must size the units (heat load calculation)."
+  - "Groundwater near the coast: dewatering and sulphate-resisting concrete may be needed."

@@ -125,7 +125,7 @@ items:
   - {code: site_prep, desc: "Site preparation, layout, excavation and backfill", unit: lot, basis: lot, phase: site_prep, trade: structure, required: true,
      labor: {driver: footprint, rate: 10, crew: {laborer: 4}}}
   - {code: frame_concrete, desc: "RC frame: footings, columns, tie beams, roof beams (concrete, rebar, formwork)", unit: m3, basis: frame_concrete, phase: structure, trade: structure, required: true,
-     labor: {rate: 0.7, crew: {carpenter: 2, steelman: 2, mason: 1, laborer: 3}}}
+     labor: {rate: 0.75, crew: {carpenter: 2, steelman: 2, mason: 1, laborer: 3}}}
   - {code: suspended_slab, desc: "Suspended floor slab with floor beams (2nd floor)", unit: m3, basis: suspended_floor, phase: structure, trade: structure, storeys_min: 2, required: true,
      labor: {rate: 1.2, crew: {carpenter: 2, steelman: 2, mason: 1, laborer: 3}}}
   - {code: stairs, desc: "RC stairs", unit: m3, basis: stairs, phase: structure, trade: structure, storeys_min: 2, required: true,
@@ -135,7 +135,7 @@ items:
   - {code: lintels, desc: "Lintels and stiffeners", unit: m3, basis: lintels, phase: structure, trade: structure,
      labor: {rate: 0.5, crew: {carpenter: 1, mason: 1, laborer: 2}}}
   - {code: septic_tank, desc: "Septic tank (no sewer)", unit: lot, basis: lot, when: no_sewer, phase: mepf, trade: mepf, required: true,
-     labor: {crew_days: 10, crew: {mason: 2, laborer: 2}}}
+     labor: {crew_days: 7, crew: {mason: 2, laborer: 2}}}
   - {code: sewer_connection, desc: "Sewer connection", unit: lot, basis: lot, when: sewer, phase: mepf, trade: mepf, required: true,
      labor: {crew_days: 2, crew: {plumber: 1, laborer: 2}}}
   - {code: chb150, desc: "150 mm CHB exterior walls (net of openings)", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true,
@@ -200,7 +200,8 @@ materials:   # typical PH estimating factors (editable)
   - {name: "Sand for plaster", unit: m3, factor: 0.016, basis: plaster}
 
 ratios:      # benchmark ranges (TYPICAL, editable). Outside = visible warning.
-  cost_per_floor_area: {economy: [18000, 38000], standard: [28000, 55000], premium: [42000, 85000]}   # PHP per m2 (construction total)
+  cost_per_floor_area: {economy: [18000, 38000], standard: [26000, 55000], premium: [35000, 85000]}   # PHP per m2 (construction total)
+  small_house_area: 40                       # m2: below this the upper cost limit is raised by 40%
   concrete_per_floor_area: [0.25, 0.60]      # m3 per m2
   walls_per_floor: [1.2, 3.2]                # m2 of wall (net) per m2 of floor
   formwork_per_concrete: [4.0, 12.0]         # m2 per m3 of frame concrete
