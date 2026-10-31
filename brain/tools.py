@@ -68,6 +68,14 @@ def coerce_args(schema: dict, args: dict) -> dict:
 def _calc_handler(name):
     def handler(ctx: Context, args: dict):
         args = coerce_args(CALC_TOOLS[name]["schema"], dict(args or {}))
+        if name == "unit_convert" and isinstance(args, dict) and args.get("from") and args.get("to"):
+            try:
+                same = norm_unit(str(args["from"])) == norm_unit(str(args["to"]))
+            except ARIAError:
+                same = False
+            if same:  # a tool call that does nothing is never run
+                raise ARIAError(f"no conversion needed: the value is already in {args['to']}; do not call "
+                                "unit_convert, use the value as it is")
         if name not in ("unit_convert", "cost_estimate") and "units" not in args and ctx.session.units:
             args["units"] = ctx.session.units
         if name == "cost_estimate":

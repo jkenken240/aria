@@ -180,3 +180,44 @@ def unverified_numbers(reply: str, floats: set[float], strings: set[str]) -> lis
             seen.add(b)
             out.append(b)
     return out
+
+
+# ------------------------------------------------------------------ senior-engineer answer rules
+JSON_BLOCK = re.compile(r"```(?:json)?\s*[\[{].*?```", re.S)
+TOOL_JSON = re.compile(r"\{\s*\"(?:name|function|tool|tool_calls|parameters|arguments)\"\s*:.*?\}(?:\s*\})*", re.S)
+INTERNAL = re.compile(r"(Traceback \(most recent call last\)|\b[A-Z][a-zA-Z]+Error: |<tool_call>|</tool_call>|"
+                      r"\bpython_tag\b|<\|[a-z_]+\|>)")
+SORRY = "Something went wrong inside ARIA while answering. Please try again, or use the Calculators page."
+
+
+def clean_reply(text: str) -> str:
+    """Never show raw tool calls, JSON or internal error text to the user."""
+    if not text:
+        return text
+    t = JSON_BLOCK.sub("", text)
+    t = TOOL_JSON.sub("", t)
+    if INTERNAL.search(t):
+        lines = [ln for ln in t.splitlines() if not INTERNAL.search(ln) and not ln.strip().startswith('File "')]
+        t = "\n".join(lines).strip()
+    t = re.sub(r"\n{3,}", "\n\n", t).strip()
+    return t or SORRY
+
+
+ASK_WORDS = ("length", "width", "height", "thickness", "depth", "diameter")
+
+
+def asks_for_given(user_text: str, reply: str) -> str:
+    """The reply asks (with '?') for a size the user already gave with a number and unit -> that word, else ''."""
+    if "?" not in reply:
+        return ""
+    q = " ".join(s for s in re.split(r"(?<=[.!?])\s+", reply) if s.strip().endswith("?")).lower()
+    syn = {"length": "length|long", "width": "width|wide", "height": "height|high|tall", "thickness": "thickness|thick",
+           "depth": "depth|deep", "diameter": "diameter|dia"}
+    for w in ASK_WORDS:
+        if re.search(rf"\b{w}\b", q):
+            ws = syn[w]
+            if re.search(rf"\b({ws})\b[^.?!]{{0,25}}\d|\d[^.?!]{{0,12}}\b(m|mm|cm|ft|in)\b[^.?!]{{0,12}}\b({ws})\b", user_text, re.I):
+                return w
+            if w in ("length", "width") and re.search(r"\d+(?:\.\d+)?\s*(?:m|ft)?\s*(?:x|×|by)\s*\d+(?:\.\d+)?\s*(m|ft)", user_text, re.I):
+                return w
+    return ""

@@ -94,6 +94,8 @@ def ratio_checks(a: dict, q, pb: dict, boq: dict, totals: dict, ranges: dict | N
         extra = (f"(Range raised by 40% because the house is small: under {fmt(float(small))} {au_n}; "
                  "the kitchen, services and site costs do not shrink with the floor area.)")
     add("cost_per_floor_area", f"Cost per floor area ({tier})", cpa, f"{pb['currency']}/{au_n}", crng)
+    if out and out[-1]["id"] == "cost_per_floor_area":
+        out[-1]["money"] = float(Decimal(str(cpa)).quantize(Decimal("0.01"), rounding="ROUND_HALF_UP"))
     if extra and out and out[-1]["id"] == "cost_per_floor_area":
         out[-1]["note"] = extra
     conc = nat("concrete_total")

@@ -105,6 +105,28 @@ class ClaudeLLM:
         raw = [b.model_dump(exclude_none=True) for b in resp.content]
         return Reply(text=text, tool_calls=calls, raw=raw)
 
+    def _plain(self, system: str, text: str) -> str:
+        if not self.available():
+            raise LLMError("no_key", "No Claude API key set.")
+        import anthropic
+        client = anthropic.Anthropic(api_key=self.api_key, timeout=60, max_retries=1)
+        try:
+            resp = client.messages.create(model=self.model, max_tokens=1500, system=system,
+                                          messages=[{"role": "user", "content": text}])
+        except anthropic.APIError as e:
+            raise LLMError("other", f"Claude API error: {e}")
+        return "".join(b.text for b in resp.content if b.type == "text")
+
+    def extract_json(self, system: str, text: str, schema: dict) -> dict:
+        out = self._plain(system + " JSON keys: " + ", ".join(schema["properties"]), text)
+        i, j = out.find("{"), out.rfind("}")
+        if i < 0 or j < i:
+            raise LLMError("other", "the model did not return JSON")
+        return json.loads(out[i:j + 1])
+
+    def short_text(self, system: str, text: str) -> str:
+        return self._plain(system, text)
+
 
 # ---------------------------------------------------------------- Ollama
 class OllamaLLM:
@@ -173,6 +195,30 @@ class OllamaLLM:
             calls.append({"id": "call_" + uuid.uuid4().hex[:10], "name": f.get("name", ""), "input": args})
         return Reply(text=msg.get("content", "") or "", tool_calls=calls)
 
+    def _plain(self, system: str, text: str, fmt=None, timeout=None) -> str:
+        body = {"model": self.model, "stream": False, "think": False, "options": {"temperature": 0},
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": text}]}
+        if fmt is not None:
+            body["format"] = fmt
+        try:
+            r = httpx.post(f"{self.url}/api/chat", json=body, timeout=timeout or self.timeout)
+        except httpx.HTTPError as e:
+            raise LLMError("network", f"Cannot reach Ollama at {self.url}: {e}")
+        if r.status_code != 200:
+            raise LLMError("other", f"Ollama error {r.status_code}: {r.text[:300]}")
+        return (r.json().get("message", {}) or {}).get("content", "") or ""
+
+    def extract_json(self, system: str, text: str, schema: dict) -> dict:
+        """Structured output: Ollama fills the JSON schema (format=schema)."""
+        out = self._plain(system, text, fmt=schema, timeout=120)
+        try:
+            return json.loads(out)
+        except ValueError:
+            raise LLMError("other", "the model did not return JSON")
+
+    def short_text(self, system: str, text: str) -> str:
+        return self._plain(system, text, timeout=90)
+
 
 # ---------------------------------------------------------------- Mock (tests)
 class MockLLM:
@@ -180,9 +226,13 @@ class MockLLM:
     kind = "mock"
     name = "Mock (test)"
 
-    def __init__(self, script):
+    def __init__(self, script, extractor=None, noter=None):
         self.script = script
         self.calls = []
+        if extractor is not None:  # only when a test gives one (otherwise the fixed parser works alone)
+            self.extract_json = lambda system, text, schema: extractor(system, text, schema)
+        if noter is not None:
+            self.short_text = lambda system, text: noter(system, text)
 
     def available(self) -> bool:
         return True

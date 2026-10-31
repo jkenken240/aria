@@ -8,7 +8,9 @@ import uuid
 from engine.calcs.common import DISCLAIMER
 from engine.codes.profiles import SUPPORTED, get_profile, normalize_country
 
-from . import guard
+from engine.calcs import ARIAError
+
+from . import guard, house_flow
 from .llm import ClaudeLLM, LLMError, MockLLM, OllamaLLM, Reply
 from .prompts import system_prompt
 from .tools import BRAIN_TOOLS, Context, call_tool, coerce_args, llm_tools
@@ -35,6 +37,13 @@ class Session:
         self.project_id: str | None = None
         self.project_name: str = ""
         self.brain_name: str = ""
+        self.units_user = False          # True once the user picks units (then house estimates use them)
+        # whole-house estimate state (experience layer)
+        self.house_facts: dict = {}
+        self.house_overrides: dict = {}
+        self.house_pending: dict | None = None   # assumptions shown, waiting for "use these assumptions"
+        self.house_waiting = False               # asked for the country or the size
+        self.house_last: dict | None = None      # last priced house estimate
 
     def add_result(self, res: dict):
         res.setdefault("id", uuid.uuid4().hex[:8])
@@ -91,6 +100,8 @@ class Agent:
         if units:
             if units not in ("metric", "imperial"):
                 raise ValueError("units must be metric or imperial")
+            if units != s.units:
+                s.units_user = True
             s.units = units
         return s
 
@@ -109,6 +120,10 @@ class Agent:
             q, s.pending_code_question = s.pending_code_question, None
             return self._code_question(s, ctx, q, note=f"Country set to {oc}.")
 
+        house = self._house(s, ctx, text)
+        if house is not None:
+            return house
+
         if guard.is_code_question(text):
             c = guard.detect_country(text)
             if c:
@@ -120,6 +135,149 @@ class Agent:
             return self._code_question(s, ctx, text)
 
         return self._run_llm(s, ctx, text)
+
+    # ------------------------------------------------------------ whole-house estimates (experience layer)
+    def _brain_note(self) -> tuple[object, str]:
+        llms, _ = self._llms()
+        llm = llms[0] if llms else None
+        kind = getattr(llm, "kind", "none")
+        note = ""
+        if kind in ("ollama", "none", "mock"):
+            note = ("(Whole-house estimates use ARIA's house estimator: fixed engine steps and the engineering "
+                    "playbook. The local AI model only reads your request and explains the result, because it is too "
+                    "small to plan a whole project reliably.)")
+        return llm, note
+
+    def _house_facts_units(self, s: Session, facts: dict) -> dict:
+        f = house_flow.engine_facts(facts)
+        if s.units_user and "units" not in f:
+            f["units"] = s.units
+        return f
+
+    def _show_assumptions(self, s: Session, ctx: Context, text: str, note: str = "") -> dict:
+        from engine.house import assumptions
+        llm, bnote = self._brain_note()
+        facts = self._house_facts_units(s, s.house_facts)
+        try:
+            res = assumptions(facts, s.house_overrides)
+        except ARIAError as e:
+            s.house_pending = None
+            reply = f"I cannot set up this estimate: {e}. Please check that value and send it again."
+            s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+            return self._out(s, reply, ctx.cards, "rule: house estimator")
+        s.house_pending = res
+        s.house_waiting = False
+        s.country = res["assumptions"]["country"]
+        ctx.cards.append({"type": "house_assumptions", "result": house_flow.card_payload(res),
+                          "facts": facts, "overrides": dict(s.house_overrides)})
+        reply = (note + "\n" if note else "") + house_flow.assumptions_text(res, bnote)
+        s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+        return self._out(s, reply, ctx.cards, "rule: house estimator")
+
+    def price_house(self, s: Session, ctx: Context, text: str = "use these assumptions") -> dict:
+        from engine.house import house_estimate
+        llm, bnote = self._brain_note()
+        facts = self._house_facts_units(s, s.house_facts)
+        try:
+            r = house_estimate({"facts": facts, "overrides": s.house_overrides})
+        except ARIAError as e:
+            reply = f"I cannot price this house: {e}. Please fix that value in the assumptions and try again."
+            s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+            return self._out(s, reply, ctx.cards, "rule: house estimator")
+        s.house_last, s.house_pending = r, None
+        ctx.cards.append({"type": "house_estimate", "result": house_flow.card_payload(r),
+                          "facts": facts, "overrides": dict(s.house_overrides)})
+        note = house_flow.engineer_note(llm, r)
+        reply = house_flow.estimate_text(r, bnote) + ("\n" + note if note else "")
+        s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+        return self._out(s, reply, ctx.cards, "rule: house estimator", warnings=[])
+
+    def _house(self, s: Session, ctx: Context, text: str):
+        """Return a reply if this message belongs to a whole-house estimate, else None."""
+        import re as _re
+        units = (s.house_pending or {}).get("assumptions", {}).get("units") or s.units
+        if s.house_pending or s.house_last:
+            les = house_flow.parse_lesson(text, units)
+            if les:
+                return self._save_lesson(s, ctx, text, *les)
+        if s.house_pending:
+            if house_flow.is_confirm(text):
+                return self.price_house(s, ctx, text)
+            facts = {k: v for k, v in house_flow.extract(text).items() if not k.startswith("_")}
+            edits = house_flow.parse_edits(text, units)
+            if facts or edits:
+                s.house_facts.update(facts)
+                for k in list(s.house_overrides):
+                    if k.split(".")[0] in facts or k in facts:
+                        s.house_overrides.pop(k)
+                s.house_overrides.update(edits)
+                return self._show_assumptions(s, ctx, text, "Updated.")
+        if s.house_last and _re.search(r"\b(excel|export|report|boq)\b", text, _re.I) and not s.house_pending:
+            from engine.house_excel import SHEETS, export_house
+            p = export_house(s.house_last, name=s.project_name or "")
+            ctx.cards.append({"type": "file", "path": str(p), "name": p.name, "sheets": SHEETS})
+            reply = "The house BOQ is saved as an Excel report (" + ", ".join(SHEETS) + ")."
+            s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+            return self._out(s, reply, ctx.cards, "rule: house estimator")
+        if s.house_waiting:
+            facts = house_flow.extract(text)
+            oc = guard.only_country(text)
+            if oc:
+                facts["country"] = oc
+            szu = _re.match(r"^\s*(in\s+)?(metres|meters|m|feet|ft)\s*[.!]?\s*$", text, _re.I)
+            if szu and s.house_facts.get("_size_no_unit"):
+                u = "ft" if szu.group(2).lower() in ("feet", "ft") else "m"
+                a, b = s.house_facts.pop("_size_no_unit")
+                facts.update(length=f"{a} {u}", width=f"{b} {u}")
+            if facts:
+                s.house_facts = house_flow.merge(facts, {}, s.house_facts)
+                need = house_flow.missing(s.house_facts)
+                if need:
+                    reply = house_flow.ask_text(need, s.house_facts)
+                    s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+                    return self._out(s, reply, ctx.cards, "rule: house estimator", asks_country="country" in need)
+                return self._show_assumptions(s, ctx, text)
+        if house_flow.is_later_level(text):
+            reply = ("That is a bigger project than ARIA's current experience level. ARIA now estimates 1-storey and "
+                     "2-storey houses (levels 1 and 2 of 6). Duplex / row houses, commercial buildings, subdivision "
+                     "packages and mid-rise buildings come in later levels. I can estimate one house unit for you now.")
+            s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+            return self._out(s, reply, ctx.cards, "rule: house estimator")
+        if house_flow.is_project_request(text):
+            llm, _ = self._brain_note()
+            rx = house_flow.extract(text)
+            lf, lnote = house_flow.llm_extract(llm, text)
+            s.house_facts = house_flow.merge(rx, lf, None)
+            if not s.house_facts.get("country") and s.country:
+                s.house_facts["country"] = s.country
+            s.house_overrides = {}
+            s.house_last = None
+            need = house_flow.missing(s.house_facts)
+            if need:
+                s.house_waiting = True
+                reply = house_flow.ask_text(need, s.house_facts)
+                s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+                return self._out(s, reply, ctx.cards, "rule: house estimator", asks_country="country" in need)
+            return self._show_assumptions(s, ctx, text, lnote)
+        return None
+
+    def _save_lesson(self, s: Session, ctx: Context, text: str, edits: dict, reason: str) -> dict:
+        from engine.house import lessons
+        a = (s.house_pending or s.house_last)["assumptions"]
+        if not reason:
+            reply = ("Please add the reason, so the lesson is useful next time. For example: "
+                     "\"remember: footing 1.5 m because the soil here is soft\".")
+            s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+            return self._out(s, reply, ctx.cards, "rule: lessons")
+        saved = []
+        for path, val in edits.items():
+            saved.append(lessons.add({"kind": "assumption", "country": a["country"], "building_type": a["building_type"],
+                                      "path": path, "value": val, "reason": reason}))
+        s.house_overrides.update(edits)
+        what = ", ".join(f"{x['path']} = {x['value']}" for x in saved)
+        btype = "bungalows" if a["building_type"] == "bungalow" else "2-storey houses"
+        note = f"Saved lesson for {a['country']} {btype}: {what} ({reason}). I will use it next time."
+        return self._show_assumptions(s, ctx, text, note)
 
     # ------------------------------------------------------------ helpers
     def _llms(self):
@@ -191,6 +349,11 @@ class Agent:
                     "prompt": "You answered without using a calculation tool. ARIA never does math in text. " + which +
                               "Then explain the result using only the numbers the tool returns. "
                               "If a size or unit is missing, ask for it."}
+        given = guard.asks_for_given(user_text, reply)
+        if given:
+            return {"kind": "asked_given", "detail": given,
+                    "prompt": f"The user already gave the {given} in the message. Never ask for information the user "
+                              "already gave. Use it and continue."}
         bad = self._unverified(s, ctx, user_text, reply)
         if bad:
             return {"kind": "unverified_numbers", "detail": ", ".join(bad[:12]),
@@ -292,6 +455,7 @@ class Agent:
         elif problem and problem["kind"] == "unverified_numbers":
             reply = (f"⚠ Some numbers in this answer could not be checked against the engine "
                      f"({problem['detail']}). Use only the numbers in the result cards.\n\n" + reply)
+        reply = guard.clean_reply(reply)
         # Rule: not found -> the exact phrase must appear.
         for c in dict.fromkeys(ctx.kb_misses):
             phrase = f"Not in my library for {c}."
@@ -320,6 +484,7 @@ class Agent:
         return out
 
     def _out(self, s: Session, reply: str, cards, brain, warnings=None, unverified=None, asks_country=False) -> dict:
+        reply = guard.clean_reply(reply)
         return {"session_id": s.id, "reply": reply, "cards": cards, "brain": brain, "country": s.country,
                 "units": s.units, "warnings": warnings or [], "unverified_numbers": unverified or [],
                 "asks_country": asks_country, "disclaimer": DISCLAIMER, "retries": 0, "check": "ok"}
