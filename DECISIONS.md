@@ -105,3 +105,58 @@ Format: what — why — alternatives.
     PLAYWRIGHT_BROWSERS_PATH; the old caches on C: were moved there. OLLAMA_MODELS=E:\Ollama\models; the Ollama app
     also keeps its own model-folder setting (in its settings database), so that was changed too (backup in
     `E:\ARIA\.tmp\ollama-db-backup.sqlite`). PATH and the system TEMP/TMP were not changed.
+
+## Stage 1 Final (v1.1.0) — senior-engineer estimating
+
+30. **Ken's answers (31 Oct 2026).** Tax defaults: PH VAT 12%, AU GST 10%, CA HST 13% (Ontario), US sales tax 0%,
+    AE VAT 5%, IT IVA 10% (all editable). The BOQ uses all-in rates; labor is split out per line
+    (labor = crew-days x crew daily cost, crew-days = quantity / productivity; materials = amount - labor), with a
+    warning when the labor share of a line or of the total is outside the playbook range. Furniture and fees are
+    final prices with tax included: no markups, no extra tax; project total = construction total + furniture + fees.
+    The library index and all user data (projects, lessons, benchmarks, reports) live on E:. A 2-storey estimate is
+    allowed before Level 2 is proven, with a warning in the app and on the Excel Summary sheet.
+31. **The engineering knowledge is data (playbook), not AI.** `engine/playbook/*.yaml` holds work breakdown
+    templates, typical member sizes per finish level and span, rules of thumb, productivity, SAMPLE rates, fee ranges,
+    benchmark ratio ranges and code-check quotes, one file per country. Ken uses Ollama only, so the AI model only reads
+    the request into facts and writes a short note; every number comes from the engine. Alternative: let a large
+    cloud model plan the estimate (rejected: no API key, and numbers must come from tested code).
+32. **Whole-house chat requests always use the house estimator** (fixed steps), with any brain, and the answer says
+    why when the brain is local. The facts come from a fixed parser first; the AI model may fill gaps, but a number
+    it gives is kept only if it appears in the user's own words, and a country only if the text names it.
+33. **Assumptions before pricing.** ARIA shows every typical value (labeled "TYPICAL — confirm with your engineer")
+    and prices only after "Use these assumptions". Only the country and the floor size have no default; ARIA asks
+    only for those (and for the unit when a size has none, e.g. "7x7 bungalow").
+34. **Numbers without units in the facts** (for example `"length": 30` from the form or an API call) are read in the
+    estimate's units and a visible line says so ("Length given without a unit: read as ft."). In chat, a size
+    without a unit is asked, not guessed. Alternative: reject (rejected: the house form always sends numbers in the
+    selected units).
+35. **Construction systems per country**: PH, AE, IT RC frame with masonry (CHB / block / clay block); US and CA wood
+    frame (US imperial, slab default; CA metric, full basement default); AU framed brick veneer on a raft slab. US, CA
+    and AU also offer "RC frame + block" as an alternative system (the user can switch).
+36. **Lot items scale.** Electrical, plumbing, HVAC, lighting are priced per lot for a reference floor area and scaled
+    by floor area (PH keeps a minimum of 1 lot, so GH-01's "lot items qty 1" stays exact). Doors are priced per lot of
+    a reference door count and scaled by the real door count.
+37. **Benchmark checks** (cost per floor area by tier, concrete per floor area, rebar per m3 by member, wall area per
+    floor area, formwork per m3, lintels per wall area, wall tile per toilet, window ratio, labor share, trade shares,
+    the share of one item in the direct cost). For small houses the upper cost limit is raised 40% (with a note),
+    because the kitchen and services do not shrink. Ranges are TYPICAL and editable.
+38. **Golden tests GH-02..GH-12** are produced by `scripts/hand_calc_houses.py`, an independent hand calculation that
+    reads only data (playbook, price CSV) and writes each step as arithmetic. The test re-checks each written step with
+    its own small calculator, checks that every expected number is a written step, and checks the engine against it.
+    While Stage 1 Final was being built the cases were regenerated when rules changed; after v1.1.0 they are the truth.
+39. **Code checks only from the library.** A rule runs only when all its quoted words are found in one indexed
+    document; then the code value and the citation are shown together. Otherwise "Not in my library for <country>"
+    and the Required column shows "—". AU, AE, IT and US have no house rules in the library, so their checks are NOT
+    CHECKED; CA has ceiling height, fixtures and private sewage from NBC 2020; PH has 7 rules from PD 1096 / PD 957.
+40. **Lessons log** (`<data>/lessons/lessons.json`): assumption, price, playbook, add-item and remove-item lessons by
+    country, building type and finish. A lesson is checked when it is saved (real path, right type, not negative);
+    a bad lesson already in the file is skipped with a visible warning, never breaking the estimate.
+41. **Benchmarks import** keeps only the allowed columns (names are dropped and reported) and tunes ranges with 3 or
+    more projects for the same country, building type and finish. Imported rates are not used to change prices (a
+    price change is a lesson or an edit, made on purpose). Files stay in the data folder.
+42. **Local model choice: llama3.1 (8B) stays the default.** Live test (docs/live_experience_check.json): fact reading
+    92.5% (llama3.1) vs 93.4% (qwen3.5:4b) alone, both 100% after ARIA's checks; llama3.1 invented fewer values (5 vs 8),
+    was faster (12.3 s vs 15.7 s per request) and all its notes passed the no-number check (12/12 vs 11/12). Both
+    passed 12/12 experience scenarios.
+43. **Member sizes grow with storeys** (footings +0.2 m, columns +0.05 m per added storey, TYPICAL), and wall tiles
+    deduct only the tiled part of the door when the tiles stop below the door head.

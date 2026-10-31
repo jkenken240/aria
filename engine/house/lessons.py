@@ -71,11 +71,19 @@ def validate(ls: dict) -> dict:
     if kind in ("assumption", "playbook"):
         if not ls.get("path") or "value" not in ls:
             raise ARIAError("an assumption or playbook lesson needs a path and a value")
-        if kind == "playbook" and str(ls["path"]).split(".")[0] in ("country", "code_checks"):
-            raise ARIAError("lessons cannot change the country or the code-check quotes")
+        if kind == "playbook" and str(ls["path"]).split(".")[0] in ("country", "code_checks", "label"):
+            raise ARIAError("lessons cannot change the country, the label or the code-check quotes")
+        if kind == "playbook":
+            from . import playbook as pbm
+            checked_playbook_value(pbm.country(ls["country"]), ls["path"], ls["value"])
+        else:
+            ls["value"] = _checked_assumption(ls["country"], ls["building_type"], ls["path"], ls["value"])
     elif kind == "price":
         if not ls.get("code"):
             raise ARIAError("a price lesson needs the item code")
+        from . import playbook as pbm
+        if ls["code"] not in {i["code"] for i in pbm.country(ls["country"])["items"]}:
+            raise ARIAError(f"'{ls['code']}' is not a work item in the {ls['country']} playbook")
         v = to_decimal(ls.get("unit_price"), "unit_price")
         if v < 0:
             raise ARIAError("unit price must not be negative")
@@ -150,6 +158,64 @@ def describe(ls: dict) -> str:
     else:
         what = f"left out item '{ls['code']}'"
     return f"Applied lesson: {ls['reason']} ({what})"
+
+
+def _get(d: dict, dotted: str):
+    cur = d
+    for p in dotted.split("."):
+        if not isinstance(cur, dict) or p not in cur:
+            raise ARIAError(f"playbook has no '{dotted}'")
+        cur = cur[p]
+    return cur
+
+
+def checked_playbook_value(pb: dict, dotted: str, value):
+    """The new value must have the same kind as the old one; numbers must not be negative."""
+    old = _get(pb, dotted)
+    if isinstance(old, bool):
+        if not isinstance(value, bool):
+            raise ARIAError(f"{dotted} must be true or false")
+        return value
+    if isinstance(old, (int, float)):
+        try:
+            v = float(value)
+        except (TypeError, ValueError):
+            raise ARIAError(f"{dotted} must be a number (got '{value}')")
+        if v < 0 or v != v:
+            raise ARIAError(f"{dotted} must not be negative")
+        return v
+    if isinstance(old, list):
+        if not isinstance(value, list) or len(value) != len(old):
+            raise ARIAError(f"{dotted} must be a list of {len(old)} values")
+        return [checked_playbook_value({"x": o}, "x", nv) for o, nv in zip(old, value)]
+    if isinstance(old, dict):
+        raise ARIAError(f"{dotted} is a group; give the full path of one value")
+    return str(value)
+
+
+def _checked_assumption(country: str, building_type: str, path: str, value):
+    """The path must be a real assumption for this country and building type, and the value must pass its check."""
+    from .assume import build
+    st = 2 if building_type == "two_storey" else 1
+    probe = build({"country": country, "length": 10, "width": 10, "storeys": st})
+    entry = next((e for e in probe["entries"] if e["path"] == path), None)
+    if entry is None:
+        raise ARIAError(f"'{path}' is not an assumption ARIA uses for {country} houses")
+    old = entry["value"]
+    if isinstance(old, (int, float)) and not isinstance(old, bool):
+        try:
+            v = float(value)
+        except (TypeError, ValueError):
+            raise ARIAError(f"{path} must be a number (got '{value}')")
+        if v <= 0 and not any(path.endswith(z) for z in ("overhang", "slope_deg", "openings", "_pct", "lintels")):
+            raise ARIAError(f"{path} must be greater than zero")
+        if v < 0:
+            raise ARIAError(f"{path} must not be negative")
+        if isinstance(old, int) and not v.is_integer():
+            raise ARIAError(f"{path} must be a whole number")
+        build({"country": country, "length": 10, "width": 10, "storeys": st}, {path: int(v) if isinstance(old, int) else v})
+        return int(v) if isinstance(old, int) else v
+    return value
 
 
 def set_path(d: dict, dotted: str, value):

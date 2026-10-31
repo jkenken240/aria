@@ -454,3 +454,146 @@ def test_edit_house_price_saved_in_data_folder(tmp_env):
         save_price("PH", "premium", "paint", -1)
     with pytest.raises(ARIAError):
         save_price("PH", "premium", "nothing", 1)
+
+
+# ---------------------------------------------------------------- review round 1 (milestone 1) fixes
+@pytest.mark.parametrize("ls,msg", [
+    ({"kind": "assumption", "path": "footing.l", "value": -3}, "greater than zero"),
+    ({"kind": "assumption", "path": "footing.l", "value": "abc"}, "must be a number"),
+    ({"kind": "assumption", "path": "no.such", "value": 1}, "is not an assumption"),
+    ({"kind": "assumption", "path": "footing.count", "value": 2.5}, "whole number"),
+    ({"kind": "playbook", "path": "labor.rates.mason", "value": "abc"}, "must be a number"),
+    ({"kind": "playbook", "path": "no.such", "value": 1}, "playbook has no"),
+    ({"kind": "playbook", "path": "labor.rates.mason", "value": -5}, "must not be negative"),
+    ({"kind": "price", "code": "nothing", "unit_price": 5}, "not a work item"),
+    ({"kind": "price", "code": "paint", "unit_price": -5}, "must not be negative"),
+])
+def test_bad_lessons_are_refused_when_saved(tmp_env, ls, msg):
+    with pytest.raises(ARIAError) as e:
+        lessons.add(dict(ls, country="PH", reason="test"))
+    assert msg in str(e.value)
+
+
+def test_bad_lesson_in_file_is_skipped_with_a_warning(tmp_env):
+    good = lessons.add({"kind": "price", "country": "PH", "code": "paint", "unit_price": 300, "reason": "quote"})
+    items = lessons.all_lessons() + [
+        {"id": "bad1", "kind": "assumption", "country": "PH", "building_type": "any", "finish": "any", "path": "footing.l",
+         "value": -3, "reason": "typo", "enabled": True},
+        {"id": "bad2", "kind": "playbook", "country": "PH", "building_type": "any", "finish": "any",
+         "path": "labor.rates.mason", "value": "abc", "reason": "typo 2", "enabled": True}]
+    lessons._save(items)
+    r = house_estimate({"facts": PH_FACTS}, use_lessons=True)
+    assert r["values"]["construction_total"] > 0
+    assert any(w.startswith("Lesson skipped (typo)") for w in r["warnings"])
+    assert any(w.startswith("Lesson skipped (typo 2)") for w in r["warnings"])
+    assert [x["id"] for x in r["lessons_applied"]] == [good["id"]]
+    assert r["assumptions"]["footing"]["l"] == 1.2
+
+
+@pytest.mark.parametrize("path,value,msg", [
+    ("prices_php.frame_concrete_m3", -24000, "must not be negative"),
+    ("prices_php.paint_m2", "abc", "must be a number"),
+    ("markups.vat_pct", -5, "between 0 and 100"),
+    ("markups.contingency_pct", 150, "between 0 and 100"),
+    ("roof.type", "dome", "unknown roof type"),
+    ("footing.count", 0.5, "whole number"),
+    ("column.count", 2.7, "whole number"),
+    ("tb_room.l_m", 20.0, "bigger than the floor area"),
+    ("tb_room.tile_height_m", 5.0, "must not be more than the floor-to-ceiling height"),
+    ("tb_room.tile_height_m", 30.0, "must not be more than the floor-to-ceiling height"),
+])
+def test_bad_detailed_input_rejected(tmp_env, path, value, msg):
+    bad = copy.deepcopy(GH01["input"])
+    cur = bad
+    keys = path.split(".")
+    for k in keys[:-1]:
+        cur = cur[k]
+    cur[keys[-1]] = value
+    if path == "tb_room.l_m":
+        bad["tb_room"]["w_m"] = 20.0
+    with pytest.raises(ARIAError) as e:
+        house_estimate(bad, use_lessons=False)
+    assert msg in str(e.value)
+
+
+def test_negative_fee_or_furniture_rejected(tmp_env):
+    with pytest.raises(ARIAError):
+        house_estimate({"facts": PH_FACTS}, use_lessons=False, fee_amounts={"permits": -100000})
+    with pytest.raises(ARIAError):
+        house_estimate({"facts": PH_FACTS}, use_lessons=False, furniture_amount=-100000)
+
+
+def test_numbers_without_units_are_read_in_default_units_and_said(tmp_env):
+    r = assumptions({"country": "US", "length": 30, "width": 40})
+    assert r["assumptions"]["length"] == 30.0
+    assert "Length given without a unit: read as ft." in r["defaults_used"][0]
+    assert "Width given without a unit: read as ft." in r["defaults_used"][0]
+    r = assumptions({"country": "PH", "length": "7 m", "width": "7 m"})
+    assert not any("without a unit" in d for d in r["defaults_used"])
+
+
+@pytest.mark.parametrize("code", ["plaster", "chb100", "wall_tile", "lintels"])
+def test_more_missing_scope_items_caught(tmp_env, code):
+    r = house_estimate(GH01["input"], use_lessons=False, exclude_items=[code])
+    assert f"scope_{code}" in _warn_ids(r)
+
+
+def test_wall_tile_not_required_without_toilets(tmp_env):
+    r = est({"toilets": 0}, exclude_items=["wall_tile"])
+    assert "scope_wall_tile" not in _warn_ids(r)
+
+
+def test_planted_10x_lintels_caught(tmp_env):
+    bad = copy.deepcopy(GH01["input"])
+    bad["lintels_m3"] = 5.0
+    assert "lintels_per_wall" in _warn_ids(house_estimate(bad, use_lessons=False))
+
+
+def test_planted_10x_tile_area_caught(tmp_env):
+    r = est(overrides={"tb_room.l": 2.0, "tb_room.w": 2.0, "toilets": 1}, run_code_checks=False)
+    assert "tile_per_toilet" not in _warn_ids(r)
+    bad = est({"toilets": 1, "height": "6 m"}, overrides={"tb_room.l": 6.5, "tb_room.w": 6.5, "tb_room.tile_height": 6.0})
+    assert "tile_per_toilet" in _warn_ids(bad)
+
+
+def test_code_check_value_only_with_citation(tmp_env):
+    r = est()
+    assert all(c["required"] == "—" for c in r["code_checks"])
+
+
+def test_code_check_rule_value_is_in_its_quotes():
+    import re as _re
+    for cc in pbm.SUPPORTED:
+        for c in pbm.country(cc)["code_checks"]:
+            if c["value"] is None or c["metric"] in ("septic_ok", "toilets_count"):
+                continue
+            text = " ".join(c["quotes"]).lower()
+            words = {6.0: "6.00", 2.0: "2.00", 1.2: "1.20", 0.9: "900 millimeters", 2.7: "2.70", 10: "ten percent", 2.1: "2.1"}
+            want = words.get(float(c["value"]), str(c["value"]))
+            assert want in text, (cc, c["id"], want)
+            assert _re.search(r"\d|percent", text), (cc, c["id"])
+
+
+def test_us_code_check_shows_imperial(ph_library):
+    from engine.house.checks import _show
+    assert _show(12.263, "m2", "imperial") == "131.998 ft2 (12.263 m2)"
+    assert _show(2.743, "m", "imperial") == "8.999 ft (2.743 m)"
+    assert _show(2.743, "m", "metric") == "2.743 m"
+
+
+def test_doors_priced_per_door_and_members_bigger_for_two_storeys(tmp_env):
+    r1 = est({"bedrooms": 2, "toilets": 1})
+    d1 = [ln for ln in r1["boq"] if ln["code"] == "doors"][0]
+    assert d1["qty"] == 1 and "5 doors / 5" in d1["qty_formula"]
+    r2 = est({"bedrooms": 4, "toilets": 2})
+    d2 = [ln for ln in r2["boq"] if ln["code"] == "doors"][0]
+    assert d2["qty"] == 1.6 and "8 doors / 5" in d2["qty_formula"]
+    a1 = assumptions(dict(PH_FACTS, storeys=1))["assumptions"]
+    a2 = assumptions(dict(PH_FACTS, storeys=2))["assumptions"]
+    assert a2["footing"]["l"] == round(a1["footing"]["l"] + 0.2, 3) and a2["column"]["b"] == round(a1["column"]["b"] + 0.05, 3)
+
+
+def test_ph_materials_have_waste(tmp_env):
+    m = {x["name"]: x for x in est()["materials"]}
+    chb = m["CHB 150 mm"]
+    assert chb["value"] == 947 and "5% waste" in chb["formula"]   # 901 x 1.05 = 946.05 -> 947

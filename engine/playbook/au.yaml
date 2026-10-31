@@ -46,6 +46,7 @@ rules:
   bricks_per_area: 50
   stairs: {width: 1.0, max_riser: 0.19, tread: 0.24, waist: 0.15}
   floor_zone: 0.35
+  lot_reference_doors: 7
   lot_reference_floor_area: 120
   lot_min_qty: 0.4
   # alternative RC frame system
@@ -117,6 +118,7 @@ tiers:
       tie_beam: {b: 0.3, d: 0.45}
       roof_beam: {b: 0.3, d: 0.5}
       floor_beam: {b: 0.3, d: 0.55}
+  per_storey_extra: {footing: 0.2, column: 0.05}   # added for each storey above the first (TYPICAL)
   long_span_extra: {beam_depth_add: 0.05, footing_add: 0.1}
 
 markups: {general_requirements_pct: 5, overhead_profit_pct: 15, contingency_pct: 10, tax_name: GST, tax_pct: 10}
@@ -144,7 +146,7 @@ items:
      labor: {rate: 4.5, crew: {carpenter: 2, steel_fixer: 2, concreter: 1, laborer: 2}}}
   - {code: rc_stairs, desc: "RC stairs", unit: m3, basis: stairs, phase: structure, trade: structure, storeys_min: 2, required: true, systems: [rc_frame_masonry],
      labor: {rate: 1.5, crew: {carpenter: 1, steel_fixer: 1, laborer: 1}}}
-  - {code: lintels, desc: "Lintels", unit: m3, basis: lintels, phase: structure, trade: structure, systems: [rc_frame_masonry],
+  - {code: lintels, desc: "Lintels", unit: m3, basis: lintels, phase: structure, trade: structure, systems: [rc_frame_masonry], required: true,
      labor: {rate: 1.5, crew: {bricklayer: 1, laborer: 1}}}
   - {code: floor_framing, desc: "Upper floor framing (joists and flooring sheets)", unit: m2, basis: floor_framing, phase: structure, trade: structure, systems: [framed_veneer],
      labor: {rate: 35, crew: {carpenter: 2, laborer: 1}}}
@@ -156,9 +158,9 @@ items:
      labor: {rate: 15, crew: {bricklayer: 2, laborer: 1}}}
   - {code: block_ext, desc: "Concrete block exterior walls, rendered", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true, systems: [rc_frame_masonry],
      labor: {rate: 9, crew: {bricklayer: 1, laborer: 1}}}
-  - {code: block_int, desc: "Concrete block interior walls", unit: m2, basis: interior_wall, phase: masonry, trade: architectural, systems: [rc_frame_masonry],
+  - {code: block_int, desc: "Concrete block interior walls", unit: m2, basis: interior_wall, phase: masonry, trade: architectural, systems: [rc_frame_masonry], required_if: interior_walls,
      labor: {rate: 11, crew: {bricklayer: 1, laborer: 1}}}
-  - {code: plaster, desc: "Render and set plaster, both faces", unit: m2, basis: plaster, phase: masonry, trade: architectural, systems: [rc_frame_masonry],
+  - {code: plaster, desc: "Render and set plaster, both faces", unit: m2, basis: plaster, phase: masonry, trade: architectural, systems: [rc_frame_masonry], required: true,
      labor: {rate: 25, crew: {plasterer: 1, laborer: 1}}}
   - {code: roof_trusses, desc: "Roof trusses, battens and sarking", unit: m2, basis: roof_area, phase: roofing, trade: structure, required: true,
      labor: {rate: 70, crew: {carpenter: 3, laborer: 1}}}
@@ -188,9 +190,9 @@ items:
      labor: {rate: 90, crew: {painter: 2}}}
   - {code: floor_tile, desc: "Floor finishes (tiles, carpet, timber)", unit: m2, basis: floor_tile, phase: finishes, trade: architectural, required: true,
      labor: {rate: 25, crew: {tiler: 1, laborer: 1}}}
-  - {code: wall_tile, desc: "Wet area wall tiles and waterproofing", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural,
+  - {code: wall_tile, desc: "Wet area wall tiles and waterproofing", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural, required_if: toilets,
      labor: {rate: 10, crew: {tiler: 1}}}
-  - {code: doors, desc: "Doors, frames and hardware", unit: lot, basis: lot_scaled, phase: fixtures, trade: architectural, required: true,
+  - {code: doors, desc: "Doors, frames and hardware", unit: lot, basis: lot_per_door, phase: fixtures, trade: architectural, required: true,
      labor: {driver: doors_count, rate: 4, crew: {carpenter: 1}}}
   - {code: windows, desc: "Aluminium windows and sliding doors", unit: m2, basis: windows, phase: fixtures, trade: architectural, required: true,
      labor: {rate: 14, crew: {carpenter: 2}}}

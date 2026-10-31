@@ -139,7 +139,8 @@ def price_boq(a: dict, q, pb: dict, prices: dict, extra_items: list | None = Non
         code = item["code"]
         p = prices.get(code)
         if p is None:
-            (missing if item.get("required") else skipped).append(
+            from .checks import _required
+            (missing if _required(item, a) else skipped).append(
                 {"code": code, "desc": item["desc"], "reason": f"no {tier} price for this item"})
             continue
         punit = norm_unit(p["unit"])
@@ -157,6 +158,14 @@ def price_boq(a: dict, q, pb: dict, prices: dict, extra_items: list | None = Non
             else:
                 qty = lot_min
                 qformula = f"{fmt(float(lot_min))} lot (minimum)" if lot_min != 1 else "1 lot"
+        elif basis == "lot_per_door":
+            ref_d = D(pb["rules"].get("lot_reference_doors", 1))
+            lot_min = D(pb["rules"].get("lot_min_qty", 1))
+            nd = q.get("doors_count")
+            scaled = Decimal(str(r3(nd / ref_d)))
+            qty = scaled if scaled > lot_min else lot_min
+            qformula = (f"{int(nd)} doors / {fmt(float(ref_d))} (one lot is priced for {fmt(float(ref_d))} doors)"
+                        if qty == scaled else (f"{fmt(float(lot_min))} lot (minimum)" if lot_min != 1 else "1 lot"))
         elif basis == "per_toilet":
             qty = Decimal(int(a.get("toilets", 1)))
             qformula = f"{int(qty)} toilet and bath(s)"
@@ -175,7 +184,12 @@ def price_boq(a: dict, q, pb: dict, prices: dict, extra_items: list | None = Non
                     raise ARIAError(f"{item['desc']}: quantity unit {it['unit']} cannot match price unit {punit}")
                 conv = f"{fmt(float(qty))} {it['unit']} = {fmt(cq)} {punit}"
                 qty = Decimal(str(cq))
-        price = D(p["unit_price"])
+        try:
+            price = D(p["unit_price"])
+        except Exception:  # noqa: BLE001 - a typing mistake in a price list
+            raise ARIAError(f"unit price for {code} must be a number (got '{p['unit_price']}')")
+        if price < 0:
+            raise ARIAError(f"unit price for {code} must not be negative")
         amount = money(qty * price)
         lab = _labor(item.get("labor"), qty, q, pb, daily)
         line = {"code": code, "desc": item["desc"], "phase": item["phase"], "trade": item["trade"],
@@ -318,7 +332,13 @@ def materials(q, pb: dict) -> list[dict]:
         else:
             val = r3(total)
             how = " + ".join(parts)
-        out.append({"name": m["name"], "unit": m["unit"], "value": val, "formula": how, "tag": "typical factor"})
+        if m.get("waste_pct"):
+            w = D(m["waste_pct"])
+            tot2 = total * (1 + w / 100)
+            val = int(tot2.to_integral_value(rounding=ROUND_CEILING)) if m.get("round") == "up" else r3(tot2)
+            how += f", plus {fmt(float(w))}% waste"
+        out.append({"name": m["name"], "unit": m["unit"], "value": val, "formula": how, "tag": "typical factor",
+                    "waste_pct": float(m.get("waste_pct", 0))})
     return out
 
 

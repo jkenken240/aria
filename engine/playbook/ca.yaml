@@ -53,6 +53,7 @@ rules:
   window_round_up: 0.5
   stairs: {width: 0.9, max_riser: 0.2, tread: 0.255, waist: 0.15}
   floor_zone: 0.3
+  lot_reference_doors: 7
   lot_reference_floor_area: 110
   lot_min_qty: 0.4
   # alternative RC frame system
@@ -130,6 +131,7 @@ tiers:
       tie_beam: {b: 0.3, d: 0.45}
       roof_beam: {b: 0.3, d: 0.5}
       floor_beam: {b: 0.3, d: 0.55}
+  per_storey_extra: {footing: 0.2, column: 0.05}   # added for each storey above the first (TYPICAL)
   long_span_extra: {beam_depth_add: 0.05, footing_add: 0.1}
 
 markups: {general_requirements_pct: 6, overhead_profit_pct: 15, contingency_pct: 10, tax_name: "HST (Ontario)", tax_pct: 13}
@@ -163,13 +165,13 @@ items:
      labor: {rate: 4.0, crew: {carpenter: 2, ironworker: 2, concrete_finisher: 1, laborer: 2}}}
   - {code: rc_stairs, desc: "RC stairs", unit: m3, basis: stairs, phase: structure, trade: structure, storeys_min: 2, required: true, systems: [rc_frame_masonry],
      labor: {rate: 1.2, crew: {carpenter: 1, ironworker: 1, laborer: 1}}}
-  - {code: lintels, desc: "Concrete lintels", unit: m3, basis: lintels, phase: structure, trade: structure, systems: [rc_frame_masonry],
+  - {code: lintels, desc: "Concrete lintels", unit: m3, basis: lintels, phase: structure, trade: structure, systems: [rc_frame_masonry], required: true,
      labor: {rate: 1.2, crew: {mason: 1, laborer: 1}}}
   - {code: floor_framing, desc: "Floor framing over basement / 2nd floor (engineered joists and subfloor)", unit: m2, basis: floor_framing, phase: structure, trade: structure, systems: [wood_frame],
      labor: {rate: 40, crew: {framer: 2, laborer: 1}}}
   - {code: wall_framing_ext, desc: "2x6 exterior wall framing with sheathing and air barrier", unit: m2, basis: wall_framing_exterior, phase: masonry, trade: structure, required: true, systems: [wood_frame],
      labor: {rate: 22, crew: {framer: 2, laborer: 1}}}
-  - {code: wall_framing_int, desc: "2x4 interior wall framing", unit: m2, basis: wall_framing_interior, phase: masonry, trade: structure, systems: [wood_frame],
+  - {code: wall_framing_int, desc: "2x4 interior wall framing", unit: m2, basis: wall_framing_interior, phase: masonry, trade: structure, systems: [wood_frame], required_if: interior_walls,
      labor: {rate: 32, crew: {framer: 2, laborer: 1}}}
   - {code: stairs, desc: "Wood stairs with railing (to upper floor)", unit: lot, basis: lot, phase: structure, trade: structure, storeys_min: 2, required: true, systems: [wood_frame],
      labor: {crew_days: 3, crew: {carpenter: 2}}}
@@ -177,9 +179,9 @@ items:
      labor: {crew_days: 1.5, crew: {carpenter: 2}}}
   - {code: block_ext, desc: "Concrete block exterior walls with insulation", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true, systems: [rc_frame_masonry],
      labor: {rate: 9, crew: {mason: 1, laborer: 1}}}
-  - {code: block_int, desc: "Concrete block interior walls", unit: m2, basis: interior_wall, phase: masonry, trade: architectural, systems: [rc_frame_masonry],
+  - {code: block_int, desc: "Concrete block interior walls", unit: m2, basis: interior_wall, phase: masonry, trade: architectural, systems: [rc_frame_masonry], required_if: interior_walls,
      labor: {rate: 11, crew: {mason: 1, laborer: 1}}}
-  - {code: plaster, desc: "Plaster / parging, both faces", unit: m2, basis: plaster, phase: masonry, trade: architectural, systems: [rc_frame_masonry],
+  - {code: plaster, desc: "Plaster / parging, both faces", unit: m2, basis: plaster, phase: masonry, trade: architectural, systems: [rc_frame_masonry], required: true,
      labor: {rate: 20, crew: {mason: 1, laborer: 1}}}
   - {code: roof_trusses, desc: "Wood roof trusses and roof sheathing", unit: m2, basis: roof_area, phase: roofing, trade: structure, required: true,
      labor: {rate: 55, crew: {framer: 3, laborer: 1}}}
@@ -209,11 +211,11 @@ items:
      labor: {rate: 75, crew: {painter: 2}}}
   - {code: flooring, desc: "Floor finish", unit: m2, basis: floor_tile, phase: finishes, trade: architectural, required: true,
      labor: {rate: 22, crew: {carpenter: 1, laborer: 1}}}
-  - {code: wall_tile, desc: "Bathroom wall tile", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural,
+  - {code: wall_tile, desc: "Bathroom wall tile", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural, required_if: toilets,
      labor: {rate: 7, crew: {tile_setter: 1}}}
   - {code: soffit, desc: "Soffit and fascia", unit: m2, basis: soffit, phase: finishes, trade: architectural, systems: [wood_frame],
      labor: {rate: 18, crew: {carpenter: 1, laborer: 1}}}
-  - {code: doors, desc: "Exterior and interior doors with trim and hardware", unit: lot, basis: lot_scaled, phase: fixtures, trade: architectural, required: true,
+  - {code: doors, desc: "Exterior and interior doors with trim and hardware", unit: lot, basis: lot_per_door, phase: fixtures, trade: architectural, required: true,
      labor: {driver: doors_count, rate: 2, crew: {carpenter: 1}}}
   - {code: windows, desc: "Windows (energy rated)", unit: m2, basis: windows, phase: fixtures, trade: architectural, required: true,
      labor: {rate: 14, crew: {carpenter: 2}}}

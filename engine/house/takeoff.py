@@ -134,9 +134,16 @@ def takeoff(a: dict) -> Q:
     th = D(g(a, "tb_room.tile_height", 0, required=False) or 0)
     tdoor = D(g(a, "tb_room.door", 0, required=False) or 0)
     toilets = int(a.get("toilets", 1 if tbl else 0))
+    isz = g(a, "openings.interior_doors.size", None, required=False)
+    if isz and th < D(isz[1]):
+        # tiles stop below the top of the door: deduct only the tiled part of the door
+        tdoor = D(isz[0]) * th
+        dtxt = f"{fmt(float(D(isz[0])))} × {fmt(float(th))} door part"
+    else:
+        dtxt = fmt(float(tdoor))
     one = 2 * (tbl + tbw) * th - tdoor
     q.add("tb_wall_tile", "Toilet and bath wall tiles", max(Decimal(0), one) * toilets, au,
-          f"{toilets} × (2 × ({fmt(float(tbl))} + {fmt(float(tbw))}) × {fmt(float(th))} − {fmt(float(tdoor))})", "Finishes")
+          f"{toilets} × (2 × ({fmt(float(tbl))} + {fmt(float(tbw))}) × {fmt(float(th))} − {dtxt})", "Finishes")
     q.add("floor_tile", "Floor finish area", fa - opening, au,
           f"{fmt(float(fa))}" + (f" − {fmt(float(opening))} stair opening" if opening else ""), "Finishes")
 

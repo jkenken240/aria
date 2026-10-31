@@ -55,6 +55,7 @@ rules:
   window_round_up: 5.0           # ft2
   stairs: {width: 3.0, max_riser: 0.646, tread: 0.833, waist: 0.5}
   floor_zone: 1.0
+  lot_reference_doors: 7
   lot_reference_floor_area: 1200   # ft2
   lot_min_qty: 0.4
   # alternative RC frame system
@@ -132,6 +133,7 @@ tiers:
       tie_beam: {b: 1.0, d: 1.167}
       roof_beam: {b: 1.0, d: 1.5}
       floor_beam: {b: 1.0, d: 1.667}
+  per_storey_extra: {footing: 0.667, column: 0.167} # ft, added for each storey above the first (TYPICAL)
   long_span_extra: {beam_depth_add: 0.167, footing_add: 0.333}
 
 markups: {general_requirements_pct: 6, overhead_profit_pct: 15, contingency_pct: 10, tax_name: "Sales tax (state)", tax_pct: 0}
@@ -165,11 +167,11 @@ items:
      labor: {rate: 4.5, crew: {carpenter: 2, ironworker: 2, concrete_finisher: 1, laborer: 2}}}
   - {code: rc_stairs, desc: "RC stairs", unit: yd3, basis: stairs, phase: structure, trade: structure, storeys_min: 2, required: true, systems: [rc_frame_masonry],
      labor: {rate: 1.2, crew: {carpenter: 1, ironworker: 1, laborer: 1}}}
-  - {code: lintels, desc: "Concrete lintels and bond beams", unit: yd3, basis: lintels, phase: structure, trade: structure, systems: [rc_frame_masonry],
+  - {code: lintels, desc: "Concrete lintels and bond beams", unit: yd3, basis: lintels, phase: structure, trade: structure, systems: [rc_frame_masonry], required: true,
      labor: {rate: 1.2, crew: {mason: 1, laborer: 1}}}
   - {code: wall_framing_ext, desc: "Exterior wall framing with sheathing and house wrap", unit: ft2, basis: wall_framing_exterior, phase: masonry, trade: structure, required: true, systems: [wood_frame],
      labor: {rate: 250, crew: {framer: 2, laborer: 1}}}
-  - {code: wall_framing_int, desc: "Interior wall framing", unit: ft2, basis: wall_framing_interior, phase: masonry, trade: structure, systems: [wood_frame],
+  - {code: wall_framing_int, desc: "Interior wall framing", unit: ft2, basis: wall_framing_interior, phase: masonry, trade: structure, systems: [wood_frame], required_if: interior_walls,
      labor: {rate: 350, crew: {framer: 2, laborer: 1}}}
   - {code: floor_framing, desc: "Floor framing (I-joists and subfloor)", unit: ft2, basis: floor_framing, phase: structure, trade: structure, systems: [wood_frame],
      labor: {rate: 400, crew: {framer: 2, laborer: 1}}}
@@ -177,9 +179,9 @@ items:
      labor: {crew_days: 3, crew: {carpenter: 2}}}
   - {code: cmu_ext, desc: "8 in CMU exterior walls (net of openings)", unit: ft2, basis: exterior_wall, phase: masonry, trade: architectural, required: true, systems: [rc_frame_masonry],
      labor: {rate: 100, crew: {mason: 1, laborer: 1}}}
-  - {code: cmu_int, desc: "6 in CMU interior walls (net of openings)", unit: ft2, basis: interior_wall, phase: masonry, trade: architectural, systems: [rc_frame_masonry],
+  - {code: cmu_int, desc: "6 in CMU interior walls (net of openings)", unit: ft2, basis: interior_wall, phase: masonry, trade: architectural, systems: [rc_frame_masonry], required_if: interior_walls,
      labor: {rate: 120, crew: {mason: 1, laborer: 1}}}
-  - {code: plaster, desc: "Stucco / plaster, both faces", unit: ft2, basis: plaster, phase: masonry, trade: architectural, systems: [rc_frame_masonry],
+  - {code: plaster, desc: "Stucco / plaster, both faces", unit: ft2, basis: plaster, phase: masonry, trade: architectural, systems: [rc_frame_masonry], required: true,
      labor: {rate: 150, crew: {mason: 1, laborer: 1}}}
   - {code: roof_trusses, desc: "Wood roof trusses and roof sheathing", unit: ft2, basis: roof_area, phase: roofing, trade: structure, required: true,
      labor: {rate: 600, crew: {framer: 3, laborer: 1}}}
@@ -209,11 +211,11 @@ items:
      labor: {rate: 800, crew: {painter: 2}}}
   - {code: flooring, desc: "Floor finish", unit: ft2, basis: floor_tile, phase: finishes, trade: architectural, required: true,
      labor: {rate: 250, crew: {carpenter: 1, laborer: 1}}}
-  - {code: wall_tile, desc: "Bathroom wall tile", unit: ft2, basis: tb_wall_tile, phase: finishes, trade: architectural,
+  - {code: wall_tile, desc: "Bathroom wall tile", unit: ft2, basis: tb_wall_tile, phase: finishes, trade: architectural, required_if: toilets,
      labor: {rate: 80, crew: {tile_setter: 1}}}
   - {code: soffit, desc: "Soffit and fascia", unit: ft2, basis: soffit, phase: finishes, trade: architectural, systems: [wood_frame],
      labor: {rate: 200, crew: {carpenter: 1, laborer: 1}}}
-  - {code: doors, desc: "Exterior and interior doors with trim and hardware", unit: lot, basis: lot_scaled, phase: fixtures, trade: architectural, required: true,
+  - {code: doors, desc: "Exterior and interior doors with trim and hardware", unit: lot, basis: lot_per_door, phase: fixtures, trade: architectural, required: true,
      labor: {driver: doors_count, rate: 2, crew: {carpenter: 1}}}
   - {code: windows, desc: "Windows", unit: ft2, basis: windows, phase: fixtures, trade: architectural, required: true,
      labor: {rate: 150, crew: {carpenter: 2}}}
@@ -235,7 +237,8 @@ schedule:
   fixed_days: {mobilization: 3, turnover: 4}
   permits_calendar_days: [30, 90]
 
-rebar_kg_per_m3:     # lb per yd3 in this file (imperial playbook)
+rebar_unit: lb/yd3      # this imperial playbook gives rebar factors in lb per yd3
+rebar_kg_per_m3:     # lb per yd3 in this file (imperial playbook; see rebar_unit)
   strip_footings: 100
   foundation_walls: 120
   slab_on_grade: 40
@@ -259,8 +262,9 @@ materials:
 ratios:
   cost_per_floor_area: {economy: [110, 210], standard: [160, 300], premium: [250, 520]}   # USD per ft2
   small_house_area: 800            # ft2
-  concrete_per_floor_area: [0.010, 0.060]   # yd3 per ft2
+  concrete_per_floor_area: [1.0, 6.0]       # yd3 per 100 ft2
   walls_per_floor: [1.0, 3.2]
+  lintels_per_wall: [0.0001, 0.0015]       # yd3 per ft2 of wall
   formwork_per_concrete: [100, 330]          # ft2 per yd3 (alternative RC system)
   labor_share_pct: [15, 55]
   trade_share_pct: {structure: [15, 40], architectural: [35, 65], mepf: [12, 38]}

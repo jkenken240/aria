@@ -151,6 +151,12 @@ def case(cid, level, cc, facts, title):
         cols = S("Columns", f"({num(bx)} + 1) × ({num(by)} + 1)")
         beam_total = S("Beam line total length", f"round3(({num(by)} + 1) × {num(L)} + ({num(bx)} + 1) × {num(W)})")
         m = {k: dict(v) for k, v in tier["members"].items()}
+        ps = pb["tiers"].get("per_storey_extra")
+        if st > 1 and ps:
+            for k in ("l", "w"):
+                m["footing"][k] = float(S(f"Footing {k}, 2 storeys", f"round3({m['footing'][k]} + {ps['footing']} × ({st} − 1))"))
+            for k in ("b", "h"):
+                m["column"][k] = float(S(f"Column {k}, 2 storeys", f"round3({m['column'][k]} + {ps['column']} × ({st} − 1))"))
         if max(sx, sy) > _dec(rules.get("long_span_threshold", 3.5)):
             ex = pb["tiers"]["long_span_extra"]
             for k in ("tie_beam", "roof_beam", "floor_beam"):
@@ -217,8 +223,13 @@ def case(cid, level, cc, facts, title):
     ext = S("Exterior wall, net", f"round3({num(egross)} − {num(ext_open)})")
     igross = S("Interior wall, gross", f"round3({num(int_len)} × {num(H)})")
     intw = S("Interior wall, net", f"round3({num(igross)} − {num(int_open)})")
-    th = _dec(tier["tb_tile_height"])
-    tbt = S("Toilet and bath wall tiles", f"round3(max(0, 2 × ({num(tbl)} + {num(tbw)}) × {num(th)} − {num(tdoor)}) × {toilets})")
+    th = min(_dec(tier["tb_tile_height"]), H)
+    inp["tb_room"][f"tile_height{sfx}"] = float(th)
+    if th < _dec(idr[1]):
+        tded = S("Tiled part of the T&B door", f"{num(idr[0])} × {num(th)}")
+    else:
+        tded = tdoor
+    tbt = S("Toilet and bath wall tiles", f"round3(max(0, 2 × ({num(tbl)} + {num(tbw)}) × {num(th)} − {num(tded)}) × {toilets})")
     ftile = S("Floor finish area", f"round3({num(fa)} − {num(opening)})")
     q.update(footprint=fp, floor_area=fa, roof_area=ra, roof_plan=rp, windows=win, exterior_wall=ext,
              interior_wall=intw, tb_wall_tile=tbt, floor_tile=ftile, doors_count=Decimal(2 + n_int),
@@ -361,6 +372,9 @@ def case(cid, level, cc, facts, title):
         elif b == "lot_scaled":
             sc = S(f"{code}: lot quantity", f"round3({num(fa)} ÷ {num(ref)})")
             qty = sc if sc > lot_min else lot_min
+        elif b == "lot_per_door":
+            sc = S(f"{code}: lot quantity", f"round3({2 + n_int} ÷ {num(rules['lot_reference_doors'])})")
+            qty = sc if sc > lot_min else lot_min
         elif b == "per_toilet":
             qty = Decimal(toilets)
         else:
@@ -394,7 +408,7 @@ def case(cid, level, cc, facts, title):
     ct = S("Construction total", f"{num(s3)} + {num(tax)}")
     fees = [S(f"Fee: {f['code']}", f"round2({num(ct)} × {num(f['default_pct'])} ÷ 100)") for f in pb["fees"]]
     fee_total = S("Fees total", " + ".join(num(x) for x in fees))
-    furn = _dec(pb["furniture"][tier_name][furnished])
+    furn = S("Furniture (playbook package, final price)", num(pb["furniture"][tier_name][furnished]))
     pt = S("Project total", f"{num(ct)} + {num(furn)} + {num(fee_total)}")
     labor_total = S("Labor total", " + ".join(num(v) for v in labor_amounts.values()))
     S("Materials total", f"{num(direct)} − {num(labor_total)}")

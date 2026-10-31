@@ -126,11 +126,25 @@ def normalize(raw: dict) -> tuple[dict, list[str], dict]:
     for m, v in (pb.get("rebar_kg_per_m3") or {}).items():
         rb.setdefault(m, u.cv(v, "mass_per_volume"))
     _check_numbers(a)
+    _check_markups(a["markups"])
+    from .assume import ROOF_TYPES
+    rt = (a.get("roof") or {}).get("type", "gable")
+    if rt not in ROOF_TYPES:
+        raise ARIAError(f"unknown roof type '{rt}'; use one of: {', '.join(ROOF_TYPES)}")
+    tb = a.get("tb_room") or {}
+    if tb:
+        H = float(a["height"])
+        if float(tb.get("tile_height", 0)) > H + 1e-9:
+            raise ARIAError(f"tile height ({fmt(tb['tile_height'])}) must not be more than the floor-to-ceiling height ({fmt(H)})")
+        if float(tb.get("l", 0)) * float(tb.get("w", 0)) * max(int(a.get("toilets", 1)), 1) > \
+                float(a["length"]) * float(a["width"]) * int(a.get("storeys", 1)):
+            raise ARIAError("the toilet and bath rooms are bigger than the floor area; check their size and count")
     prices = a.pop("prices", None)
     a.pop("currency_given", None)
     return a, conv, prices or {}
 
 
+COUNT_KEYS = {"count", "columns", "risers", "bedrooms", "toilets", "storeys", "bays_x", "bays_y"}
 ZERO_OK = {"overhang", "slope_deg", "openings", "lintels", "windows", "tile_height", "door", "bedrooms", "toilets",
            "tax_pct", "general_requirements_pct", "overhead_profit_pct", "contingency_pct", "working_space",
            "height_parapet", "window_pct", "plaster_faces_exterior"}
@@ -151,8 +165,32 @@ def _check_numbers(a: dict, path=""):
                 continue
             if x < 0:
                 raise ARIAError(f"{p} must not be negative ({fmt(x)})")
+            if k in COUNT_KEYS and not float(x).is_integer():
+                raise ARIAError(f"{p} must be a whole number ({fmt(x)})")
             if x == 0 and k not in ZERO_OK and not (path.startswith("parapet") or path.startswith("foundation_wall")):
                 raise ARIAError(f"{p} must be greater than zero")
+
+
+def _check_markups(mk: dict):
+    for k in ("general_requirements_pct", "overhead_profit_pct", "contingency_pct", "tax_pct"):
+        try:
+            v = float(mk[k])
+        except (TypeError, ValueError, KeyError):
+            raise ARIAError(f"{k} must be a number")
+        if not 0 <= v <= 100:
+            raise ARIAError(f"{k} must be between 0 and 100 (got {fmt(v)})")
+
+
+def _price_text(code, p) -> str:
+    """A unit price must be a number of 0 or more; the message names the item."""
+    from decimal import Decimal, InvalidOperation
+    try:
+        d = Decimal(str(p))
+    except (InvalidOperation, ValueError):
+        raise ARIAError(f"unit price for {code} must be a number (got '{p}')")
+    if not d.is_finite() or d < 0:
+        raise ARIAError(f"unit price for {code} must not be negative (got {p})")
+    return str(d)
 
 
 def assumptions(facts: dict, overrides: dict | None = None, use_lessons: bool = True) -> dict:
@@ -166,6 +204,7 @@ def assumptions(facts: dict, overrides: dict | None = None, use_lessons: bool = 
         les = lsn.matching(facts["country"], "bungalow" if st == 1 else "two_storey", fin)
     out = asm.build(facts, overrides, [x for x in les if x["kind"] == "assumption"])
     out["lessons_applied"] = [{"id": x["id"], "text": lsn.describe(x)} for x in out["lessons_applied"]]
+    out["defaults_used"] = out["defaults_used"] + out.pop("lesson_warnings", [])
     out["experience"] = experience_status(out["assumptions"]["country"], int(out["assumptions"]["storeys"]))
     return out
 
@@ -207,27 +246,18 @@ def house_estimate(inp: dict, *, prices: dict | None = None, use_lessons: bool =
     exclude = list(exclude_items or [])
     extra_items = []
     price_list = pricing.load_prices(cc, tier)
+    lesson_warn = []
     if use_lessons:
         for ls in lsn.matching(cc, btype, tier):
-            if ls["kind"] == "price":
-                if ls["code"] not in price_list:
-                    continue
-                price_list[ls["code"]] = dict(price_list[ls["code"]], unit_price=ls["unit_price"], note="lesson")
-            elif ls["kind"] == "playbook":
-                lsn.set_path(pb, ls["path"], ls["value"])
-            elif ls["kind"] == "add_item":
-                it = ls["item"]
-                extra_items.append({"code": it["code"], "desc": it["desc"], "unit": norm_unit(it["unit"]),
-                                    "basis": "fixed", "qty": it["qty"], "phase": it["phase"], "trade": it["trade"],
-                                    "added_by": "lesson"})
-                price_list[it["code"]] = {"code": it["code"], "description": it["desc"], "unit": norm_unit(it["unit"]),
-                                          "unit_price": str(it["unit_price"]), "note": "lesson"}
-            elif ls["kind"] == "remove_item":
-                exclude.append(ls["code"])
-            else:
+            try:
+                ok = _apply_lesson(ls, pb, price_list, extra_items, exclude)
+            except (ARIAError, ValueError, TypeError) as e:
+                lesson_warn.append(f"Lesson skipped ({ls.get('reason', '')}): {e}")
                 continue
-            applied.append({"id": ls["id"], "text": lsn.describe(ls)})
+            if ok:
+                applied.append({"id": ls["id"], "text": lsn.describe(ls)})
     for code, p in {**given_prices, **(prices or {})}.items():
+        p = _price_text(code, p)
         base = price_list.get(code)
         unit = base["unit"] if base else None
         if unit is None:
@@ -236,9 +266,15 @@ def house_estimate(inp: dict, *, prices: dict | None = None, use_lessons: bool =
                 raise ARIAError(f"unknown price item '{code}' for {cc}")
             unit = item["unit"]
         price_list[code] = {"code": code, "description": base["description"] if base else code, "unit": unit,
-                            "unit_price": str(p), "note": "given"}
+                            "unit_price": p, "note": "given"}
     for code in exclude:
         price_list.pop(code, None)
+    if fee_amounts:
+        for k, v in fee_amounts.items():
+            if v is not None and float(_price_text(f"fee '{k}'", v)) < 0:
+                raise ARIAError("fees must not be negative")
+    if furniture_amount is not None:
+        _price_text("furniture", furniture_amount)
 
     q = takeoff(a)
     boq = pricing.price_boq(a, q, pb, price_list, extra_items)
@@ -261,6 +297,7 @@ def house_estimate(inp: dict, *, prices: dict | None = None, use_lessons: bool =
     warnings += [f"{s['label']}. {s['reason']}" for s in scope]
     if exp["warning"]:
         warnings.insert(0, exp["warning"])
+    warnings += lesson_warn + [d for d in defaults_used if d.startswith("Lesson skipped")]
     for ln in boq["lines"]:
         if ln["materials_amount"] < 0:
             warnings.append(f"{ln['desc']}: labor ({fmt(ln['labor_amount'], 2)}) is more than the all-in amount "
@@ -309,6 +346,28 @@ def house_estimate(inp: dict, *, prices: dict | None = None, use_lessons: bool =
                  + [x["text"] for x in applied],
     }
     return res
+
+
+def _apply_lesson(ls: dict, pb: dict, price_list: dict, extra_items: list, exclude: list) -> bool:
+    """Apply one price / playbook / add / remove lesson. Raises on a bad lesson (the caller skips it)."""
+    k = ls["kind"]
+    if k == "price":
+        if ls["code"] not in price_list:
+            return False
+        price_list[ls["code"]] = dict(price_list[ls["code"]], unit_price=_price_text(ls["code"], ls["unit_price"]), note="lesson")
+    elif k == "playbook":
+        lsn.set_path(pb, ls["path"], lsn.checked_playbook_value(pb, ls["path"], ls["value"]))
+    elif k == "add_item":
+        it = ls["item"]
+        extra_items.append({"code": it["code"], "desc": it["desc"], "unit": norm_unit(it["unit"]), "basis": "fixed",
+                            "qty": it["qty"], "phase": it["phase"], "trade": it["trade"], "added_by": "lesson"})
+        price_list[it["code"]] = {"code": it["code"], "description": it["desc"], "unit": norm_unit(it["unit"]),
+                                  "unit_price": _price_text(it["code"], it["unit_price"]), "note": "lesson"}
+    elif k == "remove_item":
+        exclude.append(ls["code"])
+    else:
+        return False
+    return True
 
 
 def _pub(lab):

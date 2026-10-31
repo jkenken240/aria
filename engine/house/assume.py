@@ -98,9 +98,12 @@ def _num(v, name, *, minimum=None, allow_zero=False, integer=False):
     return int(x) if integer else x
 
 
-def read_length(raw, name, target: str, conversions: list, *, allow_zero=False):
-    """'7 m' / {'value':7,'unit':'m'} / 7 (number in the target units) -> float in target units."""
+def read_length(raw, name, target: str, conversions: list, *, allow_zero=False, notes: list | None = None):
+    """'7 m' / {'value':7,'unit':'m'} / 7 (number in the target units) -> float in target units.
+    A plain number is read in the estimate's unit, and a visible note says so (never silently)."""
     unit = LEN_UNIT[target]
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool) and notes is not None:
+        notes.append(f"{name.capitalize()} given without a unit: read as {unit}.")
     if isinstance(raw, dict):
         val, u = raw.get("value"), raw.get("unit")
     elif isinstance(raw, str):
@@ -132,6 +135,7 @@ class Builder:
             if ls.get("kind") == "assumption":
                 self.lessons[ls["path"]] = ls
         self.entries: list[dict] = []
+        self.skipped: list[str] = []
         self.defaults_used: list[str] = []
         self.conversions: list[str] = []
         self.a: dict = {}
@@ -153,8 +157,13 @@ class Builder:
             val, src = self.over[path], "edited"
         elif path in self.lessons and self.lessons[path].get("enabled", True):
             ls = self.lessons[path]
-            val, src = ls["value"], "lesson"
-            self.applied.append(ls)
+            try:
+                lv = check(ls["value"]) if check is not None else ls["value"]
+            except (ARIAError, TypeError, ValueError) as e:
+                self.skipped.append(f"Lesson skipped ({ls.get('reason', '')}): {path} = {ls['value']} is not valid ({e}).")
+            else:
+                val, src = lv, "lesson"
+                self.applied.append(ls)
         if check is not None and val is not None:
             val = check(val)
         self.put(path, val)
@@ -195,17 +204,20 @@ class Builder:
         if missing:
             raise ARIAError("missing floor " + " and ".join(missing) + " (with units); a house estimate needs "
                             "the floor length and width")
+        unitless: list[str] = []
         L = self.pick("length", read_length(self.over.get("length", f.get("length")), "length", units,
-                                            self.conversions), "Floor length", lu, group="Size", given=True,
-                      check=lambda v: _num(v, "length"))
+                                            self.conversions, notes=unitless if "length" not in self.over else None),
+                      "Floor length", lu, group="Size", given=True, check=lambda v: _num(v, "length"))
         W = self.pick("width", read_length(self.over.get("width", f.get("width")), "width", units,
-                                           self.conversions), "Floor width", lu, group="Size", given=True,
-                      check=lambda v: _num(v, "width"))
+                                           self.conversions, notes=unitless if "width" not in self.over else None),
+                      "Floor width", lu, group="Size", given=True, check=lambda v: _num(v, "width"))
         if self.fact("height") is not None:
-            h0, hg = read_length(f["height"], "height", units, self.conversions), True
+            h0, hg = read_length(f["height"], "height", units, self.conversions, notes=unitless), True
         else:
             h0, hg = u.cv(dfl["height"]), False
             self.defaults_used.append(f"Height not given: assumed {fmt(h0)} {lu} floor to ceiling, typical for {cc}.")
+        if unitless:
+            self.defaults_used.insert(0, " ".join(unitless) + f" ({pb['name']} default units: {pb['units']}.)")
         H = self.pick("height", h0, "Floor-to-ceiling height", lu, group="Size", given=hg,
                       check=lambda v: _num(v, "height"))
 
@@ -353,8 +365,14 @@ class Builder:
                   check=lambda v: _num(v, "exterior openings", allow_zero=True))
         self.pick("interior_wall.openings", r3(D(nid) * D(isz[0]) * D(isz[1])), "Interior wall openings", au,
                   group="Walls", note="interior doors", check=lambda v: _num(v, "interior openings", allow_zero=True))
-        self.pick("tb_room.tile_height", u.cv(tier["tb_tile_height"]), "Toilet and bath wall tile height", lu,
-                  group="Finishes", check=lambda v: _num(v, "tile height", allow_zero=True))
+        self.pick("tb_room.tile_height", min(u.cv(tier["tb_tile_height"]), H), "Toilet and bath wall tile height", lu,
+                  group="Finishes", check=lambda v: _max(_num(v, "tile height", allow_zero=True), H, "tile height",
+                                                          "the floor-to-ceiling height"))
+        if r3(D(tbl) * D(tbw) * max(toilets, 1)) > r3(D(L) * D(W) * storeys):
+            raise ARIAError("the toilet and bath rooms are bigger than the floor area; check their size and count")
+        if storeys > 1:
+            self.defaults_used.append("Interior walls: one room list for the whole house (bedrooms upstairs, living "
+                                      "and kitchen downstairs); every wall is one storey high.")
         self.pick("tb_room.door", r3(D(isz[0]) * D(isz[1])), "Toilet and bath door area", au, group="Finishes",
                   check=lambda v: _num(v, "T&B door area", allow_zero=True))
 
@@ -367,7 +385,8 @@ class Builder:
                       check=lambda v, k=k: _pct(v, k))
         self.put("markups.tax_name", mk["tax_name"])
         return {"assumptions": self.a, "entries": self.entries, "defaults_used": self.defaults_used,
-                "conversions": self.conversions, "lessons_applied": self.applied, "label": LABEL}
+                "conversions": self.conversions, "lessons_applied": self.applied, "label": LABEL,
+                "lesson_warnings": self.skipped}
 
     # ---------------------------------------------------------------- helpers
     def _choice(self, key, default, allowed, label, words, cc, *, path=None, group="General", quiet=False):
@@ -388,8 +407,16 @@ class Builder:
             return x
         return self.pick(path, chk(v), label, "", group=group, given=given, check=chk)
 
-    def _members(self, pb, u, tier, span_native):
+    def _members(self, pb, u, tier, span_native, storeys=1):
         m = {k: dict(v) for k, v in tier["members"].items()}
+        add = pb["tiers"].get("per_storey_extra") or {}
+        if storeys > 1 and add:
+            n = storeys - 1
+            for k in ("l", "w"):
+                m["footing"][k] = r3(D(m["footing"][k]) + D(add["footing"]) * n)
+            m["footing"]["t"] = r3(D(m["footing"]["t"]) + D(add.get("footing_t", 0)) * n)
+            for k in ("b", "h"):
+                m["column"][k] = r3(D(m["column"][k]) + D(add["column"]) * n)
         ex = pb["tiers"].get("long_span_extra") or {}
         thr = pb["rules"].get("long_span_threshold", 3.5)
         if span_native > thr + 1e-9 and ex:
@@ -418,10 +445,10 @@ class Builder:
         self.put("grid.columns", cols)
         beam_total = r3((by + 1) * D(L) + (bx + 1) * D(W))
         span_native = max(sx, sy) / u._f("length")
-        m = self._members(pb, u, tier, span_native)
-        note = "TYPICAL size, not designed"
+        m = self._members(pb, u, tier, span_native, storeys)
+        note = "TYPICAL size, not designed" + (" (bigger for 2 storeys)" if storeys > 1 and pb["tiers"].get("per_storey_extra") else "")
         self.pick("footing.count", cols, "Footings", "pcs", group=g, note=f"one per column, grid {bx + 1} × {by + 1}",
-                  check=lambda v: _num(v, "footings", integer=True))
+                  check=lambda v: _num(v, "footing count", integer=True))
         for k, lab in (("l", "length"), ("w", "width"), ("t", "thickness")):
             self.pick(f"footing.{k}", m["footing"][k], f"Footing {lab}", lu, group=g, note=note,
                       check=lambda v, lab=lab: _num(v, f"footing {lab}"))
@@ -530,6 +557,12 @@ class Builder:
                   f"pcs/{AREA_UNIT[u.target]}", group="Factors", check=lambda v: _num(v, "bricks per area"))
         if storeys > 1:
             self._stairs(pb, u, H, lu, g)
+
+
+def _max(v, limit, name, what):
+    if v > float(limit) + 1e-9:
+        raise ARIAError(f"{name} ({fmt(v)}) must not be more than {what} ({fmt(float(limit))})")
+    return v
 
 
 def _bool(v) -> bool:

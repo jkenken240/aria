@@ -100,8 +100,21 @@ def ratio_checks(a: dict, q, pb: dict, boq: dict, totals: dict, ranges: dict | N
         out[-1]["note"] = extra
     conc = nat("concrete_total")
     if conc is not None:
-        add("concrete_per_floor_area", "Concrete per floor area", r3(D(conc) / D(fa)), f"{vu_n}/{au_n}",
-            rr.get("concrete_per_floor_area"))
+        if native == "imperial":  # yd3 per ft2 is a tiny number: show yd3 per 100 ft2
+            add("concrete_per_floor_area", "Concrete per floor area", r3(D(conc) / D(fa) * 100), f"{vu_n}/100 {au_n}",
+                rr.get("concrete_per_floor_area"))
+        else:
+            add("concrete_per_floor_area", "Concrete per floor area", r3(D(conc) / D(fa)), f"{vu_n}/{au_n}",
+                rr.get("concrete_per_floor_area"))
+    lint = nat("lintels")
+    if lint:
+        wall = D(nat("exterior_wall_gross")) + D(nat("interior_wall_gross"))
+        add("lintels_per_wall", "Lintels per wall area (gross)", float((D(lint) / wall).quantize(Decimal("0.0001"))),
+            f"{vu_n}/{au_n}", rr.get("lintels_per_wall", [0.001, 0.015]))
+    toil = int(a.get("toilets", 0) or 0)
+    if toil and "tb_wall_tile" in q.items:
+        add("tile_per_toilet", "Wall tiles per toilet and bath", r3(D(nat("tb_wall_tile")) / toil), au_n,
+            rr.get("tile_per_toilet", [2, 45] if native == "metric" else [20, 480]))
     ext, intw = nat("exterior_wall"), nat("interior_wall")
     add("walls_per_floor", "Wall area (net) per floor area", r3((D(ext) + D(intw)) / D(fa)), "ratio",
         rr.get("walls_per_floor"))
@@ -160,6 +173,16 @@ def ratio_checks(a: dict, q, pb: dict, boq: dict, totals: dict, ranges: dict | N
     return out
 
 
+def _required(it: dict, a: dict) -> bool:
+    """required: true, or required_if: toilets / interior_walls (only when the house has them)."""
+    cond = it.get("required_if")
+    if cond == "toilets":
+        return int(a.get("toilets", 0) or 0) > 0
+    if cond == "interior_walls":
+        return float((a.get("interior_wall") or {}).get("length", 0) or 0) > 0
+    return bool(it.get("required"))
+
+
 def scope_checks(a: dict, pb: dict, boq: dict, template: dict, excluded: list[str]) -> list[dict]:
     out = []
     for m in boq["missing"]:
@@ -168,7 +191,7 @@ def scope_checks(a: dict, pb: dict, boq: dict, template: dict, excluded: list[st
     from .pricing import item_applies
     for code in excluded:
         it = next((i for i in pb["items"] if i["code"] == code), None)
-        if it and it.get("required") and item_applies(it, a):
+        if it and _required(it, a) and item_applies(it, a):
             out.append({"id": f"scope_{code}", "label": f"Missing scope item: {it['desc']}", "status": "warn",
                         "reason": f"This item was removed, but a {template['name'].lower()} always needs it."})
     have = {ln["phase"] for ln in boq["lines"]}
@@ -224,6 +247,14 @@ def _metric_values(a: dict, q, boq: dict) -> dict:
     return out
 
 
+def _show(v, unit, units):
+    """Metric value for the code check; for an imperial estimate show ft / ft2 first, metric in brackets."""
+    if units == "imperial" and unit in ("m", "m2"):
+        iu = {"m": "ft", "m2": "ft2"}[unit]
+        return f"{fmt(r3(convert_value(float(v), unit, iu)))} {iu} ({fmt(v)} {unit})"
+    return f"{fmt(v)} {unit}".strip()
+
+
 OPS = {">=": lambda x, y: x >= y - 1e-9, "<=": lambda x, y: x <= y + 1e-9, "==": lambda x, y: abs(x - y) < 1e-9}
 OP_TXT = {">=": "at least", "<=": "at most", "==": ""}
 
@@ -241,7 +272,8 @@ def code_checks(a: dict, q, pb: dict, boq: dict) -> list[dict]:
             need = "septic tank (or sewer connection) included"
         elif rule["metric"] == "toilets_count":
             need = "at least 1 toilet and bath (water closet, lavatory, bath or shower)"
-        row = {"id": rule["id"], "label": rule["label"], "required": need, "actual": "", "status": "NOT CHECKED",
+        # the code value is shown only together with its citation (see below)
+        row = {"id": rule["id"], "label": rule["label"], "required": "—", "actual": "", "status": "NOT CHECKED",
                "citation": "", "quote": "", "message": ""}
         mv = vals.get(rule["metric"])
         if mv is None:
@@ -252,14 +284,14 @@ def code_checks(a: dict, q, pb: dict, boq: dict) -> list[dict]:
         if rule["metric"] == "septic_ok":
             row["actual"] = "sewer connection" if a.get("sewer_available") else {1: "septic tank included", 0: "missing"}[v]
         else:
-            row["actual"] = f"{fmt(v)} {unit}".strip()
+            row["actual"] = _show(v, unit, a.get("units", "metric"))
         hit = find_rule(cc, rule) if has_rule else None
         if hit is None:
             row["message"] = f"Not in my library for {cc}."
             out.append(row)
             continue
         ok = OPS[rule["op"]](float(v), float(rule["value"]))
-        row.update(status="PASS" if ok else "FAIL", citation=hit["citation"], quote=" … ".join(rule["quotes"]),
+        row.update(status="PASS" if ok else "FAIL", citation=hit["citation"], quote=" … ".join(rule["quotes"]), required=need,
                    message="" if ok else f"Below the code value ({need}). Change the design or check with your engineer.")
         out.append(row)
     return out

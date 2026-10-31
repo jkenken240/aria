@@ -46,6 +46,7 @@ rules:
   masonry_units_per_area: {exterior: 21, interior: 16}   # 300 mm block 250 x 190 face; 80 mm hollow block 250 x 250
   plaster_faces_exterior: 1       # outside face is covered by the external insulation (render included)
   stairs: {width: 1.0, max_riser: 0.18, tread: 0.28, waist: 0.15}
+  lot_reference_doors: 6
   lot_reference_floor_area: 80
   lot_min_qty: 0.5
 
@@ -104,6 +105,7 @@ tiers:
       tie_beam: {b: 0.4, d: 0.6}
       roof_beam: {b: 0.3, d: 0.4}
       floor_beam: {b: 0.3, d: 0.55}
+  per_storey_extra: {footing: 0.2, column: 0.05}   # added for each storey above the first (TYPICAL)
   long_span_extra: {beam_depth_add: 0.05, footing_add: 0.1}
 
 markups: {general_requirements_pct: 5, overhead_profit_pct: 15, contingency_pct: 10, tax_name: IVA, tax_pct: 10}
@@ -131,13 +133,13 @@ items:
      labor: {rate: 1.2, crew: {carpenter: 1, steel_fixer: 1, laborer: 1}}}
   - {code: ground_floor, desc: "Ventilated ground floor (vespaio aerato) with concrete slab and vapour barrier", unit: m2, basis: footprint, phase: structure, trade: structure, required: true,
      labor: {rate: 30, crew: {mason: 2, laborer: 2}}}
-  - {code: lintels, desc: "Lintels and ring beams over openings", unit: m3, basis: lintels, phase: structure, trade: structure,
+  - {code: lintels, desc: "Lintels and ring beams over openings", unit: m3, basis: lintels, phase: structure, trade: structure, required: true,
      labor: {rate: 1.5, crew: {carpenter: 1, mason: 1, laborer: 1}}}
   - {code: block_ext, desc: "300 mm insulating clay block exterior walls (net of openings)", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true,
      labor: {rate: 12, crew: {mason: 1, laborer: 1}}}
-  - {code: block_int, desc: "80 mm hollow clay block interior walls (net of openings)", unit: m2, basis: interior_wall, phase: masonry, trade: architectural,
+  - {code: block_int, desc: "80 mm hollow clay block interior walls (net of openings)", unit: m2, basis: interior_wall, phase: masonry, trade: architectural, required_if: interior_walls,
      labor: {rate: 20, crew: {mason: 1, laborer: 1}}}
-  - {code: plaster, desc: "Interior plaster (intonaco civile)", unit: m2, basis: plaster, phase: masonry, trade: architectural,
+  - {code: plaster, desc: "Interior plaster (intonaco civile)", unit: m2, basis: plaster, phase: masonry, trade: architectural, required: true,
      labor: {rate: 35, crew: {plasterer: 1, laborer: 1}}}
   - {code: etics, desc: "External insulation 120 mm with render (cappotto)", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true,
      labor: {rate: 15, crew: {etics_installer: 2, laborer: 1}}}
@@ -159,11 +161,11 @@ items:
      labor: {rate: 25, crew: {plasterer: 1, laborer: 1}}}
   - {code: floor_tile, desc: "Floor finish with screed and skirting", unit: m2, basis: floor_tile, phase: finishes, trade: architectural, required: true,
      labor: {rate: 15, crew: {tile_setter: 1, laborer: 1}}}
-  - {code: wall_tile, desc: "Bathroom wall tiles", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural,
+  - {code: wall_tile, desc: "Bathroom wall tiles", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural, required_if: toilets,
      labor: {rate: 12, crew: {tile_setter: 1}}}
   - {code: paint, desc: "Painting, walls and ceilings", unit: m2, basis: paint, phase: finishes, trade: architectural, required: true,
      labor: {rate: 60, crew: {painter: 1}}}
-  - {code: doors, desc: "Front door (security) and interior doors", unit: lot, basis: lot_scaled, phase: fixtures, trade: architectural, required: true,
+  - {code: doors, desc: "Front door (security) and interior doors", unit: lot, basis: lot_per_door, phase: fixtures, trade: architectural, required: true,
      labor: {driver: doors_count, rate: 2, crew: {carpenter: 1}}}
   - {code: windows, desc: "Windows with shutters", unit: m2, basis: windows, phase: fixtures, trade: architectural, required: true,
      labor: {rate: 6, crew: {carpenter: 1, laborer: 1}}}

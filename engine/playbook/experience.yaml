@@ -1,11 +1,11 @@
 # ARIA experience ladder status per country (see common.yaml "levels").
 # A level counts as passed only when its golden tests and experience tests pass for that country.
-# engine/tests/test_experience_levels.py checks every level claimed here against the real tests.
+# brain/tests/test_experience_levels.py re-checks every level claimed here against the real tests.
 label: "Experience status (checked by the test suite)"
 countries:
-  PH: {level: 0}
-  AU: {level: 0}
-  CA: {level: 0}
-  US: {level: 0}
-  AE: {level: 0}
-  IT: {level: 0}
+  PH: {level: 2, proof: {1: [GH-01, EXP-L1-PH], 2: [GH-07, EXP-L2-PH]}}
+  AU: {level: 2, proof: {1: [GH-02, EXP-L1-AU], 2: [GH-08, EXP-L2-AU]}}
+  CA: {level: 2, proof: {1: [GH-03, EXP-L1-CA], 2: [GH-09, EXP-L2-CA]}}
+  US: {level: 2, proof: {1: [GH-04, EXP-L1-US], 2: [GH-10, EXP-L2-US]}}
+  AE: {level: 2, proof: {1: [GH-05, EXP-L1-AE], 2: [GH-11, EXP-L2-AE]}}
+  IT: {level: 2, proof: {1: [GH-06, EXP-L1-IT], 2: [GH-12, EXP-L2-IT]}}

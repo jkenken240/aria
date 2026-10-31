@@ -1,0 +1,1071 @@
+{
+ "date": "2026-10-31 15:24",
+ "models": {
+  "llama3.1": {
+   "extraction": {
+    "model": "llama3.1",
+    "cases": [
+     {
+      "text": "Estimate a 7x7 m bungalow, 3 m height, premium, fully furnished, PH, include workers and professional fees",
+      "seconds": 19.5,
+      "raw": {
+       "country": "PH",
+       "length": 7,
+       "width": 7,
+       "length_unit": "m",
+       "height": 3,
+       "storeys": 1,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "premium",
+       "furnished": "full",
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "7/7",
+      "after_checks": "7/7",
+      "with_fixed_reader": "7/7",
+      "raw_invented": 0
+     },
+     {
+      "text": "I want to build a house of seven by eight meters in the Philippines, two bedrooms and one toilet, standard finish",
+      "seconds": 7.6,
+      "raw": {
+       "country": "PH",
+       "length": 7,
+       "width": 8,
+       "length_unit": "m",
+       "height": null,
+       "storeys": null,
+       "bedrooms": 2,
+       "toilets": 1,
+       "roof_type": null,
+       "finish": "standard",
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "6/6",
+      "after_checks": "6/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 0
+     },
+     {
+      "text": "How much for a 2-storey house 8 x 10 m in Australia, 4 bedrooms, 2 bathrooms, hip roof?",
+      "seconds": 7.1,
+      "raw": {
+       "country": "AU",
+       "length": 8,
+       "width": 10,
+       "length_unit": "m",
+       "height": null,
+       "storeys": 2,
+       "bedrooms": 4,
+       "toilets": 2,
+       "roof_type": "hip",
+       "finish": null,
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "7/7",
+      "after_checks": "7/7",
+      "with_fixed_reader": "7/7",
+      "raw_invented": 0
+     },
+     {
+      "text": "Cost of a 30 by 40 ft single storey home in the US, economy",
+      "seconds": 8.0,
+      "raw": {
+       "country": "US",
+       "length": 30,
+       "width": 40,
+       "length_unit": "ft",
+       "height": null,
+       "storeys": 1,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "economy",
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "5/5",
+      "after_checks": "5/5",
+      "with_fixed_reader": "5/5",
+      "raw_invented": 0
+     },
+     {
+      "text": "Budget for a villa in Dubai, 12 x 15 m, premium, fully furnished, flat roof",
+      "seconds": 8.6,
+      "raw": {
+       "country": "AE",
+       "length": 12,
+       "width": 15,
+       "length_unit": "m",
+       "height": null,
+       "storeys": null,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": "flat",
+       "finish": "premium",
+       "furnished": "full",
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "6/6",
+      "after_checks": "6/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 0
+     },
+     {
+      "text": "Preventivo per una casa: Italy, 10 x 10 m, one storey, standard finish, 2 bedrooms",
+      "seconds": 9.0,
+      "raw": {
+       "country": "IT",
+       "length": 10,
+       "width": 10,
+       "length_unit": "m",
+       "height": null,
+       "storeys": 1,
+       "bedrooms": 2,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "standard",
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "6/6",
+      "after_checks": "6/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 0
+     },
+     {
+      "text": "Estimate a Canadian bungalow 10 m by 12 m with 3 bedrooms and 2 baths, 2.4 m ceilings",
+      "seconds": 9.9,
+      "raw": {
+       "country": "CA",
+       "length": 10,
+       "width": 12,
+       "length_unit": "m",
+       "height": 2.4,
+       "storeys": 1,
+       "bedrooms": 3,
+       "toilets": 2,
+       "roof_type": null,
+       "finish": null,
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "6/6",
+      "after_checks": "6/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 1
+     },
+     {
+      "text": "Quote for a two storey house in Italy, 8 by 9 meters, premium",
+      "seconds": 9.4,
+      "raw": {
+       "country": "IT",
+       "length": null,
+       "width": null,
+       "length_unit": null,
+       "height": null,
+       "storeys": 2,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "premium",
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "3/5",
+      "after_checks": "3/5",
+      "with_fixed_reader": "5/5",
+      "raw_invented": 0
+     },
+     {
+      "text": "bungalow 6x9m PH no sewer economy 2BR",
+      "seconds": 10.2,
+      "raw": {
+       "country": "PH",
+       "length": 6,
+       "width": 9,
+       "length_unit": "m",
+       "height": null,
+       "storeys": 1,
+       "bedrooms": 2,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "economy",
+       "furnished": null,
+       "sewer_available": false
+      },
+      "error": "",
+      "raw_correct": "7/7",
+      "after_checks": "7/7",
+      "with_fixed_reader": "7/7",
+      "raw_invented": 0
+     },
+     {
+      "text": "Estimate a house in Australia, 15 x 12 m, gable roof, standard, semi furnished",
+      "seconds": 12.4,
+      "raw": {
+       "country": "AU",
+       "length": 15,
+       "width": 12,
+       "length_unit": "m",
+       "height": null,
+       "storeys": null,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": "gable",
+       "finish": "standard",
+       "furnished": "basic",
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "6/6",
+      "after_checks": "6/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 0
+     },
+     {
+      "text": "We need the cost to build a 2 story home 28 x 32 ft in the USA with 4 bedrooms and 3 bathrooms",
+      "seconds": 9.4,
+      "raw": {
+       "country": "US",
+       "length": 28,
+       "width": 32,
+       "length_unit": "ft",
+       "height": 2,
+       "storeys": null,
+       "bedrooms": 4,
+       "toilets": 3,
+       "roof_type": null,
+       "finish": null,
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "5/6",
+      "after_checks": "5/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 1
+     },
+     {
+      "text": "UAE villa estimate 10x12 m two storeys premium four bedrooms",
+      "seconds": 12.5,
+      "raw": {
+       "country": "AE",
+       "length": 12,
+       "width": 10,
+       "length_unit": "m",
+       "height": 2,
+       "storeys": 2,
+       "bedrooms": 4,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "premium",
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "4/6",
+      "after_checks": "4/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 1
+     },
+     {
+      "text": "Price a bungalow in Canada, 9 x 11 m, economy finish, unfurnished",
+      "seconds": 16.9,
+      "raw": {
+       "country": "CA",
+       "length": 11,
+       "width": 9,
+       "length_unit": "m",
+       "height": null,
+       "storeys": 1,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "economy",
+       "furnished": "none",
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "4/6",
+      "after_checks": "4/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 0
+     },
+     {
+      "text": "Estimate a 7x7 m bungalow, premium",
+      "seconds": 14.5,
+      "raw": {
+       "country": "PH",
+       "length": 7,
+       "width": 7,
+       "length_unit": "m",
+       "height": null,
+       "storeys": 1,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "premium",
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "4/4",
+      "after_checks": "4/4",
+      "with_fixed_reader": "4/4",
+      "raw_invented": 1
+     },
+     {
+      "text": "Estimate a premium bungalow in the Philippines",
+      "seconds": 17.9,
+      "raw": {
+       "country": "PH",
+       "length": null,
+       "width": null,
+       "length_unit": null,
+       "height": null,
+       "storeys": 1,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "premium",
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "3/3",
+      "after_checks": "3/3",
+      "with_fixed_reader": "3/3",
+      "raw_invented": 0
+     },
+     {
+      "text": "Small house 5 x 6 m in PH, 2.7 m height, 1 bedroom, 1 T&B, gable roof",
+      "seconds": 16.7,
+      "raw": {
+       "country": "PH",
+       "length": 5,
+       "width": 6,
+       "length_unit": "m",
+       "height": 2.7,
+       "storeys": 1,
+       "bedrooms": 1,
+       "toilets": 1,
+       "roof_type": "gable",
+       "finish": null,
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "7/7",
+      "after_checks": "7/7",
+      "with_fixed_reader": "7/7",
+      "raw_invented": 1
+     },
+     {
+      "text": "House in Italy 12 x 8 m with septic tank, standard",
+      "seconds": 16.2,
+      "raw": {
+       "country": "IT",
+       "length": 12,
+       "width": 8,
+       "length_unit": null,
+       "height": null,
+       "storeys": null,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "standard",
+       "furnished": null,
+       "sewer_available": false
+      },
+      "error": "",
+      "raw_correct": "5/5",
+      "after_checks": "3/5",
+      "with_fixed_reader": "5/5",
+      "raw_invented": 0
+     },
+     {
+      "text": "2-storey house in the Philippines 8 x 8 m, 3 bedrooms, 2 toilet and baths, standard, fully furnished",
+      "seconds": 15.5,
+      "raw": {
+       "country": "PH",
+       "length": 8,
+       "width": 8,
+       "length_unit": "m",
+       "height": null,
+       "storeys": null,
+       "bedrooms": 3,
+       "toilets": 2,
+       "roof_type": null,
+       "finish": "standard",
+       "furnished": "full",
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "7/8",
+      "after_checks": "7/8",
+      "with_fixed_reader": "8/8",
+      "raw_invented": 0
+     }
+    ],
+    "seconds_total": 221.3,
+    "seconds_avg": 12.3,
+    "raw_accuracy_pct": 92.5,
+    "checked_accuracy_pct": 90.6,
+    "final_accuracy_pct": 100.0,
+    "raw_invented_fields": 5,
+    "json_failures": 0
+   },
+   "experience": {
+    "model": "llama3.1",
+    "scenarios": [
+     {
+      "id": "EXP-L1-PH",
+      "pass": true,
+      "fails": [],
+      "seconds": 28.4,
+      "country_read": "PH",
+      "note": "Engineer's note (AI, no numbers): You should watch the soil condition closely, as it hasn't been tested yet and the footing sizes are based on an assumption of firm soil. Also, be cautious with the structural design as the member sizes are typical and not specifically designed for this project."
+     },
+     {
+      "id": "EXP-L1-AU",
+      "pass": true,
+      "fails": [],
+      "seconds": 26.3,
+      "country_read": "AU",
+      "note": "Engineer's note (AI, no numbers): You should get a soil test to determine the site classification, which will affect the slab design. Also, be cautious with the estimate for a multi-storey house as it's not a proven design in Australia."
+     },
+     {
+      "id": "EXP-L1-CA",
+      "pass": true,
+      "fails": [],
+      "seconds": 32.6,
+      "country_read": "CA",
+      "note": "Engineer's note (AI, no numbers): You should watch the frost depth and soil conditions closely, as the footings need to be below the local frost depth and a soils check is recommended. Additionally, you should verify the structural integrity of the wood frame, particularly the joists, beams, lintels, and trusses, as they may not be designed to the current building codes."
+     },
+     {
+      "id": "EXP-L1-US",
+      "pass": true,
+      "fails": [],
+      "seconds": 35.5,
+      "country_read": "US",
+      "note": "Engineer's note (AI, no numbers): You should watch out for potential slab cracking due to unknown soil conditions, and get a soils report to determine if the soil is expansive clay or fill. Also, be cautious with the structural integrity of the house, as the member sizes are typical and not designed, and a licensed engineer should review the footings, beams, headers, and trusses."
+     },
+     {
+      "id": "EXP-L1-AE",
+      "pass": true,
+      "fails": [],
+      "seconds": 35.8,
+      "country_read": "AE",
+      "note": "Engineer's note (AI, no numbers): You should watch the soil conditions closely, as the site may be prone to sabkha or loose sand, which could affect the footing design. Also, be cautious with the structural design, as the member sizes are typical and not specifically designed, and the building height is still unproven in the country."
+     },
+     {
+      "id": "EXP-L1-IT",
+      "pass": true,
+      "fails": [],
+      "seconds": 31.1,
+      "country_read": "IT",
+      "note": "Engineer's note (AI, no numbers): The seismic design and calculation report by a licensed engineer is crucial to ensure the structure can withstand earthquakes. The lack of soil testing and the fact that member sizes are typical, not designed, also pose significant risks that need to be addressed."
+     },
+     {
+      "id": "EXP-L2-PH",
+      "pass": true,
+      "fails": [],
+      "seconds": 31.7,
+      "country_read": "PH",
+      "note": "Engineer's note (AI, no numbers): You should watch out for the soil condition, as it hasn't been tested and the footing sizes are based on an assumption of firm soil. Also, be cautious with the structural design, as the member sizes are typical and not specifically designed, and a licensed civil engineer is required to finalize the design."
+     },
+     {
+      "id": "EXP-L2-AU",
+      "pass": true,
+      "fails": [],
+      "seconds": 32.9,
+      "country_read": "AU",
+      "note": "Engineer's note (AI, no numbers): You should get a soil test to determine the site classification, which will affect the design of the concrete raft slab. You should also check the site for bushfire and wind ratings, and consider consulting an engineer to verify the design of the frame and slab, especially since this is a multi-storey house with stairs and suspended floor."
+     },
+     {
+      "id": "EXP-L2-CA",
+      "pass": true,
+      "fails": [],
+      "seconds": 33.3,
+      "country_read": "CA",
+      "note": "Engineer's note (AI, no numbers): You should watch the frost depth and soil conditions closely, as the footings need to be below the local frost depth and a soils check is recommended. Also, be cautious with the structural elements such as joists, beams, lintels, and trusses, as they are not designed and may require engineering or span table calculations."
+     },
+     {
+      "id": "EXP-L2-US",
+      "pass": true,
+      "fails": [],
+      "seconds": 32.4,
+      "country_read": "US",
+      "note": "Engineer's note (AI, no numbers): You should watch out for potential slab cracking due to unknown soil conditions and get a soils report done. Also, be cautious with the structural integrity of the house, as the member sizes are typical and not designed, and a licensed engineer should review the footings, beams, headers, and trusses."
+     },
+     {
+      "id": "EXP-L2-AE",
+      "pass": true,
+      "fails": [],
+      "seconds": 32.8,
+      "country_read": "AE",
+      "note": "Engineer's note (AI, no numbers): You should watch the soil conditions closely, as the site may be prone to settlement or instability due to the sabkha or loose sand. Also, be cautious with the structural design, as the member sizes are typical and not specifically designed, and the building's height and complexity are still unproven in the local market."
+     },
+     {
+      "id": "EXP-L2-IT",
+      "pass": true,
+      "fails": [],
+      "seconds": 29.7,
+      "country_read": "IT",
+      "note": "Engineer's note (AI, no numbers): The seismic design and calculation report by a licensed engineer is crucial to ensure the structure can withstand earthquakes. The lack of soil testing and a geological and geotechnical report also poses a significant risk that needs to be addressed."
+     }
+    ],
+    "passed": 12,
+    "total": 12,
+    "notes_accepted": 12,
+    "notes_total": 12
+   }
+  },
+  "qwen3.5:4b": {
+   "extraction": {
+    "model": "qwen3.5:4b",
+    "cases": [
+     {
+      "text": "Estimate a 7x7 m bungalow, 3 m height, premium, fully furnished, PH, include workers and professional fees",
+      "seconds": 111.6,
+      "raw": {
+       "country": "PH",
+       "length": 7,
+       "width": 7,
+       "length_unit": "m",
+       "height": 3,
+       "storeys": 1,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "premium",
+       "furnished": "full",
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "7/7",
+      "after_checks": "7/7",
+      "with_fixed_reader": "7/7",
+      "raw_invented": 0
+     },
+     {
+      "text": "I want to build a house of seven by eight meters in the Philippines, two bedrooms and one toilet, standard finish",
+      "seconds": 4.6,
+      "raw": {
+       "country": "PH",
+       "length": 7,
+       "width": 8,
+       "length_unit": "m",
+       "height": null,
+       "storeys": 1,
+       "bedrooms": 2,
+       "toilets": 1,
+       "roof_type": null,
+       "finish": "standard",
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "6/6",
+      "after_checks": "6/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 1
+     },
+     {
+      "text": "How much for a 2-storey house 8 x 10 m in Australia, 4 bedrooms, 2 bathrooms, hip roof?",
+      "seconds": 4.5,
+      "raw": {
+       "country": "AU",
+       "length": null,
+       "width": null,
+       "length_unit": null,
+       "height": null,
+       "storeys": 2,
+       "bedrooms": 4,
+       "toilets": 2,
+       "roof_type": "hip",
+       "finish": null,
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "5/7",
+      "after_checks": "5/7",
+      "with_fixed_reader": "7/7",
+      "raw_invented": 0
+     },
+     {
+      "text": "Cost of a 30 by 40 ft single storey home in the US, economy",
+      "seconds": 4.9,
+      "raw": {
+       "country": "US",
+       "length": 30,
+       "width": 40,
+       "length_unit": "ft",
+       "height": null,
+       "storeys": 1,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "economy",
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "5/5",
+      "after_checks": "5/5",
+      "with_fixed_reader": "5/5",
+      "raw_invented": 0
+     },
+     {
+      "text": "Budget for a villa in Dubai, 12 x 15 m, premium, fully furnished, flat roof",
+      "seconds": 6.6,
+      "raw": {
+       "country": "AE",
+       "length": 12,
+       "width": 15,
+       "length_unit": "m",
+       "height": null,
+       "storeys": 1,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": "flat",
+       "finish": "premium",
+       "furnished": "full",
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "6/6",
+      "after_checks": "6/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 1
+     },
+     {
+      "text": "Preventivo per una casa: Italy, 10 x 10 m, one storey, standard finish, 2 bedrooms",
+      "seconds": 5.5,
+      "raw": {
+       "country": "IT",
+       "length": 10,
+       "width": 10,
+       "length_unit": "m",
+       "height": null,
+       "storeys": 1,
+       "bedrooms": 2,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "standard",
+       "furnished": "none",
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "6/6",
+      "after_checks": "6/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 1
+     },
+     {
+      "text": "Estimate a Canadian bungalow 10 m by 12 m with 3 bedrooms and 2 baths, 2.4 m ceilings",
+      "seconds": 8.1,
+      "raw": {
+       "country": "CA",
+       "length": 10,
+       "width": 12,
+       "length_unit": "m",
+       "height": 2.4,
+       "storeys": 1,
+       "bedrooms": 3,
+       "toilets": 2,
+       "roof_type": null,
+       "finish": null,
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "6/6",
+      "after_checks": "6/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 1
+     },
+     {
+      "text": "Quote for a two storey house in Italy, 8 by 9 meters, premium",
+      "seconds": 9.5,
+      "raw": {
+       "country": "IT",
+       "length": 8,
+       "width": 9,
+       "length_unit": "m",
+       "height": null,
+       "storeys": 2,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "premium",
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "5/5",
+      "after_checks": "5/5",
+      "with_fixed_reader": "5/5",
+      "raw_invented": 0
+     },
+     {
+      "text": "bungalow 6x9m PH no sewer economy 2BR",
+      "seconds": 8.3,
+      "raw": {
+       "country": "PH",
+       "length": null,
+       "width": null,
+       "length_unit": null,
+       "height": null,
+       "storeys": 1,
+       "bedrooms": 2,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "economy",
+       "furnished": "none",
+       "sewer_available": false
+      },
+      "error": "",
+      "raw_correct": "5/7",
+      "after_checks": "5/7",
+      "with_fixed_reader": "7/7",
+      "raw_invented": 1
+     },
+     {
+      "text": "Estimate a house in Australia, 15 x 12 m, gable roof, standard, semi furnished",
+      "seconds": 14.0,
+      "raw": {
+       "country": "AU",
+       "length": 15,
+       "width": 12,
+       "length_unit": "m",
+       "height": null,
+       "storeys": null,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": "gable",
+       "finish": "standard",
+       "furnished": "basic",
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "6/6",
+      "after_checks": "6/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 0
+     },
+     {
+      "text": "We need the cost to build a 2 story home 28 x 32 ft in the USA with 4 bedrooms and 3 bathrooms",
+      "seconds": 14.8,
+      "raw": {
+       "country": "US",
+       "length": 32,
+       "width": 28,
+       "length_unit": "ft",
+       "height": 2,
+       "storeys": 2,
+       "bedrooms": 4,
+       "toilets": 3,
+       "roof_type": null,
+       "finish": null,
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "4/6",
+      "after_checks": "4/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 1
+     },
+     {
+      "text": "UAE villa estimate 10x12 m two storeys premium four bedrooms",
+      "seconds": 16.2,
+      "raw": {
+       "country": "AE",
+       "length": 10,
+       "width": 12,
+       "length_unit": "m",
+       "height": 2,
+       "storeys": 2,
+       "bedrooms": 4,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "premium",
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "6/6",
+      "after_checks": "6/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 1
+     },
+     {
+      "text": "Price a bungalow in Canada, 9 x 11 m, economy finish, unfurnished",
+      "seconds": 12.7,
+      "raw": {
+       "country": "CA",
+       "length": 9,
+       "width": 11,
+       "length_unit": "m",
+       "height": null,
+       "storeys": 1,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "economy",
+       "furnished": "none",
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "6/6",
+      "after_checks": "6/6",
+      "with_fixed_reader": "6/6",
+      "raw_invented": 0
+     },
+     {
+      "text": "Estimate a 7x7 m bungalow, premium",
+      "seconds": 13.1,
+      "raw": {
+       "country": null,
+       "length": 7,
+       "width": 7,
+       "length_unit": "m",
+       "height": null,
+       "storeys": 1,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "premium",
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "4/4",
+      "after_checks": "4/4",
+      "with_fixed_reader": "4/4",
+      "raw_invented": 0
+     },
+     {
+      "text": "Estimate a premium bungalow in the Philippines",
+      "seconds": 11.8,
+      "raw": {
+       "country": "PH",
+       "length": null,
+       "width": null,
+       "length_unit": null,
+       "height": null,
+       "storeys": 1,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "premium",
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "3/3",
+      "after_checks": "3/3",
+      "with_fixed_reader": "3/3",
+      "raw_invented": 0
+     },
+     {
+      "text": "Small house 5 x 6 m in PH, 2.7 m height, 1 bedroom, 1 T&B, gable roof",
+      "seconds": 12.8,
+      "raw": {
+       "country": "PH",
+       "length": 5,
+       "width": 6,
+       "length_unit": "m",
+       "height": 2.7,
+       "storeys": 1,
+       "bedrooms": 1,
+       "toilets": 1,
+       "roof_type": "gable",
+       "finish": null,
+       "furnished": null,
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "7/7",
+      "after_checks": "7/7",
+      "with_fixed_reader": "7/7",
+      "raw_invented": 1
+     },
+     {
+      "text": "House in Italy 12 x 8 m with septic tank, standard",
+      "seconds": 11.1,
+      "raw": {
+       "country": "IT",
+       "length": 12,
+       "width": 8,
+       "length_unit": "m",
+       "height": null,
+       "storeys": null,
+       "bedrooms": null,
+       "toilets": null,
+       "roof_type": null,
+       "finish": "standard",
+       "furnished": null,
+       "sewer_available": true
+      },
+      "error": "",
+      "raw_correct": "4/5",
+      "after_checks": "4/5",
+      "with_fixed_reader": "5/5",
+      "raw_invented": 0
+     },
+     {
+      "text": "2-storey house in the Philippines 8 x 8 m, 3 bedrooms, 2 toilet and baths, standard, fully furnished",
+      "seconds": 11.9,
+      "raw": {
+       "country": "PH",
+       "length": 8,
+       "width": 8,
+       "length_unit": "m",
+       "height": null,
+       "storeys": 2,
+       "bedrooms": 3,
+       "toilets": 2,
+       "roof_type": null,
+       "finish": "standard",
+       "furnished": "full",
+       "sewer_available": null
+      },
+      "error": "",
+      "raw_correct": "8/8",
+      "after_checks": "8/8",
+      "with_fixed_reader": "8/8",
+      "raw_invented": 0
+     }
+    ],
+    "seconds_total": 282.1,
+    "seconds_avg": 15.7,
+    "raw_accuracy_pct": 93.4,
+    "checked_accuracy_pct": 93.4,
+    "final_accuracy_pct": 100.0,
+    "raw_invented_fields": 8,
+    "json_failures": 0
+   },
+   "experience": {
+    "model": "qwen3.5:4b",
+    "scenarios": [
+     {
+      "id": "EXP-L1-PH",
+      "pass": true,
+      "fails": [],
+      "seconds": 18.0,
+      "country_read": "PH",
+      "note": "Engineer's note (AI, no numbers): You must hire a licensed civil engineer to design the structure because member sizes are only typical and soil conditions have not been tested. Do not sign any contract without obtaining supplier quotes, as prices are sample values that change often."
+     },
+     {
+      "id": "EXP-L1-AU",
+      "pass": true,
+      "fails": [],
+      "seconds": 16.6,
+      "country_read": "AU",
+      "note": ""
+     },
+     {
+      "id": "EXP-L1-CA",
+      "pass": true,
+      "fails": [],
+      "seconds": 18.4,
+      "country_read": "CA",
+      "note": "Engineer's note (AI, no numbers): You must verify the soil conditions and ensure all footings sit below the local frost depth before proceeding. Because member sizes are typical rather than engineered, you need professional calculations to confirm that joists, beams, lintels, and trusses can safely support your specific design."
+     },
+     {
+      "id": "EXP-L1-US",
+      "pass": true,
+      "fails": [],
+      "seconds": 15.6,
+      "country_read": "US",
+      "note": "Engineer's note (AI, no numbers): The slab foundation risks cracking due to untested expansive clay soil, so you must obtain a soils report immediately. A licensed engineer must verify all structural members because the provided dimensions are typical estimates rather than designed values."
+     },
+     {
+      "id": "EXP-L1-AE",
+      "pass": true,
+      "fails": [],
+      "seconds": 17.8,
+      "country_read": "AE",
+      "note": "Engineer's note (AI, no numbers): You must hire a licensed structural engineer to design the building because the member sizes are typical and unverified. You also need to conduct a soil investigation before designing the foundation since the ground conditions in the area have not been tested."
+     },
+     {
+      "id": "EXP-L1-IT",
+      "pass": true,
+      "fails": [],
+      "seconds": 17.9,
+      "country_read": "IT",
+      "note": "Engineer's note (AI, no numbers): You must hire a licensed structural engineer to redesign the frame because the current member sizes are typical and unverified. You also need a geotechnical report on the soil before you can obtain any building permits."
+     },
+     {
+      "id": "EXP-L2-PH",
+      "pass": true,
+      "fails": [],
+      "seconds": 15.2,
+      "country_read": "PH",
+      "note": "Engineer's note (AI, no numbers): You must hire a licensed civil engineer to design the structure because member sizes are typical and soil has not been tested. Do not sign any contract without getting supplier quotes, as prices are sample values that change often."
+     },
+     {
+      "id": "EXP-L2-AU",
+      "pass": true,
+      "fails": [],
+      "seconds": 15.6,
+      "country_read": "AU",
+      "note": "Engineer's note (AI, no numbers): The slab design is unverified because soil classification is unknown, so you must obtain a soil test immediately to ensure structural safety. The frame and slab lack engineered design details, meaning the entire structure requires professional verification before use."
+     },
+     {
+      "id": "EXP-L2-CA",
+      "pass": true,
+      "fails": [],
+      "seconds": 15.3,
+      "country_read": "CA",
+      "note": "Engineer's note (AI, no numbers): You must verify the soil conditions and ensure all footings sit below the local frost depth before proceeding. Because the structural members are typical rather than engineered, you need professional calculations to confirm their suitability for your specific span requirements."
+     },
+     {
+      "id": "EXP-L2-US",
+      "pass": true,
+      "fails": [],
+      "seconds": 14.8,
+      "country_read": "US",
+      "note": "Engineer's note (AI, no numbers): The untested soil could crack your slab, and the wood members are not engineered so an engineer must check them immediately. The concrete amount listed is dangerously low and suggests a critical structural member may be missing or undersized."
+     },
+     {
+      "id": "EXP-L2-AE",
+      "pass": true,
+      "fails": [],
+      "seconds": 15.9,
+      "country_read": "AE",
+      "note": "Engineer's note (AI, no numbers): You must hire a licensed structural engineer to design the structure because member sizes are typical and not designed. You also need to get a soil investigation before designing the footings since the soil has not been tested for common local conditions like sabkha or loose sand."
+     },
+     {
+      "id": "EXP-L2-IT",
+      "pass": true,
+      "fails": [],
+      "seconds": 13.5,
+      "country_read": "IT",
+      "note": "Engineer's note (AI, no numbers): You must hire a licensed structural engineer to design and calculate the frame because member sizes are typical and unverified. You also need a geotechnical report to test the soil before obtaining any permits."
+     }
+    ],
+    "passed": 12,
+    "total": 12,
+    "notes_accepted": 11,
+    "notes_total": 12
+   }
+  }
+ }
+}

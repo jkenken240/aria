@@ -43,6 +43,7 @@ rules:
   window_round_up: 0.5         # m2
   masonry_units_per_area: 12.5 # CHB pcs per m2 (400 x 200 mm face)
   stairs: {width: 1.0, max_riser: 0.175, tread: 0.25, waist: 0.15}
+  lot_reference_doors: 5        # the doors lot is priced for 5 doors
   lot_reference_floor_area: 60 # m2: lot prices (electrical, plumbing ...) are for a house up to this size;
                                # a bigger house uses qty = floor area / 60 lot
 
@@ -104,6 +105,7 @@ tiers:
       tie_beam: {b: 0.25, d: 0.3}
       roof_beam: {b: 0.25, d: 0.4}
       floor_beam: {b: 0.3, d: 0.45}
+  per_storey_extra: {footing: 0.2, column: 0.05}   # added for each storey above the first (TYPICAL)
   long_span_extra:          # grid spacing above 3.5 m: add to beam depth and footing size
     beam_depth_add: 0.05
     footing_add: 0.1
@@ -132,7 +134,7 @@ items:
      labor: {rate: 0.4, crew: {carpenter: 1, steelman: 1, mason: 1, laborer: 2}}}
   - {code: slab_on_grade, desc: "Slab on grade with gravel bedding", unit: m3, basis: slab_on_grade, phase: structure, trade: structure, required: true,
      labor: {rate: 3.0, crew: {mason: 2, laborer: 4}}}
-  - {code: lintels, desc: "Lintels and stiffeners", unit: m3, basis: lintels, phase: structure, trade: structure,
+  - {code: lintels, desc: "Lintels and stiffeners", unit: m3, basis: lintels, phase: structure, trade: structure, required: true,
      labor: {rate: 0.5, crew: {carpenter: 1, mason: 1, laborer: 2}}}
   - {code: septic_tank, desc: "Septic tank (no sewer)", unit: lot, basis: lot, when: no_sewer, phase: mepf, trade: mepf, required: true,
      labor: {crew_days: 7, crew: {mason: 2, laborer: 2}}}
@@ -140,9 +142,9 @@ items:
      labor: {crew_days: 2, crew: {plumber: 1, laborer: 2}}}
   - {code: chb150, desc: "150 mm CHB exterior walls (net of openings)", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true,
      labor: {rate: 8, crew: {mason: 1, laborer: 1}}}
-  - {code: chb100, desc: "100 mm CHB interior walls (net of openings)", unit: m2, basis: interior_wall, phase: masonry, trade: architectural,
+  - {code: chb100, desc: "100 mm CHB interior walls (net of openings)", unit: m2, basis: interior_wall, phase: masonry, trade: architectural, required_if: interior_walls,
      labor: {rate: 10, crew: {mason: 1, laborer: 1}}}
-  - {code: plaster, desc: "Plaster, both faces of walls", unit: m2, basis: plaster, phase: masonry, trade: architectural,
+  - {code: plaster, desc: "Plaster, both faces of walls", unit: m2, basis: plaster, phase: masonry, trade: architectural, required: true,
      labor: {rate: 12, crew: {mason: 1, laborer: 1}}}
   - {code: trusses, desc: "Steel roof trusses and purlins", unit: m2, basis: roof_area, phase: roofing, trade: structure, required: true,
      labor: {rate: 15, crew: {welder: 2, laborer: 2}}}
@@ -156,11 +158,11 @@ items:
      labor: {rate: 10, crew: {carpenter: 2, laborer: 1}}}
   - {code: floor_tile, desc: "Floor tiles", unit: m2, basis: floor_tile, phase: finishes, trade: architectural, required: true,
      labor: {rate: 8, crew: {tile_setter: 1, laborer: 1}}}
-  - {code: wall_tile, desc: "Toilet and bath wall tiles", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural,
+  - {code: wall_tile, desc: "Toilet and bath wall tiles", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural, required_if: toilets,
      labor: {rate: 6, crew: {tile_setter: 1, laborer: 1}}}
   - {code: paint, desc: "Painting, walls and ceiling", unit: m2, basis: paint, phase: finishes, trade: architectural, required: true,
      labor: {rate: 25, crew: {painter: 1, laborer: 1}}}
-  - {code: doors, desc: "Doors with frames and hardware", unit: lot, basis: lot_scaled, phase: fixtures, trade: architectural, required: true,
+  - {code: doors, desc: "Doors with frames and hardware", unit: lot, basis: lot_per_door, phase: fixtures, trade: architectural, required: true,
      labor: {driver: doors_count, rate: 1, crew: {carpenter: 1, laborer: 1}}}
   - {code: windows, desc: "Windows", unit: m2, basis: windows, phase: fixtures, trade: architectural, required: true,
      labor: {rate: 6, crew: {carpenter: 1, laborer: 1}}}
@@ -188,16 +190,16 @@ rebar_kg_per_m3: {footings: 85, columns: 180, tie_beams: 140, roof_beams: 150, f
                   suspended_slab: 90, stairs: 110, slab_on_grade: 50, lintels: 100}
 
 materials:   # typical PH estimating factors (editable)
-  - {name: "Cement (40 kg bags), concrete Class A", unit: bag, factor: 9.0, basis: concrete_total, round: up}
-  - {name: "Sand for concrete", unit: m3, factor: 0.5, basis: concrete_total}
-  - {name: "Gravel (3/4 in) for concrete", unit: m3, factor: 1.0, basis: concrete_total}
-  - {name: "Reinforcing steel bars", unit: kg, factor: 1.0, basis: rebar}
-  - {name: "CHB 150 mm", unit: pcs, factor: 1.0, basis: chb_exterior_pcs}
-  - {name: "CHB 100 mm", unit: pcs, factor: 1.0, basis: chb_interior_pcs}
-  - {name: "Cement (40 kg bags), CHB mortar and core fill", unit: bag, terms: [[exterior_wall, 1.27], [interior_wall, 0.792]], round: up}
-  - {name: "Sand for CHB mortar", unit: m3, terms: [[exterior_wall, 0.0696], [interior_wall, 0.0435]]}
-  - {name: "Cement (40 kg bags), plaster 16 mm", unit: bag, factor: 0.24, basis: plaster, round: up}
-  - {name: "Sand for plaster", unit: m3, factor: 0.016, basis: plaster}
+  - {name: "Cement (40 kg bags), concrete Class A", unit: bag, factor: 9.0, basis: concrete_total, round: up, waste_pct: 5}
+  - {name: "Sand for concrete", unit: m3, factor: 0.5, basis: concrete_total, waste_pct: 10}
+  - {name: "Gravel (3/4 in) for concrete", unit: m3, factor: 1.0, basis: concrete_total, waste_pct: 10}
+  - {name: "Reinforcing steel bars (incl. laps)", unit: kg, factor: 1.0, basis: rebar, waste_pct: 5}
+  - {name: "CHB 150 mm", unit: pcs, factor: 1.0, basis: chb_exterior_pcs, round: up, waste_pct: 5}
+  - {name: "CHB 100 mm", unit: pcs, factor: 1.0, basis: chb_interior_pcs, round: up, waste_pct: 5}
+  - {name: "Cement (40 kg bags), CHB mortar and core fill", unit: bag, terms: [[exterior_wall, 1.27], [interior_wall, 0.792]], round: up, waste_pct: 5}
+  - {name: "Sand for CHB mortar", unit: m3, terms: [[exterior_wall, 0.0696], [interior_wall, 0.0435]], waste_pct: 10}
+  - {name: "Cement (40 kg bags), plaster 16 mm", unit: bag, factor: 0.24, basis: plaster, round: up, waste_pct: 5}
+  - {name: "Sand for plaster", unit: m3, factor: 0.016, basis: plaster, waste_pct: 10}
 
 ratios:      # benchmark ranges (TYPICAL, editable). Outside = visible warning.
   cost_per_floor_area: {economy: [18000, 38000], standard: [26000, 55000], premium: [35000, 85000]}   # PHP per m2 (construction total)

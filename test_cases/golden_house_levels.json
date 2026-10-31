@@ -190,9 +190,14 @@
      "value": "39.321"
     },
     {
+     "label": "Tiled part of the T&B door",
+     "expr": "0.82 × 2",
+     "value": "1.64"
+    },
+    {
      "label": "Toilet and bath wall tiles",
-     "expr": "round3(max(0, 2 × (2 + 2.4) × 2 − 1.673) × 2)",
-     "value": "31.854"
+     "expr": "round3(max(0, 2 × (2 + 2.4) × 2 − 1.64) × 2)",
+     "value": "31.92"
     },
     {
      "label": "Floor finish area",
@@ -486,22 +491,22 @@
     },
     {
      "label": "wall_tile: amount",
-     "expr": "round2(31.854 × 140)",
-     "value": "4459.56"
+     "expr": "round2(31.92 × 140)",
+     "value": "4468.8"
     },
     {
      "label": "wall_tile: crew-days",
-     "expr": "round3(31.854 ÷ 10)",
-     "value": "3.185"
+     "expr": "round3(31.92 ÷ 10)",
+     "value": "3.192"
     },
     {
      "label": "wall_tile: labor",
-     "expr": "round2(3.185 × (1 × 440.8))",
-     "value": "1403.95"
+     "expr": "round2(3.192 × (1 × 440.8))",
+     "value": "1407.03"
     },
     {
      "label": "doors: lot quantity",
-     "expr": "round3(120 ÷ 120)",
+     "expr": "round3(7 ÷ 7)",
      "value": "1"
     },
     {
@@ -571,83 +576,88 @@
     },
     {
      "label": "Direct cost",
-     "expr": "16000 + 13993.2 + 15189.08 + 16497 + 10653.65 + 11414.63 + 18000 + 24000 + 12000 + 9000 + 1649.7 + 2400 + 13063.14 + 1545.75 + 6967.01 + 11400 + 4459.56 + 9000 + 10200 + 3500 + 22000",
-     "value": "232932.72"
+     "expr": "16000 + 13993.2 + 15189.08 + 16497 + 10653.65 + 11414.63 + 18000 + 24000 + 12000 + 9000 + 1649.7 + 2400 + 13063.14 + 1545.75 + 6967.01 + 11400 + 4468.8 + 9000 + 10200 + 3500 + 22000",
+     "value": "232941.96"
     },
     {
      "label": "General requirements",
-     "expr": "round2(232932.72 × 5 ÷ 100)",
-     "value": "11646.64"
+     "expr": "round2(232941.96 × 5 ÷ 100)",
+     "value": "11647.1"
     },
     {
      "label": "Subtotal after general requirements",
-     "expr": "232932.72 + 11646.64",
-     "value": "244579.36"
+     "expr": "232941.96 + 11647.1",
+     "value": "244589.06"
     },
     {
      "label": "Overhead and profit",
-     "expr": "round2(244579.36 × 15 ÷ 100)",
-     "value": "36686.9"
+     "expr": "round2(244589.06 × 15 ÷ 100)",
+     "value": "36688.36"
     },
     {
      "label": "Subtotal after overhead and profit",
-     "expr": "244579.36 + 36686.9",
-     "value": "281266.26"
+     "expr": "244589.06 + 36688.36",
+     "value": "281277.42"
     },
     {
      "label": "Contingency",
-     "expr": "round2(281266.26 × 10 ÷ 100)",
-     "value": "28126.63"
+     "expr": "round2(281277.42 × 10 ÷ 100)",
+     "value": "28127.74"
     },
     {
      "label": "Subtotal before tax",
-     "expr": "281266.26 + 28126.63",
-     "value": "309392.89"
+     "expr": "281277.42 + 28127.74",
+     "value": "309405.16"
     },
     {
      "label": "Tax (GST)",
-     "expr": "round2(309392.89 × 10 ÷ 100)",
-     "value": "30939.29"
+     "expr": "round2(309405.16 × 10 ÷ 100)",
+     "value": "30940.52"
     },
     {
      "label": "Construction total",
-     "expr": "309392.89 + 30939.29",
-     "value": "340332.18"
+     "expr": "309405.16 + 30940.52",
+     "value": "340345.68"
     },
     {
      "label": "Fee: permits",
-     "expr": "round2(340332.18 × 1.5 ÷ 100)",
-     "value": "5104.98"
+     "expr": "round2(340345.68 × 1.5 ÷ 100)",
+     "value": "5105.19"
     },
     {
      "label": "Fee: design",
-     "expr": "round2(340332.18 × 4 ÷ 100)",
-     "value": "13613.29"
+     "expr": "round2(340345.68 × 4 ÷ 100)",
+     "value": "13613.83"
     },
     {
      "label": "Fee: survey",
-     "expr": "round2(340332.18 × 1 ÷ 100)",
-     "value": "3403.32"
+     "expr": "round2(340345.68 × 1 ÷ 100)",
+     "value": "3403.46"
     },
     {
      "label": "Fees total",
-     "expr": "5104.98 + 13613.29 + 3403.32",
-     "value": "22121.59"
+     "expr": "5105.19 + 13613.83 + 3403.46",
+     "value": "22122.48"
+    },
+    {
+     "label": "Furniture (playbook package, final price)",
+     "expr": "20000",
+     "value": "20000"
     },
     {
      "label": "Project total",
-     "expr": "340332.18 + 20000 + 22121.59",
-     "value": "382453.77"
+     "expr": "340345.68 + 20000 + 22122.48",
+     "value": "382468.16"
     },
     {
      "label": "Labor total",
-     "expr": "3397.2 + 5386.79 + 4921.11 + 7708.38 + 3667.97 + 3322.61 + 5674.95 + 7425.91 + 3404.8 + 2720.8 + 487.74 + 696.49 + 4357.7 + 532.56 + 2549.04 + 3648 + 1403.95 + 798 + 1107.17 + 1160.82 + 2736",
-     "value": "67107.99"
+     "expr": "3397.2 + 5386.79 + 4921.11 + 7708.38 + 3667.97 + 3322.61 + 5674.95 + 7425.91 + 3404.8 + 2720.8 + 487.74 + 696.49 + 4357.7 + 532.56 + 2549.04 + 3648 + 1407.03 + 798 + 1107.17 + 1160.82 + 2736",
+     "value": "67111.07"
     },
     {
      "label": "Materials total",
-     "expr": "232932.72 − 67107.99",
-     "value": "165824.73"
+     "expr": "232941.96 − 67111.07",
+     "value": "165830.89"
     },
     {
      "label": "Working days, site_prep",
@@ -676,7 +686,7 @@
     },
     {
      "label": "Working days, finishes",
-     "expr": "ceil(17.381 ÷ 2)",
+     "expr": "ceil(17.388 ÷ 2)",
      "value": "9"
     },
     {
@@ -708,7 +718,7 @@
     "roof_area_m2": 152.195,
     "ceiling_m2": 120.0,
     "floor_tile_m2": 120.0,
-    "tb_wall_tile_m2": 31.854,
+    "tb_wall_tile_m2": 31.92,
     "paint_m2": 290.292,
     "plasterboard_m2": 290.292,
     "wall_frames_m2": 159.885,
@@ -732,7 +742,7 @@
     "eaves_lining": 1545.75,
     "paint": 6967.01,
     "floor_tile": 11400.0,
-    "wall_tile": 4459.56,
+    "wall_tile": 4468.8,
     "doors": 9000.0,
     "windows": 10200.0,
     "lighting": 3500.0,
@@ -755,26 +765,26 @@
     "eaves_lining": 532.56,
     "paint": 2549.04,
     "floor_tile": 3648.0,
-    "wall_tile": 1403.95,
+    "wall_tile": 1407.03,
     "doors": 798.0,
     "windows": 1107.17,
     "lighting": 1160.82,
     "kitchen": 2736.0
    },
    "expected_cost": {
-    "direct_cost": 232932.72,
-    "general_requirements": 11646.64,
-    "subtotal_after_gr": 244579.36,
-    "overhead_profit": 36686.9,
-    "subtotal_after_ohp": 281266.26,
-    "contingency": 28126.63,
-    "subtotal_before_vat": 309392.89,
-    "vat": 30939.29,
-    "construction_total": 340332.18,
-    "fees_total": 22121.59,
+    "direct_cost": 232941.96,
+    "general_requirements": 11647.1,
+    "subtotal_after_gr": 244589.06,
+    "overhead_profit": 36688.36,
+    "subtotal_after_ohp": 281277.42,
+    "contingency": 28127.74,
+    "subtotal_before_vat": 309405.16,
+    "vat": 30940.52,
+    "construction_total": 340345.68,
+    "fees_total": 22122.48,
     "furniture": 20000.0,
-    "project_total": 382453.77,
-    "labor_total": 67107.99
+    "project_total": 382468.16,
+    "labor_total": 67111.07
    },
    "expected_schedule": {
     "working_days": 46,
@@ -987,9 +997,14 @@
      "value": "37.67"
     },
     {
+     "label": "Tiled part of the T&B door",
+     "expr": "0.76 × 2",
+     "value": "1.52"
+    },
+    {
      "label": "Toilet and bath wall tiles",
-     "expr": "round3(max(0, 2 × (1.5 + 2.4) × 2 − 1.543) × 2)",
-     "value": "28.114"
+     "expr": "round3(max(0, 2 × (1.5 + 2.4) × 2 − 1.52) × 2)",
+     "value": "28.16"
     },
     {
      "label": "Floor finish area",
@@ -1398,18 +1413,18 @@
     },
     {
      "label": "wall_tile: amount",
-     "expr": "round2(28.114 × 210)",
-     "value": "5903.94"
+     "expr": "round2(28.16 × 210)",
+     "value": "5913.6"
     },
     {
      "label": "wall_tile: crew-days",
-     "expr": "round3(28.114 ÷ 7)",
-     "value": "4.016"
+     "expr": "round3(28.16 ÷ 7)",
+     "value": "4.023"
     },
     {
      "label": "wall_tile: labor",
-     "expr": "round2(4.016 × (1 × 336))",
-     "value": "1349.38"
+     "expr": "round2(4.023 × (1 × 336))",
+     "value": "1351.73"
     },
     {
      "label": "soffit: amount",
@@ -1428,13 +1443,13 @@
     },
     {
      "label": "doors: lot quantity",
-     "expr": "round3(120 ÷ 110)",
-     "value": "1.091"
+     "expr": "round3(7 ÷ 7)",
+     "value": "1"
     },
     {
      "label": "doors: amount",
-     "expr": "round2(1.091 × 12000)",
-     "value": "13092"
+     "expr": "round2(1 × 12000)",
+     "value": "12000"
     },
     {
      "label": "doors: crew-days",
@@ -1498,83 +1513,88 @@
     },
     {
      "label": "Direct cost",
-     "expr": "14000 + 12921.22 + 2745.6 + 20134.4 + 3660.8 + 7200 + 13800 + 14493.6 + 3630.72 + 3500 + 12576.56 + 10690.08 + 10263.41 + 24002 + 26184 + 24002 + 7000 + 2498.92 + 3600 + 11952.65 + 7968.44 + 11400 + 5903.94 + 2370.15 + 13092 + 12325 + 4909.5 + 24000",
-     "value": "310824.99"
+     "expr": "14000 + 12921.22 + 2745.6 + 20134.4 + 3660.8 + 7200 + 13800 + 14493.6 + 3630.72 + 3500 + 12576.56 + 10690.08 + 10263.41 + 24002 + 26184 + 24002 + 7000 + 2498.92 + 3600 + 11952.65 + 7968.44 + 11400 + 5913.6 + 2370.15 + 12000 + 12325 + 4909.5 + 24000",
+     "value": "309742.65"
     },
     {
      "label": "General requirements",
-     "expr": "round2(310824.99 × 6 ÷ 100)",
-     "value": "18649.5"
+     "expr": "round2(309742.65 × 6 ÷ 100)",
+     "value": "18584.56"
     },
     {
      "label": "Subtotal after general requirements",
-     "expr": "310824.99 + 18649.5",
-     "value": "329474.49"
+     "expr": "309742.65 + 18584.56",
+     "value": "328327.21"
     },
     {
      "label": "Overhead and profit",
-     "expr": "round2(329474.49 × 15 ÷ 100)",
-     "value": "49421.17"
+     "expr": "round2(328327.21 × 15 ÷ 100)",
+     "value": "49249.08"
     },
     {
      "label": "Subtotal after overhead and profit",
-     "expr": "329474.49 + 49421.17",
-     "value": "378895.66"
+     "expr": "328327.21 + 49249.08",
+     "value": "377576.29"
     },
     {
      "label": "Contingency",
-     "expr": "round2(378895.66 × 10 ÷ 100)",
-     "value": "37889.57"
+     "expr": "round2(377576.29 × 10 ÷ 100)",
+     "value": "37757.63"
     },
     {
      "label": "Subtotal before tax",
-     "expr": "378895.66 + 37889.57",
-     "value": "416785.23"
+     "expr": "377576.29 + 37757.63",
+     "value": "415333.92"
     },
     {
      "label": "Tax (HST (Ontario))",
-     "expr": "round2(416785.23 × 13 ÷ 100)",
-     "value": "54182.08"
+     "expr": "round2(415333.92 × 13 ÷ 100)",
+     "value": "53993.41"
     },
     {
      "label": "Construction total",
-     "expr": "416785.23 + 54182.08",
-     "value": "470967.31"
+     "expr": "415333.92 + 53993.41",
+     "value": "469327.33"
     },
     {
      "label": "Fee: permits",
-     "expr": "round2(470967.31 × 2 ÷ 100)",
-     "value": "9419.35"
+     "expr": "round2(469327.33 × 2 ÷ 100)",
+     "value": "9386.55"
     },
     {
      "label": "Fee: design",
-     "expr": "round2(470967.31 × 4 ÷ 100)",
-     "value": "18838.69"
+     "expr": "round2(469327.33 × 4 ÷ 100)",
+     "value": "18773.09"
     },
     {
      "label": "Fee: survey",
-     "expr": "round2(470967.31 × 1 ÷ 100)",
-     "value": "4709.67"
+     "expr": "round2(469327.33 × 1 ÷ 100)",
+     "value": "4693.27"
     },
     {
      "label": "Fees total",
-     "expr": "9419.35 + 18838.69 + 4709.67",
-     "value": "32967.71"
+     "expr": "9386.55 + 18773.09 + 4693.27",
+     "value": "32852.91"
+    },
+    {
+     "label": "Furniture (playbook package, final price)",
+     "expr": "0",
+     "value": "0"
     },
     {
      "label": "Project total",
-     "expr": "470967.31 + 0 + 32967.71",
-     "value": "503935.02"
+     "expr": "469327.33 + 0 + 32852.91",
+     "value": "502180.24"
     },
     {
      "label": "Labor total",
-     "expr": "2640 + 4352.64 + 1216.51 + 8648.64 + 686.4 + 1728 + 2640 + 4294.4 + 1247.84 + 1080 + 3429.6 + 2962.06 + 2570.4 + 8160 + 10320 + 6800 + 1632 + 476.16 + 523.68 + 3852.64 + 2063.94 + 3273 + 1349.38 + 687 + 1260 + 745.92 + 960.08 + 2160",
-     "value": "81760.29"
+     "expr": "2640 + 4352.64 + 1216.51 + 8648.64 + 686.4 + 1728 + 2640 + 4294.4 + 1247.84 + 1080 + 3429.6 + 2962.06 + 2570.4 + 8160 + 10320 + 6800 + 1632 + 476.16 + 523.68 + 3852.64 + 2063.94 + 3273 + 1351.73 + 687 + 1260 + 745.92 + 960.08 + 2160",
+     "value": "81762.64"
     },
     {
      "label": "Materials total",
-     "expr": "310824.99 − 81760.29",
-     "value": "229064.7"
+     "expr": "309742.65 − 81762.64",
+     "value": "227980.01"
     },
     {
      "label": "Working days, site_prep",
@@ -1603,7 +1623,7 @@
     },
     {
      "label": "Working days, finishes",
-     "expr": "ceil(20.871 ÷ 2)",
+     "expr": "ceil(20.878 ÷ 2)",
      "value": "11"
     },
     {
@@ -1638,7 +1658,7 @@
     "roof_area_m2": 157.207,
     "ceiling_m2": 120.0,
     "floor_tile_m2": 120.0,
-    "tb_wall_tile_m2": 28.114,
+    "tb_wall_tile_m2": 28.16,
     "paint_m2": 284.587,
     "drywall_m2": 284.587,
     "floor_framing_m2": 120.0,
@@ -1668,9 +1688,9 @@
     "drywall": 11952.65,
     "paint": 7968.44,
     "flooring": 11400.0,
-    "wall_tile": 5903.94,
+    "wall_tile": 5913.6,
     "soffit": 2370.15,
-    "doors": 13092.0,
+    "doors": 12000.0,
     "windows": 12325.0,
     "lighting": 4909.5,
     "kitchen": 24000.0
@@ -1698,7 +1718,7 @@
     "drywall": 3852.64,
     "paint": 2063.94,
     "flooring": 3273.0,
-    "wall_tile": 1349.38,
+    "wall_tile": 1351.73,
     "soffit": 687.0,
     "doors": 1260.0,
     "windows": 745.92,
@@ -1706,19 +1726,19 @@
     "kitchen": 2160.0
    },
    "expected_cost": {
-    "direct_cost": 310824.99,
-    "general_requirements": 18649.5,
-    "subtotal_after_gr": 329474.49,
-    "overhead_profit": 49421.17,
-    "subtotal_after_ohp": 378895.66,
-    "contingency": 37889.57,
-    "subtotal_before_vat": 416785.23,
-    "vat": 54182.08,
-    "construction_total": 470967.31,
-    "fees_total": 32967.71,
+    "direct_cost": 309742.65,
+    "general_requirements": 18584.56,
+    "subtotal_after_gr": 328327.21,
+    "overhead_profit": 49249.08,
+    "subtotal_after_ohp": 377576.29,
+    "contingency": 37757.63,
+    "subtotal_before_vat": 415333.92,
+    "vat": 53993.41,
+    "construction_total": 469327.33,
+    "fees_total": 32852.91,
     "furniture": 0.0,
-    "project_total": 503935.02,
-    "labor_total": 81760.29
+    "project_total": 502180.24,
+    "labor_total": 81762.64
    },
    "expected_schedule": {
     "working_days": 78,
@@ -1917,9 +1937,14 @@
      "value": "469.096"
     },
     {
+     "label": "Tiled part of the T&B door",
+     "expr": "2.667 × 4",
+     "value": "10.668"
+    },
+    {
      "label": "Toilet and bath wall tiles",
-     "expr": "round3(max(0, 2 × (5 + 8) × 4 − 17.781) × 2)",
-     "value": "172.438"
+     "expr": "round3(max(0, 2 × (5 + 8) × 4 − 10.668) × 2)",
+     "value": "186.664"
     },
     {
      "label": "Floor finish area",
@@ -2233,18 +2258,18 @@
     },
     {
      "label": "wall_tile: amount",
-     "expr": "round2(172.438 × 18)",
-     "value": "3103.88"
+     "expr": "round2(186.664 × 18)",
+     "value": "3359.95"
     },
     {
      "label": "wall_tile: crew-days",
-     "expr": "round3(172.438 ÷ 80)",
-     "value": "2.155"
+     "expr": "round3(186.664 ÷ 80)",
+     "value": "2.333"
     },
     {
      "label": "wall_tile: labor",
-     "expr": "round2(2.155 × (1 × 288))",
-     "value": "620.64"
+     "expr": "round2(2.333 × (1 × 288))",
+     "value": "671.9"
     },
     {
      "label": "soffit: amount",
@@ -2263,7 +2288,7 @@
     },
     {
      "label": "doors: lot quantity",
-     "expr": "round3(1200 ÷ 1200)",
+     "expr": "round3(7 ÷ 7)",
      "value": "1"
     },
     {
@@ -2333,83 +2358,88 @@
     },
     {
      "label": "Direct cost",
-     "expr": "9000 + 2736 + 6660 + 11970 + 3627 + 10312.19 + 8725.7 + 9674.98 + 16000 + 18000 + 15000 + 4500 + 1935 + 2400 + 10282.21 + 7069.02 + 8400 + 3103.88 + 1971 + 9000 + 8700 + 3500 + 18000",
-     "value": "190566.98"
+     "expr": "9000 + 2736 + 6660 + 11970 + 3627 + 10312.19 + 8725.7 + 9674.98 + 16000 + 18000 + 15000 + 4500 + 1935 + 2400 + 10282.21 + 7069.02 + 8400 + 3359.95 + 1971 + 9000 + 8700 + 3500 + 18000",
+     "value": "190823.05"
     },
     {
      "label": "General requirements",
-     "expr": "round2(190566.98 × 6 ÷ 100)",
-     "value": "11434.02"
+     "expr": "round2(190823.05 × 6 ÷ 100)",
+     "value": "11449.38"
     },
     {
      "label": "Subtotal after general requirements",
-     "expr": "190566.98 + 11434.02",
-     "value": "202001"
+     "expr": "190823.05 + 11449.38",
+     "value": "202272.43"
     },
     {
      "label": "Overhead and profit",
-     "expr": "round2(202001 × 15 ÷ 100)",
-     "value": "30300.15"
+     "expr": "round2(202272.43 × 15 ÷ 100)",
+     "value": "30340.86"
     },
     {
      "label": "Subtotal after overhead and profit",
-     "expr": "202001 + 30300.15",
-     "value": "232301.15"
+     "expr": "202272.43 + 30340.86",
+     "value": "232613.29"
     },
     {
      "label": "Contingency",
-     "expr": "round2(232301.15 × 10 ÷ 100)",
-     "value": "23230.12"
+     "expr": "round2(232613.29 × 10 ÷ 100)",
+     "value": "23261.33"
     },
     {
      "label": "Subtotal before tax",
-     "expr": "232301.15 + 23230.12",
-     "value": "255531.27"
+     "expr": "232613.29 + 23261.33",
+     "value": "255874.62"
     },
     {
      "label": "Tax (Sales tax (state))",
-     "expr": "round2(255531.27 × 0 ÷ 100)",
+     "expr": "round2(255874.62 × 0 ÷ 100)",
      "value": "0"
     },
     {
      "label": "Construction total",
-     "expr": "255531.27 + 0",
-     "value": "255531.27"
+     "expr": "255874.62 + 0",
+     "value": "255874.62"
     },
     {
      "label": "Fee: permits",
-     "expr": "round2(255531.27 × 1.5 ÷ 100)",
-     "value": "3832.97"
+     "expr": "round2(255874.62 × 1.5 ÷ 100)",
+     "value": "3838.12"
     },
     {
      "label": "Fee: design",
-     "expr": "round2(255531.27 × 4 ÷ 100)",
-     "value": "10221.25"
+     "expr": "round2(255874.62 × 4 ÷ 100)",
+     "value": "10234.98"
     },
     {
      "label": "Fee: survey",
-     "expr": "round2(255531.27 × 1 ÷ 100)",
-     "value": "2555.31"
+     "expr": "round2(255874.62 × 1 ÷ 100)",
+     "value": "2558.75"
     },
     {
      "label": "Fees total",
-     "expr": "3832.97 + 10221.25 + 2555.31",
-     "value": "16609.53"
+     "expr": "3838.12 + 10234.98 + 2558.75",
+     "value": "16631.85"
+    },
+    {
+     "label": "Furniture (playbook package, final price)",
+     "expr": "0",
+     "value": "0"
     },
     {
      "label": "Project total",
-     "expr": "255531.27 + 0 + 16609.53",
-     "value": "272140.8"
+     "expr": "255874.62 + 0 + 16631.85",
+     "value": "272506.47"
     },
     {
      "label": "Labor total",
-     "expr": "2232 + 1152 + 1420.8 + 3709.44 + 1173.18 + 2665.15 + 2335.33 + 2178.46 + 6912 + 8880 + 5760 + 1428 + 412.8 + 384 + 3378.24 + 1927.68 + 2380.8 + 620.64 + 543.12 + 1064 + 587.94 + 768 + 1824",
-     "value": "53737.58"
+     "expr": "2232 + 1152 + 1420.8 + 3709.44 + 1173.18 + 2665.15 + 2335.33 + 2178.46 + 6912 + 8880 + 5760 + 1428 + 412.8 + 384 + 3378.24 + 1927.68 + 2380.8 + 671.9 + 543.12 + 1064 + 587.94 + 768 + 1824",
+     "value": "53788.84"
     },
     {
      "label": "Materials total",
-     "expr": "190566.98 − 53737.58",
-     "value": "136829.4"
+     "expr": "190823.05 − 53788.84",
+     "value": "137034.21"
     },
     {
      "label": "Working days, site_prep",
@@ -2438,7 +2468,7 @@
     },
     {
      "label": "Working days, finishes",
-     "expr": "ceil(18.731 ÷ 2)",
+     "expr": "ceil(18.909 ÷ 2)",
      "value": "10"
     },
     {
@@ -2471,7 +2501,7 @@
     "roof_area_ft2": 1586.49,
     "ceiling_ft2": 1200.0,
     "floor_tile_ft2": 1200.0,
-    "tb_wall_tile_ft2": 172.438,
+    "tb_wall_tile_ft2": 186.664,
     "paint_ft2": 3213.19,
     "drywall_ft2": 3213.19,
     "eaves_ft2": 219.0,
@@ -2495,7 +2525,7 @@
     "drywall": 10282.21,
     "paint": 7069.02,
     "flooring": 8400.0,
-    "wall_tile": 3103.88,
+    "wall_tile": 3359.95,
     "soffit": 1971.0,
     "doors": 9000.0,
     "windows": 8700.0,
@@ -2520,7 +2550,7 @@
     "drywall": 3378.24,
     "paint": 1927.68,
     "flooring": 2380.8,
-    "wall_tile": 620.64,
+    "wall_tile": 671.9,
     "soffit": 543.12,
     "doors": 1064.0,
     "windows": 587.94,
@@ -2528,19 +2558,19 @@
     "kitchen": 1824.0
    },
    "expected_cost": {
-    "direct_cost": 190566.98,
-    "general_requirements": 11434.02,
-    "subtotal_after_gr": 202001.0,
-    "overhead_profit": 30300.15,
-    "subtotal_after_ohp": 232301.15,
-    "contingency": 23230.12,
-    "subtotal_before_vat": 255531.27,
+    "direct_cost": 190823.05,
+    "general_requirements": 11449.38,
+    "subtotal_after_gr": 202272.43,
+    "overhead_profit": 30340.86,
+    "subtotal_after_ohp": 232613.29,
+    "contingency": 23261.33,
+    "subtotal_before_vat": 255874.62,
     "vat": 0.0,
-    "construction_total": 255531.27,
-    "fees_total": 16609.53,
+    "construction_total": 255874.62,
+    "fees_total": 16631.85,
     "furniture": 0.0,
-    "project_total": 272140.8,
-    "labor_total": 53737.58
+    "project_total": 272506.47,
+    "labor_total": 53788.84
    },
    "expected_schedule": {
     "working_days": 58,
@@ -3200,13 +3230,13 @@
     },
     {
      "label": "doors: lot quantity",
-     "expr": "round3(144 ÷ 150)",
-     "value": "0.96"
+     "expr": "round3(9 ÷ 10)",
+     "value": "0.9"
     },
     {
      "label": "doors: amount",
-     "expr": "round2(0.96 × 22500)",
-     "value": "21600"
+     "expr": "round2(0.9 × 22500)",
+     "value": "20250"
     },
     {
      "label": "doors: crew-days",
@@ -3270,73 +3300,78 @@
     },
     {
      "label": "Direct cost",
-     "expr": "14400 + 66227.2 + 15552 + 34560 + 2275 + 9981.08 + 4545.52 + 6960 + 15630 + 13824 + 6336 + 29280 + 32160 + 46080 + 7200 + 9792 + 15840 + 6208.65 + 11970 + 21600 + 10500 + 9216 + 24000",
-     "value": "414137.45"
+     "expr": "14400 + 66227.2 + 15552 + 34560 + 2275 + 9981.08 + 4545.52 + 6960 + 15630 + 13824 + 6336 + 29280 + 32160 + 46080 + 7200 + 9792 + 15840 + 6208.65 + 11970 + 20250 + 10500 + 9216 + 24000",
+     "value": "412787.45"
     },
     {
      "label": "General requirements",
-     "expr": "round2(414137.45 × 5 ÷ 100)",
-     "value": "20706.87"
+     "expr": "round2(412787.45 × 5 ÷ 100)",
+     "value": "20639.37"
     },
     {
      "label": "Subtotal after general requirements",
-     "expr": "414137.45 + 20706.87",
-     "value": "434844.32"
+     "expr": "412787.45 + 20639.37",
+     "value": "433426.82"
     },
     {
      "label": "Overhead and profit",
-     "expr": "round2(434844.32 × 15 ÷ 100)",
-     "value": "65226.65"
+     "expr": "round2(433426.82 × 15 ÷ 100)",
+     "value": "65014.02"
     },
     {
      "label": "Subtotal after overhead and profit",
-     "expr": "434844.32 + 65226.65",
-     "value": "500070.97"
+     "expr": "433426.82 + 65014.02",
+     "value": "498440.84"
     },
     {
      "label": "Contingency",
-     "expr": "round2(500070.97 × 10 ÷ 100)",
-     "value": "50007.1"
+     "expr": "round2(498440.84 × 10 ÷ 100)",
+     "value": "49844.08"
     },
     {
      "label": "Subtotal before tax",
-     "expr": "500070.97 + 50007.1",
-     "value": "550078.07"
+     "expr": "498440.84 + 49844.08",
+     "value": "548284.92"
     },
     {
      "label": "Tax (VAT)",
-     "expr": "round2(550078.07 × 5 ÷ 100)",
-     "value": "27503.9"
+     "expr": "round2(548284.92 × 5 ÷ 100)",
+     "value": "27414.25"
     },
     {
      "label": "Construction total",
-     "expr": "550078.07 + 27503.9",
-     "value": "577581.97"
+     "expr": "548284.92 + 27414.25",
+     "value": "575699.17"
     },
     {
      "label": "Fee: permits",
-     "expr": "round2(577581.97 × 2 ÷ 100)",
-     "value": "11551.64"
+     "expr": "round2(575699.17 × 2 ÷ 100)",
+     "value": "11513.98"
     },
     {
      "label": "Fee: design",
-     "expr": "round2(577581.97 × 5 ÷ 100)",
-     "value": "28879.1"
+     "expr": "round2(575699.17 × 5 ÷ 100)",
+     "value": "28784.96"
     },
     {
      "label": "Fee: supervision",
-     "expr": "round2(577581.97 × 2.5 ÷ 100)",
-     "value": "14439.55"
+     "expr": "round2(575699.17 × 2.5 ÷ 100)",
+     "value": "14392.48"
     },
     {
      "label": "Fees total",
-     "expr": "11551.64 + 28879.1 + 14439.55",
-     "value": "54870.29"
+     "expr": "11513.98 + 28784.96 + 14392.48",
+     "value": "54691.42"
+    },
+    {
+     "label": "Furniture (playbook package, final price)",
+     "expr": "90000",
+     "value": "90000"
     },
     {
      "label": "Project total",
-     "expr": "577581.97 + 90000 + 54870.29",
-     "value": "722452.26"
+     "expr": "575699.17 + 90000 + 54691.42",
+     "value": "720390.59"
     },
     {
      "label": "Labor total",
@@ -3345,8 +3380,8 @@
     },
     {
      "label": "Materials total",
-     "expr": "414137.45 − 96716.43",
-     "value": "317421.02"
+     "expr": "412787.45 − 96716.43",
+     "value": "316071.02"
     },
     {
      "label": "Working days, site_prep",
@@ -3440,7 +3475,7 @@
     "floor_tile": 15840.0,
     "wall_tile": 6208.65,
     "paint": 11970.0,
-    "doors": 21600.0,
+    "doors": 20250.0,
     "windows": 10500.0,
     "lighting": 9216.0,
     "kitchen": 24000.0
@@ -3471,18 +3506,18 @@
     "kitchen": 1440.0
    },
    "expected_cost": {
-    "direct_cost": 414137.45,
-    "general_requirements": 20706.87,
-    "subtotal_after_gr": 434844.32,
-    "overhead_profit": 65226.65,
-    "subtotal_after_ohp": 500070.97,
-    "contingency": 50007.1,
-    "subtotal_before_vat": 550078.07,
-    "vat": 27503.9,
-    "construction_total": 577581.97,
-    "fees_total": 54870.29,
+    "direct_cost": 412787.45,
+    "general_requirements": 20639.37,
+    "subtotal_after_gr": 433426.82,
+    "overhead_profit": 65014.02,
+    "subtotal_after_ohp": 498440.84,
+    "contingency": 49844.08,
+    "subtotal_before_vat": 548284.92,
+    "vat": 27414.25,
+    "construction_total": 575699.17,
+    "fees_total": 54691.42,
     "furniture": 90000.0,
-    "project_total": 722452.26,
+    "project_total": 720390.59,
     "labor_total": 96716.43
    },
    "expected_schedule": {
@@ -3748,9 +3783,14 @@
      "value": "24.298"
     },
     {
+     "label": "Tiled part of the T&B door",
+     "expr": "0.8 × 2",
+     "value": "1.6"
+    },
+    {
      "label": "Toilet and bath wall tiles",
-     "expr": "round3(max(0, 2 × (2 + 2.2) × 2 − 1.68) × 1)",
-     "value": "15.12"
+     "expr": "round3(max(0, 2 × (2 + 2.2) × 2 − 1.6) × 1)",
+     "value": "15.2"
     },
     {
      "label": "Floor finish area",
@@ -4079,18 +4119,18 @@
     },
     {
      "label": "wall_tile: amount",
-     "expr": "round2(15.12 × 60)",
-     "value": "907.2"
+     "expr": "round2(15.2 × 60)",
+     "value": "912"
     },
     {
      "label": "wall_tile: crew-days",
-     "expr": "round3(15.12 ÷ 12)",
-     "value": "1.26"
+     "expr": "round3(15.2 ÷ 12)",
+     "value": "1.267"
     },
     {
      "label": "wall_tile: labor",
-     "expr": "round2(1.26 × (1 × 240))",
-     "value": "302.4"
+     "expr": "round2(1.267 × (1 × 240))",
+     "value": "304.08"
     },
     {
      "label": "paint: amount",
@@ -4109,13 +4149,13 @@
     },
     {
      "label": "doors: lot quantity",
-     "expr": "round3(100 ÷ 80)",
-     "value": "1.25"
+     "expr": "round3(5 ÷ 6)",
+     "value": "0.833"
     },
     {
      "label": "doors: amount",
-     "expr": "round2(1.25 × 6500)",
-     "value": "8125"
+     "expr": "round2(0.833 × 6500)",
+     "value": "5414.5"
     },
     {
      "label": "doors: crew-days",
@@ -4179,83 +4219,88 @@
     },
     {
      "label": "Direct cost",
-     "expr": "9000 + 50564.8 + 9500 + 1000 + 8001.9 + 1093.41 + 3575.16 + 8446.45 + 20244.64 + 7591.74 + 11250 + 11875 + 17500 + 3500 + 4840 + 7000 + 907.2 + 2585.06 + 8125 + 7800 + 3125 + 9000",
-     "value": "206525.36"
+     "expr": "9000 + 50564.8 + 9500 + 1000 + 8001.9 + 1093.41 + 3575.16 + 8446.45 + 20244.64 + 7591.74 + 11250 + 11875 + 17500 + 3500 + 4840 + 7000 + 912 + 2585.06 + 5414.5 + 7800 + 3125 + 9000",
+     "value": "203819.66"
     },
     {
      "label": "General requirements",
-     "expr": "round2(206525.36 × 5 ÷ 100)",
-     "value": "10326.27"
+     "expr": "round2(203819.66 × 5 ÷ 100)",
+     "value": "10190.98"
     },
     {
      "label": "Subtotal after general requirements",
-     "expr": "206525.36 + 10326.27",
-     "value": "216851.63"
+     "expr": "203819.66 + 10190.98",
+     "value": "214010.64"
     },
     {
      "label": "Overhead and profit",
-     "expr": "round2(216851.63 × 15 ÷ 100)",
-     "value": "32527.74"
+     "expr": "round2(214010.64 × 15 ÷ 100)",
+     "value": "32101.6"
     },
     {
      "label": "Subtotal after overhead and profit",
-     "expr": "216851.63 + 32527.74",
-     "value": "249379.37"
+     "expr": "214010.64 + 32101.6",
+     "value": "246112.24"
     },
     {
      "label": "Contingency",
-     "expr": "round2(249379.37 × 10 ÷ 100)",
-     "value": "24937.94"
+     "expr": "round2(246112.24 × 10 ÷ 100)",
+     "value": "24611.22"
     },
     {
      "label": "Subtotal before tax",
-     "expr": "249379.37 + 24937.94",
-     "value": "274317.31"
+     "expr": "246112.24 + 24611.22",
+     "value": "270723.46"
     },
     {
      "label": "Tax (IVA)",
-     "expr": "round2(274317.31 × 10 ÷ 100)",
-     "value": "27431.73"
+     "expr": "round2(270723.46 × 10 ÷ 100)",
+     "value": "27072.35"
     },
     {
      "label": "Construction total",
-     "expr": "274317.31 + 27431.73",
-     "value": "301749.04"
+     "expr": "270723.46 + 27072.35",
+     "value": "297795.81"
     },
     {
      "label": "Fee: permits",
-     "expr": "round2(301749.04 × 3 ÷ 100)",
-     "value": "9052.47"
+     "expr": "round2(297795.81 × 3 ÷ 100)",
+     "value": "8933.87"
     },
     {
      "label": "Fee: design",
-     "expr": "round2(301749.04 × 7 ÷ 100)",
-     "value": "21122.43"
+     "expr": "round2(297795.81 × 7 ÷ 100)",
+     "value": "20845.71"
     },
     {
      "label": "Fee: supervision",
-     "expr": "round2(301749.04 × 4 ÷ 100)",
-     "value": "12069.96"
+     "expr": "round2(297795.81 × 4 ÷ 100)",
+     "value": "11911.83"
     },
     {
      "label": "Fees total",
-     "expr": "9052.47 + 21122.43 + 12069.96",
-     "value": "42244.86"
+     "expr": "8933.87 + 20845.71 + 11911.83",
+     "value": "41691.41"
+    },
+    {
+     "label": "Furniture (playbook package, final price)",
+     "expr": "0",
+     "value": "0"
     },
     {
      "label": "Project total",
-     "expr": "301749.04 + 0 + 42244.86",
-     "value": "343993.9"
+     "expr": "297795.81 + 0 + 41691.41",
+     "value": "339487.22"
     },
     {
      "label": "Labor total",
-     "expr": "3840.19 + 20961.41 + 2879.71 + 448.22 + 3200.69 + 524.88 + 1665.9 + 3888.11 + 7085.57 + 2834.5 + 4480 + 5600 + 5600 + 896 + 2052.16 + 2880.14 + 302.4 + 964.99 + 600 + 1080 + 853.25 + 960",
-     "value": "73598.12"
+     "expr": "3840.19 + 20961.41 + 2879.71 + 448.22 + 3200.69 + 524.88 + 1665.9 + 3888.11 + 7085.57 + 2834.5 + 4480 + 5600 + 5600 + 896 + 2052.16 + 2880.14 + 304.08 + 964.99 + 600 + 1080 + 853.25 + 960",
+     "value": "73599.8"
     },
     {
      "label": "Materials total",
-     "expr": "206525.36 − 73598.12",
-     "value": "132927.24"
+     "expr": "203819.66 − 73599.8",
+     "value": "130219.86"
     },
     {
      "label": "Working days, site_prep",
@@ -4284,7 +4329,7 @@
     },
     {
      "label": "Working days, finishes",
-     "expr": "ceil(17.075 ÷ 2)",
+     "expr": "ceil(17.082 ÷ 2)",
      "value": "9"
     },
     {
@@ -4321,7 +4366,7 @@
     "roof_area_m2": 126.529,
     "ceiling_m2": 121.0,
     "floor_tile_m2": 100.0,
-    "tb_wall_tile_m2": 15.12,
+    "tb_wall_tile_m2": 15.2,
     "paint_m2": 258.506,
     "plaster_m2": 137.506,
     "eaves_m2": 21.0,
@@ -4344,9 +4389,9 @@
     "sewer_connection": 3500.0,
     "ceiling": 4840.0,
     "floor_tile": 7000.0,
-    "wall_tile": 907.2,
+    "wall_tile": 912.0,
     "paint": 2585.06,
-    "doors": 8125.0,
+    "doors": 5414.5,
     "windows": 7800.0,
     "lighting": 3125.0,
     "kitchen": 9000.0
@@ -4368,7 +4413,7 @@
     "sewer_connection": 896.0,
     "ceiling": 2052.16,
     "floor_tile": 2880.14,
-    "wall_tile": 302.4,
+    "wall_tile": 304.08,
     "paint": 964.99,
     "doors": 600.0,
     "windows": 1080.0,
@@ -4376,19 +4421,19 @@
     "kitchen": 960.0
    },
    "expected_cost": {
-    "direct_cost": 206525.36,
-    "general_requirements": 10326.27,
-    "subtotal_after_gr": 216851.63,
-    "overhead_profit": 32527.74,
-    "subtotal_after_ohp": 249379.37,
-    "contingency": 24937.94,
-    "subtotal_before_vat": 274317.31,
-    "vat": 27431.73,
-    "construction_total": 301749.04,
-    "fees_total": 42244.86,
+    "direct_cost": 203819.66,
+    "general_requirements": 10190.98,
+    "subtotal_after_gr": 214010.64,
+    "overhead_profit": 32101.6,
+    "subtotal_after_ohp": 246112.24,
+    "contingency": 24611.22,
+    "subtotal_before_vat": 270723.46,
+    "vat": 27072.35,
+    "construction_total": 297795.81,
+    "fees_total": 41691.41,
     "furniture": 0.0,
-    "project_total": 343993.9,
-    "labor_total": 73598.12
+    "project_total": 339487.22,
+    "labor_total": 73599.8
    },
    "expected_schedule": {
     "working_days": 108,
@@ -4435,14 +4480,14 @@
     },
     "footing": {
      "count": 9,
-     "l_m": 1.1,
-     "w_m": 1.1,
+     "l_m": 1.3,
+     "w_m": 1.3,
      "t_m": 0.3
     },
     "column": {
      "count": 9,
-     "b_m": 0.3,
-     "h_m": 0.3,
+     "b_m": 0.35,
+     "h_m": 0.35,
      "height_m": 8.0
     },
     "tie_beam": {
@@ -4603,6 +4648,26 @@
      "value": "48"
     },
     {
+     "label": "Footing l, 2 storeys",
+     "expr": "round3(1.0 + 0.2 × (2 − 1))",
+     "value": "1.2"
+    },
+    {
+     "label": "Footing w, 2 storeys",
+     "expr": "round3(1.0 + 0.2 × (2 − 1))",
+     "value": "1.2"
+    },
+    {
+     "label": "Column b, 2 storeys",
+     "expr": "round3(0.3 + 0.05 × (2 − 1))",
+     "value": "0.35"
+    },
+    {
+     "label": "Column h, 2 storeys",
+     "expr": "round3(0.3 + 0.05 × (2 − 1))",
+     "value": "0.35"
+    },
+    {
      "label": "tie_beam depth, long span",
      "expr": "round3(0.3 + 0.05)",
      "value": "0.35"
@@ -4619,13 +4684,13 @@
     },
     {
      "label": "Footing length, long span",
-     "expr": "round3(1.0 + 0.1)",
-     "value": "1.1"
+     "expr": "round3(1.2 + 0.1)",
+     "value": "1.3"
     },
     {
      "label": "Footing width, long span",
-     "expr": "round3(1.0 + 0.1)",
-     "value": "1.1"
+     "expr": "round3(1.2 + 0.1)",
+     "value": "1.3"
     },
     {
      "label": "Column height",
@@ -4724,13 +4789,13 @@
     },
     {
      "label": "Footings",
-     "expr": "round3(9 × 1.1 × 1.1 × 0.3)",
-     "value": "3.267"
+     "expr": "round3(9 × 1.3 × 1.3 × 0.3)",
+     "value": "4.563"
     },
     {
      "label": "Columns",
-     "expr": "round3(9 × 0.3 × 0.3 × 8)",
-     "value": "6.48"
+     "expr": "round3(9 × 0.35 × 0.35 × 8)",
+     "value": "8.82"
     },
     {
      "label": "Tie beams",
@@ -4744,8 +4809,8 @@
     },
     {
      "label": "RC frame concrete",
-     "expr": "3.267 + 6.48 + 4.2 + 4.8",
-     "value": "18.747"
+     "expr": "4.563 + 8.82 + 4.2 + 4.8",
+     "value": "22.383"
     },
     {
      "label": "Slab on grade",
@@ -4789,8 +4854,8 @@
     },
     {
      "label": "Concrete, all",
-     "expr": "18.747 + 6.4 + 1.5 + 13.406 + 1.301",
-     "value": "41.354"
+     "expr": "22.383 + 6.4 + 1.5 + 13.406 + 1.301",
+     "value": "44.99"
     },
     {
      "label": "Plaster",
@@ -4819,8 +4884,8 @@
     },
     {
      "label": "Rebar (rule of thumb)",
-     "expr": "round3(3.267 × 85 + 6.48 × 180 + 4.2 × 140 + 4.8 × 150 + 6 × 150 + 7.406 × 90 + 1.301 × 110 + 6.4 × 50 + 1.5 × 100)",
-     "value": "4931.745"
+     "expr": "round3(4.563 × 85 + 8.82 × 180 + 4.2 × 140 + 4.8 × 150 + 6 × 150 + 7.406 × 90 + 1.301 × 110 + 6.4 × 50 + 1.5 × 100)",
+     "value": "5463.105"
     },
     {
      "label": "site_prep: amount",
@@ -4839,18 +4904,18 @@
     },
     {
      "label": "frame_concrete: amount",
-     "expr": "round2(18.747 × 21000)",
-     "value": "393687"
+     "expr": "round2(22.383 × 21000)",
+     "value": "470043"
     },
     {
      "label": "frame_concrete: crew-days",
-     "expr": "round3(18.747 ÷ 0.75)",
-     "value": "24.996"
+     "expr": "round3(22.383 ÷ 0.75)",
+     "value": "29.844"
     },
     {
      "label": "frame_concrete: labor",
-     "expr": "round2(24.996 × (2 × 850 + 2 × 850 + 1 × 850 + 3 × 600))",
-     "value": "151225.8"
+     "expr": "round2(29.844 × (2 × 850 + 2 × 850 + 1 × 850 + 3 × 600))",
+     "value": "180556.2"
     },
     {
      "label": "suspended_slab: amount",
@@ -5104,13 +5169,13 @@
     },
     {
      "label": "doors: lot quantity",
-     "expr": "round3(128 ÷ 60)",
-     "value": "2.133"
+     "expr": "round3(7 ÷ 5)",
+     "value": "1.4"
     },
     {
      "label": "doors: amount",
-     "expr": "round2(2.133 × 60000)",
-     "value": "127980"
+     "expr": "round2(1.4 × 60000)",
+     "value": "84000"
     },
     {
      "label": "doors: crew-days",
@@ -5189,83 +5254,88 @@
     },
     {
      "label": "Direct cost",
-     "expr": "50000 + 393687 + 254714 + 28622 + 76800 + 31500 + 70000 + 187011 + 43860 + 168423.6 + 146601 + 107507.4 + 149310 + 213300 + 133776 + 184875 + 42336 + 130209.2 + 127980 + 117000 + 63990 + 90000 + 70000",
-     "value": "2881502.2"
+     "expr": "50000 + 470043 + 254714 + 28622 + 76800 + 31500 + 70000 + 187011 + 43860 + 168423.6 + 146601 + 107507.4 + 149310 + 213300 + 133776 + 184875 + 42336 + 130209.2 + 84000 + 117000 + 63990 + 90000 + 70000",
+     "value": "2913878.2"
     },
     {
      "label": "General requirements",
-     "expr": "round2(2881502.2 × 5 ÷ 100)",
-     "value": "144075.11"
+     "expr": "round2(2913878.2 × 5 ÷ 100)",
+     "value": "145693.91"
     },
     {
      "label": "Subtotal after general requirements",
-     "expr": "2881502.2 + 144075.11",
-     "value": "3025577.31"
+     "expr": "2913878.2 + 145693.91",
+     "value": "3059572.11"
     },
     {
      "label": "Overhead and profit",
-     "expr": "round2(3025577.31 × 12 ÷ 100)",
-     "value": "363069.28"
+     "expr": "round2(3059572.11 × 12 ÷ 100)",
+     "value": "367148.65"
     },
     {
      "label": "Subtotal after overhead and profit",
-     "expr": "3025577.31 + 363069.28",
-     "value": "3388646.59"
+     "expr": "3059572.11 + 367148.65",
+     "value": "3426720.76"
     },
     {
      "label": "Contingency",
-     "expr": "round2(3388646.59 × 10 ÷ 100)",
-     "value": "338864.66"
+     "expr": "round2(3426720.76 × 10 ÷ 100)",
+     "value": "342672.08"
     },
     {
      "label": "Subtotal before tax",
-     "expr": "3388646.59 + 338864.66",
-     "value": "3727511.25"
+     "expr": "3426720.76 + 342672.08",
+     "value": "3769392.84"
     },
     {
      "label": "Tax (VAT)",
-     "expr": "round2(3727511.25 × 12 ÷ 100)",
-     "value": "447301.35"
+     "expr": "round2(3769392.84 × 12 ÷ 100)",
+     "value": "452327.14"
     },
     {
      "label": "Construction total",
-     "expr": "3727511.25 + 447301.35",
-     "value": "4174812.6"
+     "expr": "3769392.84 + 452327.14",
+     "value": "4221719.98"
     },
     {
      "label": "Fee: permits",
-     "expr": "round2(4174812.6 × 1.5 ÷ 100)",
-     "value": "62622.19"
+     "expr": "round2(4221719.98 × 1.5 ÷ 100)",
+     "value": "63325.8"
     },
     {
      "label": "Fee: design",
-     "expr": "round2(4174812.6 × 6 ÷ 100)",
-     "value": "250488.76"
+     "expr": "round2(4221719.98 × 6 ÷ 100)",
+     "value": "253303.2"
     },
     {
      "label": "Fee: supervision",
-     "expr": "round2(4174812.6 × 3 ÷ 100)",
-     "value": "125244.38"
+     "expr": "round2(4221719.98 × 3 ÷ 100)",
+     "value": "126651.6"
     },
     {
      "label": "Fees total",
-     "expr": "62622.19 + 250488.76 + 125244.38",
-     "value": "438355.33"
+     "expr": "63325.8 + 253303.2 + 126651.6",
+     "value": "443280.6"
+    },
+    {
+     "label": "Furniture (playbook package, final price)",
+     "expr": "0",
+     "value": "0"
     },
     {
      "label": "Project total",
-     "expr": "4174812.6 + 0 + 438355.33",
-     "value": "4613167.93"
+     "expr": "4221719.98 + 0 + 443280.6",
+     "value": "4665000.58"
     },
     {
      "label": "Labor total",
-     "expr": "15360 + 151225.8 + 67590.6 + 12198.75 + 8745.3 + 8700 + 20300 + 30813.95 + 7482 + 53555.75 + 20199.6 + 11336.1 + 19840 + 24800 + 34187.2 + 23109 + 7560 + 33143.6 + 10150 + 4350 + 4864 + 6800 + 9800",
-     "value": "586111.65"
+     "expr": "15360 + 180556.2 + 67590.6 + 12198.75 + 8745.3 + 8700 + 20300 + 30813.95 + 7482 + 53555.75 + 20199.6 + 11336.1 + 19840 + 24800 + 34187.2 + 23109 + 7560 + 33143.6 + 10150 + 4350 + 4864 + 6800 + 9800",
+     "value": "615442.05"
     },
     {
      "label": "Materials total",
-     "expr": "2881502.2 − 586111.65",
-     "value": "2295390.55"
+     "expr": "2913878.2 − 615442.05",
+     "value": "2298436.15"
     },
     {
      "label": "Working days, site_prep",
@@ -5274,8 +5344,8 @@
     },
     {
      "label": "Working days, structure",
-     "expr": "ceil(44.554 ÷ 1)",
-     "value": "45"
+     "expr": "ceil(49.402 ÷ 1)",
+     "value": "50"
     },
     {
      "label": "Working days, masonry",
@@ -5304,13 +5374,13 @@
     },
     {
      "label": "Working days, total",
-     "expr": "191",
-     "value": "191"
+     "expr": "196",
+     "value": "196"
     },
     {
      "label": "Calendar days",
-     "expr": "ceil(191 × 7 ÷ 6)",
-     "value": "223"
+     "expr": "ceil(196 × 7 ÷ 6)",
+     "value": "229"
     },
     {
      "label": "Window ratio %",
@@ -5319,12 +5389,12 @@
     }
    ],
    "expected_quantities": {
-    "footings_m3": 3.267,
-    "columns_m3": 6.48,
+    "footings_m3": 4.563,
+    "columns_m3": 8.82,
     "tie_beams_m3": 4.2,
     "roof_beams_m3": 4.8,
     "floor_beams_m3": 6.0,
-    "frame_concrete_m3": 18.747,
+    "frame_concrete_m3": 22.383,
     "slab_on_grade_m3": 6.4,
     "suspended_slab_m3": 7.406,
     "stairs_m3": 1.301,
@@ -5342,7 +5412,7 @@
    },
    "expected_lines": {
     "site_prep": 50000.0,
-    "frame_concrete": 393687.0,
+    "frame_concrete": 470043.0,
     "suspended_slab": 254714.0,
     "stairs": 28622.0,
     "slab_on_grade": 76800.0,
@@ -5359,7 +5429,7 @@
     "floor_tile": 184875.0,
     "wall_tile": 42336.0,
     "paint": 130209.2,
-    "doors": 127980.0,
+    "doors": 84000.0,
     "windows": 117000.0,
     "lighting": 63990.0,
     "kitchen": 90000.0,
@@ -5367,7 +5437,7 @@
    },
    "expected_labor": {
     "site_prep": 15360.0,
-    "frame_concrete": 151225.8,
+    "frame_concrete": 180556.2,
     "suspended_slab": 67590.6,
     "stairs": 12198.75,
     "slab_on_grade": 8745.3,
@@ -5391,23 +5461,23 @@
     "stair_finish": 9800.0
    },
    "expected_cost": {
-    "direct_cost": 2881502.2,
-    "general_requirements": 144075.11,
-    "subtotal_after_gr": 3025577.31,
-    "overhead_profit": 363069.28,
-    "subtotal_after_ohp": 3388646.59,
-    "contingency": 338864.66,
-    "subtotal_before_vat": 3727511.25,
-    "vat": 447301.35,
-    "construction_total": 4174812.6,
-    "fees_total": 438355.33,
+    "direct_cost": 2913878.2,
+    "general_requirements": 145693.91,
+    "subtotal_after_gr": 3059572.11,
+    "overhead_profit": 367148.65,
+    "subtotal_after_ohp": 3426720.76,
+    "contingency": 342672.08,
+    "subtotal_before_vat": 3769392.84,
+    "vat": 452327.14,
+    "construction_total": 4221719.98,
+    "fees_total": 443280.6,
     "furniture": 0.0,
-    "project_total": 4613167.93,
-    "labor_total": 586111.65
+    "project_total": 4665000.58,
+    "labor_total": 615442.05
    },
    "expected_schedule": {
-    "working_days": 191,
-    "calendar_days": 223
+    "working_days": 196,
+    "calendar_days": 229
    }
   },
   {
@@ -5623,9 +5693,14 @@
      "value": "46.063"
     },
     {
+     "label": "Tiled part of the T&B door",
+     "expr": "0.82 × 2",
+     "value": "1.64"
+    },
+    {
      "label": "Toilet and bath wall tiles",
-     "expr": "round3(max(0, 2 × (2 + 2.4) × 2 − 1.673) × 2)",
-     "value": "31.854"
+     "expr": "round3(max(0, 2 × (2 + 2.4) × 2 − 1.64) × 2)",
+     "value": "31.92"
     },
     {
      "label": "Floor finish area",
@@ -5954,28 +6029,28 @@
     },
     {
      "label": "wall_tile: amount",
-     "expr": "round2(31.854 × 140)",
-     "value": "4459.56"
+     "expr": "round2(31.92 × 140)",
+     "value": "4468.8"
     },
     {
      "label": "wall_tile: crew-days",
-     "expr": "round3(31.854 ÷ 10)",
-     "value": "3.185"
+     "expr": "round3(31.92 ÷ 10)",
+     "value": "3.192"
     },
     {
      "label": "wall_tile: labor",
-     "expr": "round2(3.185 × (1 × 440.8))",
-     "value": "1403.95"
+     "expr": "round2(3.192 × (1 × 440.8))",
+     "value": "1407.03"
     },
     {
      "label": "doors: lot quantity",
-     "expr": "round3(160 ÷ 120)",
-     "value": "1.333"
+     "expr": "round3(8 ÷ 7)",
+     "value": "1.143"
     },
     {
      "label": "doors: amount",
-     "expr": "round2(1.333 × 9000)",
-     "value": "11997"
+     "expr": "round2(1.143 × 9000)",
+     "value": "10287"
     },
     {
      "label": "doors: crew-days",
@@ -6039,83 +6114,88 @@
     },
     {
      "label": "Direct cost",
-     "expr": "16000 + 10030.8 + 9168 + 9000 + 22771.5 + 28359 + 7350.21 + 7875.23 + 23994 + 31992 + 15996 + 9000 + 2835.9 + 1600 + 18435.42 + 1275.75 + 9832.22 + 14858 + 4459.56 + 11997 + 13500 + 4665.5 + 22000",
-     "value": "296996.09"
+     "expr": "16000 + 10030.8 + 9168 + 9000 + 22771.5 + 28359 + 7350.21 + 7875.23 + 23994 + 31992 + 15996 + 9000 + 2835.9 + 1600 + 18435.42 + 1275.75 + 9832.22 + 14858 + 4468.8 + 10287 + 13500 + 4665.5 + 22000",
+     "value": "295295.33"
     },
     {
      "label": "General requirements",
-     "expr": "round2(296996.09 × 5 ÷ 100)",
-     "value": "14849.8"
+     "expr": "round2(295295.33 × 5 ÷ 100)",
+     "value": "14764.77"
     },
     {
      "label": "Subtotal after general requirements",
-     "expr": "296996.09 + 14849.8",
-     "value": "311845.89"
+     "expr": "295295.33 + 14764.77",
+     "value": "310060.1"
     },
     {
      "label": "Overhead and profit",
-     "expr": "round2(311845.89 × 15 ÷ 100)",
-     "value": "46776.88"
+     "expr": "round2(310060.1 × 15 ÷ 100)",
+     "value": "46509.02"
     },
     {
      "label": "Subtotal after overhead and profit",
-     "expr": "311845.89 + 46776.88",
-     "value": "358622.77"
+     "expr": "310060.1 + 46509.02",
+     "value": "356569.12"
     },
     {
      "label": "Contingency",
-     "expr": "round2(358622.77 × 10 ÷ 100)",
-     "value": "35862.28"
+     "expr": "round2(356569.12 × 10 ÷ 100)",
+     "value": "35656.91"
     },
     {
      "label": "Subtotal before tax",
-     "expr": "358622.77 + 35862.28",
-     "value": "394485.05"
+     "expr": "356569.12 + 35656.91",
+     "value": "392226.03"
     },
     {
      "label": "Tax (GST)",
-     "expr": "round2(394485.05 × 10 ÷ 100)",
-     "value": "39448.51"
+     "expr": "round2(392226.03 × 10 ÷ 100)",
+     "value": "39222.6"
     },
     {
      "label": "Construction total",
-     "expr": "394485.05 + 39448.51",
-     "value": "433933.56"
+     "expr": "392226.03 + 39222.6",
+     "value": "431448.63"
     },
     {
      "label": "Fee: permits",
-     "expr": "round2(433933.56 × 1.5 ÷ 100)",
-     "value": "6509"
+     "expr": "round2(431448.63 × 1.5 ÷ 100)",
+     "value": "6471.73"
     },
     {
      "label": "Fee: design",
-     "expr": "round2(433933.56 × 4 ÷ 100)",
-     "value": "17357.34"
+     "expr": "round2(431448.63 × 4 ÷ 100)",
+     "value": "17257.95"
     },
     {
      "label": "Fee: survey",
-     "expr": "round2(433933.56 × 1 ÷ 100)",
-     "value": "4339.34"
+     "expr": "round2(431448.63 × 1 ÷ 100)",
+     "value": "4314.49"
     },
     {
      "label": "Fees total",
-     "expr": "6509 + 17357.34 + 4339.34",
-     "value": "28205.68"
+     "expr": "6471.73 + 17257.95 + 4314.49",
+     "value": "28044.17"
+    },
+    {
+     "label": "Furniture (playbook package, final price)",
+     "expr": "0",
+     "value": "0"
     },
     {
      "label": "Project total",
-     "expr": "433933.56 + 0 + 28205.68",
-     "value": "462139.24"
+     "expr": "431448.63 + 0 + 28044.17",
+     "value": "459492.8"
     },
     {
      "label": "Labor total",
-     "expr": "2264.8 + 3861.77 + 2687.71 + 2736 + 7378.58 + 13250.58 + 2530.8 + 2292.33 + 7566.32 + 9902.09 + 4539.45 + 2720.8 + 838.22 + 464.12 + 6149.3 + 439.54 + 3597.9 + 4754.56 + 1403.95 + 912 + 1465.58 + 1547.59 + 2736",
-     "value": "86039.99"
+     "expr": "2264.8 + 3861.77 + 2687.71 + 2736 + 7378.58 + 13250.58 + 2530.8 + 2292.33 + 7566.32 + 9902.09 + 4539.45 + 2720.8 + 838.22 + 464.12 + 6149.3 + 439.54 + 3597.9 + 4754.56 + 1407.03 + 912 + 1465.58 + 1547.59 + 2736",
+     "value": "86043.07"
     },
     {
      "label": "Materials total",
-     "expr": "296996.09 − 86039.99",
-     "value": "210956.1"
+     "expr": "295295.33 − 86043.07",
+     "value": "209252.26"
     },
     {
      "label": "Working days, site_prep",
@@ -6144,7 +6224,7 @@
     },
     {
      "label": "Working days, finishes",
-     "expr": "ceil(21.721 ÷ 2)",
+     "expr": "ceil(21.728 ÷ 2)",
      "value": "11"
     },
     {
@@ -6176,7 +6256,7 @@
     "roof_area_m2": 105.003,
     "ceiling_m2": 160.0,
     "floor_tile_m2": 156.4,
-    "tb_wall_tile_m2": 31.854,
+    "tb_wall_tile_m2": 31.92,
     "paint_m2": 409.676,
     "plasterboard_m2": 409.676,
     "wall_frames_m2": 239.7,
@@ -6203,8 +6283,8 @@
     "eaves_lining": 1275.75,
     "paint": 9832.22,
     "floor_tile": 14858.0,
-    "wall_tile": 4459.56,
-    "doors": 11997.0,
+    "wall_tile": 4468.8,
+    "doors": 10287.0,
     "windows": 13500.0,
     "lighting": 4665.5,
     "kitchen": 22000.0
@@ -6228,26 +6308,26 @@
     "eaves_lining": 439.54,
     "paint": 3597.9,
     "floor_tile": 4754.56,
-    "wall_tile": 1403.95,
+    "wall_tile": 1407.03,
     "doors": 912.0,
     "windows": 1465.58,
     "lighting": 1547.59,
     "kitchen": 2736.0
    },
    "expected_cost": {
-    "direct_cost": 296996.09,
-    "general_requirements": 14849.8,
-    "subtotal_after_gr": 311845.89,
-    "overhead_profit": 46776.88,
-    "subtotal_after_ohp": 358622.77,
-    "contingency": 35862.28,
-    "subtotal_before_vat": 394485.05,
-    "vat": 39448.51,
-    "construction_total": 433933.56,
-    "fees_total": 28205.68,
+    "direct_cost": 295295.33,
+    "general_requirements": 14764.77,
+    "subtotal_after_gr": 310060.1,
+    "overhead_profit": 46509.02,
+    "subtotal_after_ohp": 356569.12,
+    "contingency": 35656.91,
+    "subtotal_before_vat": 392226.03,
+    "vat": 39222.6,
+    "construction_total": 431448.63,
+    "fees_total": 28044.17,
     "furniture": 0.0,
-    "project_total": 462139.24,
-    "labor_total": 86039.99
+    "project_total": 459492.8,
+    "labor_total": 86043.07
    },
    "expected_schedule": {
     "working_days": 55,
@@ -6484,9 +6564,14 @@
      "value": "37.67"
     },
     {
+     "label": "Tiled part of the T&B door",
+     "expr": "0.76 × 1.5",
+     "value": "1.14"
+    },
+    {
      "label": "Toilet and bath wall tiles",
-     "expr": "round3(max(0, 2 × (1.5 + 2.4) × 1.5 − 1.543) × 2)",
-     "value": "20.314"
+     "expr": "round3(max(0, 2 × (1.5 + 2.4) × 1.5 − 1.14) × 2)",
+     "value": "21.12"
     },
     {
      "label": "Floor finish area",
@@ -6910,18 +6995,18 @@
     },
     {
      "label": "wall_tile: amount",
-     "expr": "round2(20.314 × 170)",
-     "value": "3453.38"
+     "expr": "round2(21.12 × 170)",
+     "value": "3590.4"
     },
     {
      "label": "wall_tile: crew-days",
-     "expr": "round3(20.314 ÷ 7)",
-     "value": "2.902"
+     "expr": "round3(21.12 ÷ 7)",
+     "value": "3.017"
     },
     {
      "label": "wall_tile: labor",
-     "expr": "round2(2.902 × (1 × 336))",
-     "value": "975.07"
+     "expr": "round2(3.017 × (1 × 336))",
+     "value": "1013.71"
     },
     {
      "label": "soffit: amount",
@@ -6940,13 +7025,13 @@
     },
     {
      "label": "doors: lot quantity",
-     "expr": "round3(160 ÷ 110)",
-     "value": "1.455"
+     "expr": "round3(7 ÷ 7)",
+     "value": "1"
     },
     {
      "label": "doors: amount",
-     "expr": "round2(1.455 × 9600)",
-     "value": "13968"
+     "expr": "round2(1 × 9600)",
+     "value": "9600"
     },
     {
      "label": "doors: crew-days",
@@ -7010,83 +7095,88 @@
     },
     {
      "label": "Direct cost",
-     "expr": "12900 + 8294.72 + 1728 + 15163.2 + 2714.4 + 3300 + 16486.68 + 21960 + 3358.42 + 6800 + 3200 + 8026.04 + 5856.84 + 14358.16 + 27208.5 + 29827.5 + 27208.5 + 6450 + 4057.74 + 2240 + 13307.84 + 8610.95 + 11933.22 + 3453.38 + 1564.92 + 13968 + 10880 + 3928.5 + 14400",
-     "value": "303185.51"
+     "expr": "12900 + 8294.72 + 1728 + 15163.2 + 2714.4 + 3300 + 16486.68 + 21960 + 3358.42 + 6800 + 3200 + 8026.04 + 5856.84 + 14358.16 + 27208.5 + 29827.5 + 27208.5 + 6450 + 4057.74 + 2240 + 13307.84 + 8610.95 + 11933.22 + 3590.4 + 1564.92 + 9600 + 10880 + 3928.5 + 14400",
+     "value": "298954.53"
     },
     {
      "label": "General requirements",
-     "expr": "round2(303185.51 × 6 ÷ 100)",
-     "value": "18191.13"
+     "expr": "round2(298954.53 × 6 ÷ 100)",
+     "value": "17937.27"
     },
     {
      "label": "Subtotal after general requirements",
-     "expr": "303185.51 + 18191.13",
-     "value": "321376.64"
+     "expr": "298954.53 + 17937.27",
+     "value": "316891.8"
     },
     {
      "label": "Overhead and profit",
-     "expr": "round2(321376.64 × 15 ÷ 100)",
-     "value": "48206.5"
+     "expr": "round2(316891.8 × 15 ÷ 100)",
+     "value": "47533.77"
     },
     {
      "label": "Subtotal after overhead and profit",
-     "expr": "321376.64 + 48206.5",
-     "value": "369583.14"
+     "expr": "316891.8 + 47533.77",
+     "value": "364425.57"
     },
     {
      "label": "Contingency",
-     "expr": "round2(369583.14 × 10 ÷ 100)",
-     "value": "36958.31"
+     "expr": "round2(364425.57 × 10 ÷ 100)",
+     "value": "36442.56"
     },
     {
      "label": "Subtotal before tax",
-     "expr": "369583.14 + 36958.31",
-     "value": "406541.45"
+     "expr": "364425.57 + 36442.56",
+     "value": "400868.13"
     },
     {
      "label": "Tax (HST (Ontario))",
-     "expr": "round2(406541.45 × 13 ÷ 100)",
-     "value": "52850.39"
+     "expr": "round2(400868.13 × 13 ÷ 100)",
+     "value": "52112.86"
     },
     {
      "label": "Construction total",
-     "expr": "406541.45 + 52850.39",
-     "value": "459391.84"
+     "expr": "400868.13 + 52112.86",
+     "value": "452980.99"
     },
     {
      "label": "Fee: permits",
-     "expr": "round2(459391.84 × 2 ÷ 100)",
-     "value": "9187.84"
+     "expr": "round2(452980.99 × 2 ÷ 100)",
+     "value": "9059.62"
     },
     {
      "label": "Fee: design",
-     "expr": "round2(459391.84 × 4 ÷ 100)",
-     "value": "18375.67"
+     "expr": "round2(452980.99 × 4 ÷ 100)",
+     "value": "18119.24"
     },
     {
      "label": "Fee: survey",
-     "expr": "round2(459391.84 × 1 ÷ 100)",
-     "value": "4593.92"
+     "expr": "round2(452980.99 × 1 ÷ 100)",
+     "value": "4529.81"
     },
     {
      "label": "Fees total",
-     "expr": "9187.84 + 18375.67 + 4593.92",
-     "value": "32157.43"
+     "expr": "9059.62 + 18119.24 + 4529.81",
+     "value": "31708.67"
+    },
+    {
+     "label": "Furniture (playbook package, final price)",
+     "expr": "0",
+     "value": "0"
     },
     {
      "label": "Project total",
-     "expr": "459391.84 + 0 + 32157.43",
-     "value": "491549.27"
+     "expr": "452980.99 + 0 + 31708.67",
+     "value": "484689.66"
     },
     {
      "label": "Labor total",
-     "expr": "1760 + 3033.6 + 829.44 + 7076.16 + 561.6 + 864 + 3454 + 7026.8 + 1247.84 + 2160 + 1080 + 2366.4 + 2043.68 + 4494.96 + 10880 + 13760 + 9066.44 + 1632 + 832.32 + 348.96 + 5299.36 + 2839.14 + 4282.2 + 975.07 + 567 + 1260 + 822.96 + 1279.96 + 2160",
-     "value": "94003.89"
+     "expr": "1760 + 3033.6 + 829.44 + 7076.16 + 561.6 + 864 + 3454 + 7026.8 + 1247.84 + 2160 + 1080 + 2366.4 + 2043.68 + 4494.96 + 10880 + 13760 + 9066.44 + 1632 + 832.32 + 348.96 + 5299.36 + 2839.14 + 4282.2 + 1013.71 + 567 + 1260 + 822.96 + 1279.96 + 2160",
+     "value": "94042.53"
     },
     {
      "label": "Materials total",
-     "expr": "303185.51 − 94003.89",
-     "value": "209181.62"
+     "expr": "298954.53 − 94042.53",
+     "value": "204912"
     },
     {
      "label": "Working days, site_prep",
@@ -7115,7 +7205,7 @@
     },
     {
      "label": "Working days, finishes",
-     "expr": "ceil(24.686 ÷ 2)",
+     "expr": "ceil(24.801 ÷ 2)",
      "value": "13"
     },
     {
@@ -7150,7 +7240,7 @@
     "roof_area_m2": 108.46,
     "ceiling_m2": 160.0,
     "floor_tile_m2": 157.016,
-    "tb_wall_tile_m2": 20.314,
+    "tb_wall_tile_m2": 21.12,
     "paint_m2": 391.407,
     "drywall_m2": 391.407,
     "floor_framing_m2": 157.016,
@@ -7181,9 +7271,9 @@
     "drywall": 13307.84,
     "paint": 8610.95,
     "flooring": 11933.22,
-    "wall_tile": 3453.38,
+    "wall_tile": 3590.4,
     "soffit": 1564.92,
-    "doors": 13968.0,
+    "doors": 9600.0,
     "windows": 10880.0,
     "lighting": 3928.5,
     "kitchen": 14400.0
@@ -7212,7 +7302,7 @@
     "drywall": 5299.36,
     "paint": 2839.14,
     "flooring": 4282.2,
-    "wall_tile": 975.07,
+    "wall_tile": 1013.71,
     "soffit": 567.0,
     "doors": 1260.0,
     "windows": 822.96,
@@ -7220,19 +7310,19 @@
     "kitchen": 2160.0
    },
    "expected_cost": {
-    "direct_cost": 303185.51,
-    "general_requirements": 18191.13,
-    "subtotal_after_gr": 321376.64,
-    "overhead_profit": 48206.5,
-    "subtotal_after_ohp": 369583.14,
-    "contingency": 36958.31,
-    "subtotal_before_vat": 406541.45,
-    "vat": 52850.39,
-    "construction_total": 459391.84,
-    "fees_total": 32157.43,
+    "direct_cost": 298954.53,
+    "general_requirements": 17937.27,
+    "subtotal_after_gr": 316891.8,
+    "overhead_profit": 47533.77,
+    "subtotal_after_ohp": 364425.57,
+    "contingency": 36442.56,
+    "subtotal_before_vat": 400868.13,
+    "vat": 52112.86,
+    "construction_total": 452980.99,
+    "fees_total": 31708.67,
     "furniture": 0.0,
-    "project_total": 491549.27,
-    "labor_total": 94003.89
+    "project_total": 484689.66,
+    "labor_total": 94042.53
    },
    "expected_schedule": {
     "working_days": 87,
@@ -7456,9 +7546,14 @@
      "value": "658.534"
     },
     {
+     "label": "Tiled part of the T&B door",
+     "expr": "2.667 × 4",
+     "value": "10.668"
+    },
+    {
      "label": "Toilet and bath wall tiles",
-     "expr": "round3(max(0, 2 × (5 + 8) × 4 − 17.781) × 3)",
-     "value": "258.657"
+     "expr": "round3(max(0, 2 × (5 + 8) × 4 − 10.668) × 3)",
+     "value": "279.996"
     },
     {
      "label": "Floor finish area",
@@ -7807,18 +7902,18 @@
     },
     {
      "label": "wall_tile: amount",
-     "expr": "round2(258.657 × 18)",
-     "value": "4655.83"
+     "expr": "round2(279.996 × 18)",
+     "value": "5039.93"
     },
     {
      "label": "wall_tile: crew-days",
-     "expr": "round3(258.657 ÷ 80)",
-     "value": "3.233"
+     "expr": "round3(279.996 ÷ 80)",
+     "value": "3.5"
     },
     {
      "label": "wall_tile: labor",
-     "expr": "round2(3.233 × (1 × 288))",
-     "value": "931.1"
+     "expr": "round2(3.5 × (1 × 288))",
+     "value": "1008"
     },
     {
      "label": "soffit: amount",
@@ -7837,13 +7932,13 @@
     },
     {
      "label": "doors: lot quantity",
-     "expr": "round3(1792 ÷ 1200)",
-     "value": "1.493"
+     "expr": "round3(9 ÷ 7)",
+     "value": "1.286"
     },
     {
      "label": "doors: amount",
-     "expr": "round2(1.493 × 9000)",
-     "value": "13437"
+     "expr": "round2(1.286 × 9000)",
+     "value": "11574"
     },
     {
      "label": "doors: crew-days",
@@ -7907,83 +8002,88 @@
     },
     {
      "label": "Direct cost",
-     "expr": "9000 + 2345.36 + 4972.95 + 20520 + 5089.5 + 7726.64 + 6500 + 7884.93 + 6671.86 + 17099.98 + 23888 + 26874 + 22395 + 4500 + 3420 + 1792 + 16029.01 + 11019.95 + 12281.61 + 4655.83 + 1701 + 13437 + 13200 + 5225.5 + 18000",
-     "value": "266230.12"
+     "expr": "9000 + 2345.36 + 4972.95 + 20520 + 5089.5 + 7726.64 + 6500 + 7884.93 + 6671.86 + 17099.98 + 23888 + 26874 + 22395 + 4500 + 3420 + 1792 + 16029.01 + 11019.95 + 12281.61 + 5039.93 + 1701 + 11574 + 13200 + 5225.5 + 18000",
+     "value": "264751.22"
     },
     {
      "label": "General requirements",
-     "expr": "round2(266230.12 × 6 ÷ 100)",
-     "value": "15973.81"
+     "expr": "round2(264751.22 × 6 ÷ 100)",
+     "value": "15885.07"
     },
     {
      "label": "Subtotal after general requirements",
-     "expr": "266230.12 + 15973.81",
-     "value": "282203.93"
+     "expr": "264751.22 + 15885.07",
+     "value": "280636.29"
     },
     {
      "label": "Overhead and profit",
-     "expr": "round2(282203.93 × 15 ÷ 100)",
-     "value": "42330.59"
+     "expr": "round2(280636.29 × 15 ÷ 100)",
+     "value": "42095.44"
     },
     {
      "label": "Subtotal after overhead and profit",
-     "expr": "282203.93 + 42330.59",
-     "value": "324534.52"
+     "expr": "280636.29 + 42095.44",
+     "value": "322731.73"
     },
     {
      "label": "Contingency",
-     "expr": "round2(324534.52 × 10 ÷ 100)",
-     "value": "32453.45"
+     "expr": "round2(322731.73 × 10 ÷ 100)",
+     "value": "32273.17"
     },
     {
      "label": "Subtotal before tax",
-     "expr": "324534.52 + 32453.45",
-     "value": "356987.97"
+     "expr": "322731.73 + 32273.17",
+     "value": "355004.9"
     },
     {
      "label": "Tax (Sales tax (state))",
-     "expr": "round2(356987.97 × 0 ÷ 100)",
+     "expr": "round2(355004.9 × 0 ÷ 100)",
      "value": "0"
     },
     {
      "label": "Construction total",
-     "expr": "356987.97 + 0",
-     "value": "356987.97"
+     "expr": "355004.9 + 0",
+     "value": "355004.9"
     },
     {
      "label": "Fee: permits",
-     "expr": "round2(356987.97 × 1.5 ÷ 100)",
-     "value": "5354.82"
+     "expr": "round2(355004.9 × 1.5 ÷ 100)",
+     "value": "5325.07"
     },
     {
      "label": "Fee: design",
-     "expr": "round2(356987.97 × 4 ÷ 100)",
-     "value": "14279.52"
+     "expr": "round2(355004.9 × 4 ÷ 100)",
+     "value": "14200.2"
     },
     {
      "label": "Fee: survey",
-     "expr": "round2(356987.97 × 1 ÷ 100)",
-     "value": "3569.88"
+     "expr": "round2(355004.9 × 1 ÷ 100)",
+     "value": "3550.05"
     },
     {
      "label": "Fees total",
-     "expr": "5354.82 + 14279.52 + 3569.88",
-     "value": "23204.22"
+     "expr": "5325.07 + 14200.2 + 3550.05",
+     "value": "23075.32"
+    },
+    {
+     "label": "Furniture (playbook package, final price)",
+     "expr": "0",
+     "value": "0"
     },
     {
      "label": "Project total",
-     "expr": "356987.97 + 0 + 23204.22",
-     "value": "380192.19"
+     "expr": "355004.9 + 0 + 23075.32",
+     "value": "378080.22"
     },
     {
      "label": "Labor total",
-     "expr": "1666.56 + 987.84 + 1060.8 + 6359.04 + 1646.43 + 1579.46 + 1824 + 2038.18 + 1785.54 + 3850.46 + 10321.92 + 13260.8 + 8601.41 + 1428 + 729.6 + 286.85 + 5266.82 + 3005.28 + 3480.93 + 931.1 + 468.72 + 1368 + 891.94 + 1147.01 + 1824",
-     "value": "75810.69"
+     "expr": "1666.56 + 987.84 + 1060.8 + 6359.04 + 1646.43 + 1579.46 + 1824 + 2038.18 + 1785.54 + 3850.46 + 10321.92 + 13260.8 + 8601.41 + 1428 + 729.6 + 286.85 + 5266.82 + 3005.28 + 3480.93 + 1008 + 468.72 + 1368 + 891.94 + 1147.01 + 1824",
+     "value": "75887.59"
     },
     {
      "label": "Materials total",
-     "expr": "266230.12 − 75810.69",
-     "value": "190419.43"
+     "expr": "264751.22 − 75887.59",
+     "value": "188863.63"
     },
     {
      "label": "Working days, site_prep",
@@ -8012,7 +8112,7 @@
     },
     {
      "label": "Working days, finishes",
-     "expr": "ceil(27.26 ÷ 2)",
+     "expr": "ceil(27.527 ÷ 2)",
      "value": "14"
     },
     {
@@ -8045,7 +8145,7 @@
     "roof_area_ft2": 1213.066,
     "ceiling_ft2": 1792.0,
     "floor_tile_ft2": 1754.515,
-    "tb_wall_tile_ft2": 258.657,
+    "tb_wall_tile_ft2": 279.996,
     "paint_ft2": 5009.066,
     "drywall_ft2": 5009.066,
     "floor_framing_ft2": 858.515,
@@ -8072,9 +8172,9 @@
     "drywall": 16029.01,
     "paint": 11019.95,
     "flooring": 12281.61,
-    "wall_tile": 4655.83,
+    "wall_tile": 5039.93,
     "soffit": 1701.0,
-    "doors": 13437.0,
+    "doors": 11574.0,
     "windows": 13200.0,
     "lighting": 5225.5,
     "kitchen": 18000.0
@@ -8099,7 +8199,7 @@
     "drywall": 5266.82,
     "paint": 3005.28,
     "flooring": 3480.93,
-    "wall_tile": 931.1,
+    "wall_tile": 1008.0,
     "soffit": 468.72,
     "doors": 1368.0,
     "windows": 891.94,
@@ -8107,19 +8207,19 @@
     "kitchen": 1824.0
    },
    "expected_cost": {
-    "direct_cost": 266230.12,
-    "general_requirements": 15973.81,
-    "subtotal_after_gr": 282203.93,
-    "overhead_profit": 42330.59,
-    "subtotal_after_ohp": 324534.52,
-    "contingency": 32453.45,
-    "subtotal_before_vat": 356987.97,
+    "direct_cost": 264751.22,
+    "general_requirements": 15885.07,
+    "subtotal_after_gr": 280636.29,
+    "overhead_profit": 42095.44,
+    "subtotal_after_ohp": 322731.73,
+    "contingency": 32273.17,
+    "subtotal_before_vat": 355004.9,
     "vat": 0.0,
-    "construction_total": 356987.97,
-    "fees_total": 23204.22,
+    "construction_total": 355004.9,
+    "fees_total": 23075.32,
     "furniture": 0.0,
-    "project_total": 380192.19,
-    "labor_total": 75810.69
+    "project_total": 378080.22,
+    "labor_total": 75887.59
    },
    "expected_schedule": {
     "working_days": 80,
@@ -8166,14 +8266,14 @@
     },
     "footing": {
      "count": 16,
-     "l_m": 1.5,
-     "w_m": 1.5,
+     "l_m": 1.7,
+     "w_m": 1.7,
      "t_m": 0.5
     },
     "column": {
      "count": 16,
-     "b_m": 0.4,
-     "h_m": 0.4,
+     "b_m": 0.45,
+     "h_m": 0.45,
      "height_m": 8.8
     },
     "tie_beam": {
@@ -8345,6 +8445,26 @@
      "value": "88"
     },
     {
+     "label": "Footing l, 2 storeys",
+     "expr": "round3(1.5 + 0.2 × (2 − 1))",
+     "value": "1.7"
+    },
+    {
+     "label": "Footing w, 2 storeys",
+     "expr": "round3(1.5 + 0.2 × (2 − 1))",
+     "value": "1.7"
+    },
+    {
+     "label": "Column b, 2 storeys",
+     "expr": "round3(0.4 + 0.05 × (2 − 1))",
+     "value": "0.45"
+    },
+    {
+     "label": "Column h, 2 storeys",
+     "expr": "round3(0.4 + 0.05 × (2 − 1))",
+     "value": "0.45"
+    },
+    {
      "label": "Column height",
      "expr": "round3(3.2 × 2 + 1.8 + 0.6 × (2 − 1))",
      "value": "8.8"
@@ -8441,13 +8561,13 @@
     },
     {
      "label": "Footings",
-     "expr": "round3(16 × 1.5 × 1.5 × 0.5)",
-     "value": "18"
+     "expr": "round3(16 × 1.7 × 1.7 × 0.5)",
+     "value": "23.12"
     },
     {
      "label": "Columns",
-     "expr": "round3(16 × 0.4 × 0.4 × 8.8)",
-     "value": "22.528"
+     "expr": "round3(16 × 0.45 × 0.45 × 8.8)",
+     "value": "28.512"
     },
     {
      "label": "Tie beams",
@@ -8461,8 +8581,8 @@
     },
     {
      "label": "RC frame concrete",
-     "expr": "18 + 22.528 + 13.2 + 15.84",
-     "value": "69.568"
+     "expr": "23.12 + 28.512 + 13.2 + 15.84",
+     "value": "80.672"
     },
     {
      "label": "Slab on grade",
@@ -8511,8 +8631,8 @@
     },
     {
      "label": "Concrete, all",
-     "expr": "69.568 + 18 + 3 + 43.992 + 1.913 + 30",
-     "value": "166.473"
+     "expr": "80.672 + 18 + 3 + 43.992 + 1.913 + 30",
+     "value": "177.577"
     },
     {
      "label": "Parapet wall area",
@@ -8546,8 +8666,8 @@
     },
     {
      "label": "Rebar (rule of thumb)",
-     "expr": "round3(18 × 90 + 22.528 × 200 + 13.2 × 150 + 15.84 × 160 + 15.84 × 160 + 28.152 × 100 + 1.913 × 120 + 18 × 40 + 3 × 100 + 30 × 100)",
-     "value": "20239.16"
+     "expr": "round3(23.12 × 90 + 28.512 × 200 + 13.2 × 150 + 15.84 × 160 + 15.84 × 160 + 28.152 × 100 + 1.913 × 120 + 18 × 40 + 3 × 100 + 30 × 100)",
+     "value": "21896.76"
     },
     {
      "label": "site_prep: amount",
@@ -8566,18 +8686,18 @@
     },
     {
      "label": "frame_concrete: amount",
-     "expr": "round2(69.568 × 1500)",
-     "value": "104352"
+     "expr": "round2(80.672 × 1500)",
+     "value": "121008"
     },
     {
      "label": "frame_concrete: crew-days",
-     "expr": "round3(69.568 ÷ 2.5)",
-     "value": "27.827"
+     "expr": "round3(80.672 ÷ 2.5)",
+     "value": "32.269"
     },
     {
      "label": "frame_concrete: labor",
-     "expr": "round2(27.827 × (2 × 180 + 2 × 180 + 1 × 180 + 3 × 110))",
-     "value": "34227.21"
+     "expr": "round2(32.269 × (2 × 180 + 2 × 180 + 1 × 180 + 3 × 110))",
+     "value": "39690.87"
     },
     {
      "label": "suspended_slab: amount",
@@ -8881,13 +9001,13 @@
     },
     {
      "label": "doors: lot quantity",
-     "expr": "round3(240 ÷ 150)",
-     "value": "1.6"
+     "expr": "round3(11 ÷ 10)",
+     "value": "1.1"
     },
     {
      "label": "doors: amount",
-     "expr": "round2(1.6 × 36000)",
-     "value": "57600"
+     "expr": "round2(1.1 × 36000)",
+     "value": "39600"
     },
     {
      "label": "doors: crew-days",
@@ -8981,83 +9101,88 @@
     },
     {
      "label": "Direct cost",
-     "expr": "16150 + 104352 + 59389.2 + 3730.35 + 14490 + 40500 + 4350 + 20640.55 + 6051.28 + 7040 + 37522.44 + 13200 + 5880 + 68000 + 75200 + 107200 + 8050 + 26400 + 41869.44 + 17760.6 + 28161.39 + 57600 + 32640 + 29200 + 45500 + 14400 + 23000",
-     "value": "908277.25"
+     "expr": "16150 + 121008 + 59389.2 + 3730.35 + 14490 + 40500 + 4350 + 20640.55 + 6051.28 + 7040 + 37522.44 + 13200 + 5880 + 68000 + 75200 + 107200 + 8050 + 26400 + 41869.44 + 17760.6 + 28161.39 + 39600 + 32640 + 29200 + 45500 + 14400 + 23000",
+     "value": "906933.25"
     },
     {
      "label": "General requirements",
-     "expr": "round2(908277.25 × 5 ÷ 100)",
-     "value": "45413.86"
+     "expr": "round2(906933.25 × 5 ÷ 100)",
+     "value": "45346.66"
     },
     {
      "label": "Subtotal after general requirements",
-     "expr": "908277.25 + 45413.86",
-     "value": "953691.11"
+     "expr": "906933.25 + 45346.66",
+     "value": "952279.91"
     },
     {
      "label": "Overhead and profit",
-     "expr": "round2(953691.11 × 15 ÷ 100)",
-     "value": "143053.67"
+     "expr": "round2(952279.91 × 15 ÷ 100)",
+     "value": "142841.99"
     },
     {
      "label": "Subtotal after overhead and profit",
-     "expr": "953691.11 + 143053.67",
-     "value": "1096744.78"
+     "expr": "952279.91 + 142841.99",
+     "value": "1095121.9"
     },
     {
      "label": "Contingency",
-     "expr": "round2(1096744.78 × 10 ÷ 100)",
-     "value": "109674.48"
+     "expr": "round2(1095121.9 × 10 ÷ 100)",
+     "value": "109512.19"
     },
     {
      "label": "Subtotal before tax",
-     "expr": "1096744.78 + 109674.48",
-     "value": "1206419.26"
+     "expr": "1095121.9 + 109512.19",
+     "value": "1204634.09"
     },
     {
      "label": "Tax (VAT)",
-     "expr": "round2(1206419.26 × 5 ÷ 100)",
-     "value": "60320.96"
+     "expr": "round2(1204634.09 × 5 ÷ 100)",
+     "value": "60231.7"
     },
     {
      "label": "Construction total",
-     "expr": "1206419.26 + 60320.96",
-     "value": "1266740.22"
+     "expr": "1204634.09 + 60231.7",
+     "value": "1264865.79"
     },
     {
      "label": "Fee: permits",
-     "expr": "round2(1266740.22 × 2 ÷ 100)",
-     "value": "25334.8"
+     "expr": "round2(1264865.79 × 2 ÷ 100)",
+     "value": "25297.32"
     },
     {
      "label": "Fee: design",
-     "expr": "round2(1266740.22 × 5 ÷ 100)",
-     "value": "63337.01"
+     "expr": "round2(1264865.79 × 5 ÷ 100)",
+     "value": "63243.29"
     },
     {
      "label": "Fee: supervision",
-     "expr": "round2(1266740.22 × 2.5 ÷ 100)",
-     "value": "31668.51"
+     "expr": "round2(1264865.79 × 2.5 ÷ 100)",
+     "value": "31621.64"
     },
     {
      "label": "Fees total",
-     "expr": "25334.8 + 63337.01 + 31668.51",
-     "value": "120340.32"
+     "expr": "25297.32 + 63243.29 + 31621.64",
+     "value": "120162.25"
+    },
+    {
+     "label": "Furniture (playbook package, final price)",
+     "expr": "0",
+     "value": "0"
     },
     {
      "label": "Project total",
-     "expr": "1266740.22 + 0 + 120340.32",
-     "value": "1387080.54"
+     "expr": "1264865.79 + 0 + 120162.25",
+     "value": "1385028.04"
     },
     {
      "label": "Labor total",
-     "expr": "4400 + 34227.21 + 21644.31 + 1453.88 + 3600 + 14760 + 1338.64 + 7042.07 + 1856.87 + 2126.57 + 7931.21 + 1410 + 580 + 6200 + 7440 + 7920 + 840 + 5640 + 6978.3 + 3229.2 + 5431.05 + 2126.57 + 1232.5 + 1600 + 1440 + 1160 + 2400",
-     "value": "156008.38"
+     "expr": "4400 + 39690.87 + 21644.31 + 1453.88 + 3600 + 14760 + 1338.64 + 7042.07 + 1856.87 + 2126.57 + 7931.21 + 1410 + 580 + 6200 + 7440 + 7920 + 840 + 5640 + 6978.3 + 3229.2 + 5431.05 + 2126.57 + 1232.5 + 1600 + 1440 + 1160 + 2400",
+     "value": "161472.04"
     },
     {
      "label": "Materials total",
-     "expr": "908277.25 − 156008.38",
-     "value": "752268.87"
+     "expr": "906933.25 − 161472.04",
+     "value": "745461.21"
     },
     {
      "label": "Working days, site_prep",
@@ -9066,8 +9191,8 @@
     },
     {
      "label": "Working days, structure",
-     "expr": "ceil(66.145 ÷ 1)",
-     "value": "67"
+     "expr": "ceil(70.587 ÷ 1)",
+     "value": "71"
     },
     {
      "label": "Working days, masonry",
@@ -9096,13 +9221,13 @@
     },
     {
      "label": "Working days, total",
-     "expr": "227",
-     "value": "227"
+     "expr": "231",
+     "value": "231"
     },
     {
      "label": "Calendar days",
-     "expr": "ceil(227 × 7 ÷ 6)",
-     "value": "265"
+     "expr": "ceil(231 × 7 ÷ 6)",
+     "value": "270"
     },
     {
      "label": "Window ratio %",
@@ -9111,12 +9236,12 @@
     }
    ],
    "expected_quantities": {
-    "footings_m3": 18.0,
-    "columns_m3": 22.528,
+    "footings_m3": 23.12,
+    "columns_m3": 28.512,
     "tie_beams_m3": 13.2,
     "roof_beams_m3": 15.84,
     "floor_beams_m3": 15.84,
-    "frame_concrete_m3": 69.568,
+    "frame_concrete_m3": 80.672,
     "slab_on_grade_m3": 18.0,
     "suspended_slab_m3": 28.152,
     "stairs_m3": 1.913,
@@ -9136,7 +9261,7 @@
    },
    "expected_lines": {
     "site_prep": 16150.0,
-    "frame_concrete": 104352.0,
+    "frame_concrete": 121008.0,
     "suspended_slab": 59389.2,
     "stairs": 3730.35,
     "slab_on_grade": 14490.0,
@@ -9156,7 +9281,7 @@
     "floor_tile": 41869.44,
     "wall_tile": 17760.6,
     "paint": 28161.39,
-    "doors": 57600.0,
+    "doors": 39600.0,
     "windows": 32640.0,
     "lighting": 29200.0,
     "kitchen": 45500.0,
@@ -9165,7 +9290,7 @@
    },
    "expected_labor": {
     "site_prep": 4400.0,
-    "frame_concrete": 34227.21,
+    "frame_concrete": 39690.87,
     "suspended_slab": 21644.31,
     "stairs": 1453.88,
     "slab_on_grade": 3600.0,
@@ -9193,23 +9318,23 @@
     "stair_finish": 2400.0
    },
    "expected_cost": {
-    "direct_cost": 908277.25,
-    "general_requirements": 45413.86,
-    "subtotal_after_gr": 953691.11,
-    "overhead_profit": 143053.67,
-    "subtotal_after_ohp": 1096744.78,
-    "contingency": 109674.48,
-    "subtotal_before_vat": 1206419.26,
-    "vat": 60320.96,
-    "construction_total": 1266740.22,
-    "fees_total": 120340.32,
+    "direct_cost": 906933.25,
+    "general_requirements": 45346.66,
+    "subtotal_after_gr": 952279.91,
+    "overhead_profit": 142841.99,
+    "subtotal_after_ohp": 1095121.9,
+    "contingency": 109512.19,
+    "subtotal_before_vat": 1204634.09,
+    "vat": 60231.7,
+    "construction_total": 1264865.79,
+    "fees_total": 120162.25,
     "furniture": 0.0,
-    "project_total": 1387080.54,
-    "labor_total": 156008.38
+    "project_total": 1385028.04,
+    "labor_total": 161472.04
    },
    "expected_schedule": {
-    "working_days": 227,
-    "calendar_days": 265
+    "working_days": 231,
+    "calendar_days": 270
    }
   },
   {
@@ -9252,14 +9377,14 @@
     },
     "footing": {
      "count": 12,
-     "l_m": 1.4,
-     "w_m": 1.4,
+     "l_m": 1.6,
+     "w_m": 1.6,
      "t_m": 0.5
     },
     "column": {
      "count": 12,
-     "b_m": 0.3,
-     "h_m": 0.4,
+     "b_m": 0.35,
+     "h_m": 0.45,
      "height_m": 6.9
     },
     "tie_beam": {
@@ -9422,6 +9547,26 @@
      "value": "62"
     },
     {
+     "label": "Footing l, 2 storeys",
+     "expr": "round3(1.4 + 0.2 × (2 − 1))",
+     "value": "1.6"
+    },
+    {
+     "label": "Footing w, 2 storeys",
+     "expr": "round3(1.4 + 0.2 × (2 − 1))",
+     "value": "1.6"
+    },
+    {
+     "label": "Column b, 2 storeys",
+     "expr": "round3(0.3 + 0.05 × (2 − 1))",
+     "value": "0.35"
+    },
+    {
+     "label": "Column h, 2 storeys",
+     "expr": "round3(0.4 + 0.05 × (2 − 1))",
+     "value": "0.45"
+    },
+    {
      "label": "Column height",
      "expr": "round3(2.7 × 2 + 1.2 + 0.3 × (2 − 1))",
      "value": "6.9"
@@ -9507,9 +9652,14 @@
      "value": "46.68"
     },
     {
+     "label": "Tiled part of the T&B door",
+     "expr": "0.8 × 2",
+     "value": "1.6"
+    },
+    {
      "label": "Toilet and bath wall tiles",
-     "expr": "round3(max(0, 2 × (2 + 2.2) × 2 − 1.68) × 2)",
-     "value": "30.24"
+     "expr": "round3(max(0, 2 × (2 + 2.2) × 2 − 1.6) × 2)",
+     "value": "30.4"
     },
     {
      "label": "Floor finish area",
@@ -9518,13 +9668,13 @@
     },
     {
      "label": "Footings",
-     "expr": "round3(12 × 1.4 × 1.4 × 0.5)",
-     "value": "11.76"
+     "expr": "round3(12 × 1.6 × 1.6 × 0.5)",
+     "value": "15.36"
     },
     {
      "label": "Columns",
-     "expr": "round3(12 × 0.3 × 0.4 × 6.9)",
-     "value": "9.936"
+     "expr": "round3(12 × 0.35 × 0.45 × 6.9)",
+     "value": "13.041"
     },
     {
      "label": "Tie beams",
@@ -9538,8 +9688,8 @@
     },
     {
      "label": "RC frame concrete",
-     "expr": "11.76 + 9.936 + 11.16 + 6.51",
-     "value": "39.366"
+     "expr": "15.36 + 13.041 + 11.16 + 6.51",
+     "value": "46.071"
     },
     {
      "label": "Slab on grade",
@@ -9583,8 +9733,8 @@
     },
     {
      "label": "Concrete, all",
-     "expr": "39.366 + 8 + 1.5 + 28.18 + 1.204",
-     "value": "78.25"
+     "expr": "46.071 + 8 + 1.5 + 28.18 + 1.204",
+     "value": "84.955"
     },
     {
      "label": "Plaster",
@@ -9613,8 +9763,8 @@
     },
     {
      "label": "Rebar (rule of thumb)",
-     "expr": "round3(11.76 × 100 + 9.936 × 220 + 11.16 × 160 + 6.51 × 140 + 9.3 × 170 + 1.204 × 120 + 8 × 40 + 1.5 × 110)",
-     "value": "8269.4"
+     "expr": "round3(15.36 × 100 + 13.041 × 220 + 11.16 × 160 + 6.51 × 140 + 9.3 × 170 + 1.204 × 120 + 8 × 40 + 1.5 × 110)",
+     "value": "9312.5"
     },
     {
      "label": "site_prep: amount",
@@ -9633,18 +9783,18 @@
     },
     {
      "label": "frame_concrete: amount",
-     "expr": "round2(39.366 × 1100)",
-     "value": "43302.6"
+     "expr": "round2(46.071 × 1100)",
+     "value": "50678.1"
     },
     {
      "label": "frame_concrete: crew-days",
-     "expr": "round3(39.366 ÷ 2)",
-     "value": "19.683"
+     "expr": "round3(46.071 ÷ 2)",
+     "value": "23.036"
     },
     {
      "label": "frame_concrete: labor",
-     "expr": "round2(19.683 × (2 × 240 + 1 × 240 + 1 × 192))",
-     "value": "17950.9"
+     "expr": "round2(23.036 × (2 × 240 + 1 × 240 + 1 × 192))",
+     "value": "21008.83"
     },
     {
      "label": "floor_beams: amount",
@@ -9918,18 +10068,18 @@
     },
     {
      "label": "wall_tile: amount",
-     "expr": "round2(30.24 × 60)",
-     "value": "1814.4"
+     "expr": "round2(30.4 × 60)",
+     "value": "1824"
     },
     {
      "label": "wall_tile: crew-days",
-     "expr": "round3(30.24 ÷ 12)",
-     "value": "2.52"
+     "expr": "round3(30.4 ÷ 12)",
+     "value": "2.533"
     },
     {
      "label": "wall_tile: labor",
-     "expr": "round2(2.52 × (1 × 240))",
-     "value": "604.8"
+     "expr": "round2(2.533 × (1 × 240))",
+     "value": "607.92"
     },
     {
      "label": "paint: amount",
@@ -9948,13 +10098,13 @@
     },
     {
      "label": "doors: lot quantity",
-     "expr": "round3(160 ÷ 80)",
-     "value": "2"
+     "expr": "round3(7 ÷ 6)",
+     "value": "1.167"
     },
     {
      "label": "doors: amount",
-     "expr": "round2(2 × 6500)",
-     "value": "13000"
+     "expr": "round2(1.167 × 6500)",
+     "value": "7585.5"
     },
     {
      "label": "doors: crew-days",
@@ -10033,83 +10183,88 @@
     },
     {
      "label": "Direct cost",
-     "expr": "9000 + 43302.6 + 9765 + 8307.2 + 1565.2 + 7600 + 1500 + 14967.9 + 2100.6 + 6751.42 + 15799.45 + 16563.68 + 6211.38 + 18000 + 19000 + 28000 + 3500 + 7160 + 10886.4 + 1814.4 + 4386.7 + 13000 + 12480 + 5000 + 9000 + 4500",
-     "value": "280161.93"
+     "expr": "9000 + 50678.1 + 9765 + 8307.2 + 1565.2 + 7600 + 1500 + 14967.9 + 2100.6 + 6751.42 + 15799.45 + 16563.68 + 6211.38 + 18000 + 19000 + 28000 + 3500 + 7160 + 10886.4 + 1824 + 4386.7 + 7585.5 + 12480 + 5000 + 9000 + 4500",
+     "value": "282132.53"
     },
     {
      "label": "General requirements",
-     "expr": "round2(280161.93 × 5 ÷ 100)",
-     "value": "14008.1"
+     "expr": "round2(282132.53 × 5 ÷ 100)",
+     "value": "14106.63"
     },
     {
      "label": "Subtotal after general requirements",
-     "expr": "280161.93 + 14008.1",
-     "value": "294170.03"
+     "expr": "282132.53 + 14106.63",
+     "value": "296239.16"
     },
     {
      "label": "Overhead and profit",
-     "expr": "round2(294170.03 × 15 ÷ 100)",
-     "value": "44125.5"
+     "expr": "round2(296239.16 × 15 ÷ 100)",
+     "value": "44435.87"
     },
     {
      "label": "Subtotal after overhead and profit",
-     "expr": "294170.03 + 44125.5",
-     "value": "338295.53"
+     "expr": "296239.16 + 44435.87",
+     "value": "340675.03"
     },
     {
      "label": "Contingency",
-     "expr": "round2(338295.53 × 10 ÷ 100)",
-     "value": "33829.55"
+     "expr": "round2(340675.03 × 10 ÷ 100)",
+     "value": "34067.5"
     },
     {
      "label": "Subtotal before tax",
-     "expr": "338295.53 + 33829.55",
-     "value": "372125.08"
+     "expr": "340675.03 + 34067.5",
+     "value": "374742.53"
     },
     {
      "label": "Tax (IVA)",
-     "expr": "round2(372125.08 × 10 ÷ 100)",
-     "value": "37212.51"
+     "expr": "round2(374742.53 × 10 ÷ 100)",
+     "value": "37474.25"
     },
     {
      "label": "Construction total",
-     "expr": "372125.08 + 37212.51",
-     "value": "409337.59"
+     "expr": "374742.53 + 37474.25",
+     "value": "412216.78"
     },
     {
      "label": "Fee: permits",
-     "expr": "round2(409337.59 × 3 ÷ 100)",
-     "value": "12280.13"
+     "expr": "round2(412216.78 × 3 ÷ 100)",
+     "value": "12366.5"
     },
     {
      "label": "Fee: design",
-     "expr": "round2(409337.59 × 7 ÷ 100)",
-     "value": "28653.63"
+     "expr": "round2(412216.78 × 7 ÷ 100)",
+     "value": "28855.17"
     },
     {
      "label": "Fee: supervision",
-     "expr": "round2(409337.59 × 4 ÷ 100)",
-     "value": "16373.5"
+     "expr": "round2(412216.78 × 4 ÷ 100)",
+     "value": "16488.67"
     },
     {
      "label": "Fees total",
-     "expr": "12280.13 + 28653.63 + 16373.5",
-     "value": "57307.26"
+     "expr": "12366.5 + 28855.17 + 16488.67",
+     "value": "57710.34"
+    },
+    {
+     "label": "Furniture (playbook package, final price)",
+     "expr": "0",
+     "value": "0"
     },
     {
      "label": "Project total",
-     "expr": "409337.59 + 0 + 57307.26",
-     "value": "466644.85"
+     "expr": "412216.78 + 0 + 57710.34",
+     "value": "469927.12"
     },
     {
      "label": "Labor total",
-     "expr": "3071.81 + 17950.9 + 4240.8 + 2900.35 + 674.02 + 2304.29 + 672 + 5987.09 + 1008.29 + 3145.66 + 7273.07 + 5797.34 + 2319.07 + 7168 + 8960 + 8960 + 896 + 3035.84 + 4478.98 + 604.8 + 1637.66 + 840 + 1728 + 1365.25 + 960 + 1920",
-     "value": "99899.22"
+     "expr": "3071.81 + 21008.83 + 4240.8 + 2900.35 + 674.02 + 2304.29 + 672 + 5987.09 + 1008.29 + 3145.66 + 7273.07 + 5797.34 + 2319.07 + 7168 + 8960 + 8960 + 896 + 3035.84 + 4478.98 + 607.92 + 1637.66 + 840 + 1728 + 1365.25 + 960 + 1920",
+     "value": "102960.27"
     },
     {
      "label": "Materials total",
-     "expr": "280161.93 − 99899.22",
-     "value": "180262.71"
+     "expr": "282132.53 − 102960.27",
+     "value": "179172.26"
     },
     {
      "label": "Working days, site_prep",
@@ -10118,8 +10273,8 @@
     },
     {
      "label": "Working days, structure",
-     "expr": "ceil(31.161 ÷ 1)",
-     "value": "32"
+     "expr": "ceil(34.514 ÷ 1)",
+     "value": "35"
     },
     {
      "label": "Working days, masonry",
@@ -10138,7 +10293,7 @@
     },
     {
      "label": "Working days, finishes",
-     "expr": "ceil(27.359 ÷ 2)",
+     "expr": "ceil(27.372 ÷ 2)",
      "value": "14"
     },
     {
@@ -10148,13 +10303,13 @@
     },
     {
      "label": "Working days, total",
-     "expr": "141",
-     "value": "141"
+     "expr": "144",
+     "value": "144"
     },
     {
      "label": "Calendar days",
-     "expr": "ceil(141 × 7 ÷ 5)",
-     "value": "198"
+     "expr": "ceil(144 × 7 ÷ 5)",
+     "value": "202"
     },
     {
      "label": "Window ratio %",
@@ -10163,12 +10318,12 @@
     }
    ],
    "expected_quantities": {
-    "footings_m3": 11.76,
-    "columns_m3": 9.936,
+    "footings_m3": 15.36,
+    "columns_m3": 13.041,
     "tie_beams_m3": 11.16,
     "roof_beams_m3": 6.51,
     "floor_beams_m3": 9.3,
-    "frame_concrete_m3": 39.366,
+    "frame_concrete_m3": 46.071,
     "slab_on_grade_m3": 8.0,
     "suspended_slab_m3": 18.88,
     "stairs_m3": 1.204,
@@ -10178,7 +10333,7 @@
     "roof_area_m2": 103.523,
     "ceiling_m2": 179.0,
     "floor_tile_m2": 155.52,
-    "tb_wall_tile_m2": 30.24,
+    "tb_wall_tile_m2": 30.4,
     "paint_m2": 438.67,
     "plaster_m2": 259.67,
     "eaves_m2": 19.0,
@@ -10186,7 +10341,7 @@
    },
    "expected_lines": {
     "site_prep": 9000.0,
-    "frame_concrete": 43302.6,
+    "frame_concrete": 50678.1,
     "floor_beams": 9765.0,
     "suspended_slab": 8307.2,
     "stairs": 1565.2,
@@ -10204,9 +10359,9 @@
     "sewer_connection": 3500.0,
     "ceiling": 7160.0,
     "floor_tile": 10886.4,
-    "wall_tile": 1814.4,
+    "wall_tile": 1824.0,
     "paint": 4386.7,
-    "doors": 13000.0,
+    "doors": 7585.5,
     "windows": 12480.0,
     "lighting": 5000.0,
     "kitchen": 9000.0,
@@ -10214,7 +10369,7 @@
    },
    "expected_labor": {
     "site_prep": 3071.81,
-    "frame_concrete": 17950.9,
+    "frame_concrete": 21008.83,
     "floor_beams": 4240.8,
     "suspended_slab": 2900.35,
     "stairs": 674.02,
@@ -10232,7 +10387,7 @@
     "sewer_connection": 896.0,
     "ceiling": 3035.84,
     "floor_tile": 4478.98,
-    "wall_tile": 604.8,
+    "wall_tile": 607.92,
     "paint": 1637.66,
     "doors": 840.0,
     "windows": 1728.0,
@@ -10241,23 +10396,23 @@
     "stair_finish": 1920.0
    },
    "expected_cost": {
-    "direct_cost": 280161.93,
-    "general_requirements": 14008.1,
-    "subtotal_after_gr": 294170.03,
-    "overhead_profit": 44125.5,
-    "subtotal_after_ohp": 338295.53,
-    "contingency": 33829.55,
-    "subtotal_before_vat": 372125.08,
-    "vat": 37212.51,
-    "construction_total": 409337.59,
-    "fees_total": 57307.26,
+    "direct_cost": 282132.53,
+    "general_requirements": 14106.63,
+    "subtotal_after_gr": 296239.16,
+    "overhead_profit": 44435.87,
+    "subtotal_after_ohp": 340675.03,
+    "contingency": 34067.5,
+    "subtotal_before_vat": 374742.53,
+    "vat": 37474.25,
+    "construction_total": 412216.78,
+    "fees_total": 57710.34,
     "furniture": 0.0,
-    "project_total": 466644.85,
-    "labor_total": 99899.22
+    "project_total": 469927.12,
+    "labor_total": 102960.27
    },
    "expected_schedule": {
-    "working_days": 141,
-    "calendar_days": 198
+    "working_days": 144,
+    "calendar_days": 202
    }
   }
  ]

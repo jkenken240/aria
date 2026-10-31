@@ -72,6 +72,18 @@ def test_hand_calc_steps_are_true(case):
 
 
 @pytest.mark.parametrize("case", LEVELS["cases"], ids=lambda c: c["id"])
+def test_every_expected_value_is_a_hand_calc_step(case):
+    """The answer key cannot drift from the hand calculation: each expected number is the value of a written step."""
+    from decimal import Decimal
+    steps = {Decimal(s["value"]) for s in case["hand_calc"]}
+    exp = list(case["expected_quantities"].values()) + list(case["expected_lines"].values()) + \
+        list(case["expected_labor"].values()) + list(case["expected_cost"].values()) + \
+        [case["expected_schedule"]["working_days"], case["expected_schedule"]["calendar_days"]]
+    for v in exp:
+        assert Decimal(str(v)) in steps, f"{case['id']}: {v} is not a hand-calc step value"
+
+
+@pytest.mark.parametrize("case", LEVELS["cases"], ids=lambda c: c["id"])
 def test_level_golden_exact(case):
     r = house_estimate(case["input"], use_lessons=False)
     v = r["values"]

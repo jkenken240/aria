@@ -46,6 +46,7 @@ rules:
   plaster_faces_exterior: 2
   parapet_height: 1.0
   stairs: {width: 1.2, max_riser: 0.17, tread: 0.28, waist: 0.15}
+  lot_reference_doors: 10
   lot_reference_floor_area: 150
   lot_min_qty: 0.35
 
@@ -110,6 +111,7 @@ tiers:
       tie_beam: {b: 0.3, d: 0.5}
       roof_beam: {b: 0.3, d: 0.6}
       floor_beam: {b: 0.3, d: 0.6}
+  per_storey_extra: {footing: 0.2, column: 0.05}   # added for each storey above the first (TYPICAL)
   long_span_extra: {beam_depth_add: 0.05, footing_add: 0.1}
 
 markups: {general_requirements_pct: 5, overhead_profit_pct: 15, contingency_pct: 10, tax_name: VAT, tax_pct: 5}
@@ -137,15 +139,15 @@ items:
      labor: {rate: 4.0, crew: {mason: 2, laborer: 4}}}
   - {code: roof_slab, desc: "Flat RC roof slab", unit: m3, basis: roof_slab, when: flat_roof, phase: structure, trade: structure, required: true,
      labor: {rate: 2.5, crew: {carpenter: 2, steel_fixer: 2, mason: 1, laborer: 3}}}
-  - {code: lintels, desc: "Lintels and tie columns", unit: m3, basis: lintels, phase: structure, trade: structure,
+  - {code: lintels, desc: "Lintels and tie columns", unit: m3, basis: lintels, phase: structure, trade: structure, required: true,
      labor: {rate: 1.3, crew: {carpenter: 1, mason: 1, laborer: 2}}}
   - {code: block200, desc: "200 mm concrete block exterior walls (net of openings)", unit: m2, basis: exterior_wall, phase: masonry, trade: architectural, required: true,
      labor: {rate: 10, crew: {mason: 1, laborer: 1}}}
-  - {code: block100, desc: "100 mm concrete block interior walls (net of openings)", unit: m2, basis: interior_wall, phase: masonry, trade: architectural,
+  - {code: block100, desc: "100 mm concrete block interior walls (net of openings)", unit: m2, basis: interior_wall, phase: masonry, trade: architectural, required_if: interior_walls,
      labor: {rate: 15, crew: {mason: 1, laborer: 1}}}
   - {code: parapet, desc: "Roof parapet wall (block, plaster and coping)", unit: m2, basis: parapet_wall, when: flat_roof, phase: masonry, trade: architectural,
      labor: {rate: 6, crew: {mason: 1, laborer: 1}}}
-  - {code: plaster, desc: "Cement plaster, both faces", unit: m2, basis: plaster, phase: masonry, trade: architectural,
+  - {code: plaster, desc: "Cement plaster, both faces", unit: m2, basis: plaster, phase: masonry, trade: architectural, required: true,
      labor: {rate: 28, crew: {mason: 1, laborer: 1}}}
   - {code: waterproofing, desc: "Roof waterproofing membrane, screed to falls and protection", unit: m2, basis: roof_plan, when: flat_roof, phase: roofing, trade: architectural, required: true,
      labor: {rate: 40, crew: {waterproofer: 2, laborer: 1}}}
@@ -165,11 +167,11 @@ items:
      labor: {rate: 20, crew: {carpenter: 2, laborer: 1}}}
   - {code: floor_tile, desc: "Floor tiles with skirting", unit: m2, basis: floor_tile, phase: finishes, trade: architectural, required: true,
      labor: {rate: 10, crew: {tile_setter: 1, laborer: 1}}}
-  - {code: wall_tile, desc: "Toilet and bath wall tiles", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural,
+  - {code: wall_tile, desc: "Toilet and bath wall tiles", unit: m2, basis: tb_wall_tile, phase: finishes, trade: architectural, required_if: toilets,
      labor: {rate: 10, crew: {tile_setter: 1, laborer: 1}}}
   - {code: paint, desc: "Painting, walls and ceilings", unit: m2, basis: paint, phase: finishes, trade: architectural, required: true,
      labor: {rate: 50, crew: {painter: 1, laborer: 1}}}
-  - {code: doors, desc: "Doors with frames and ironmongery", unit: lot, basis: lot_scaled, phase: fixtures, trade: architectural, required: true,
+  - {code: doors, desc: "Doors with frames and ironmongery", unit: lot, basis: lot_per_door, phase: fixtures, trade: architectural, required: true,
      labor: {driver: doors_count, rate: 1.5, crew: {carpenter: 1, laborer: 1}}}
   - {code: windows, desc: "Aluminium windows", unit: m2, basis: windows, phase: fixtures, trade: architectural, required: true,
      labor: {rate: 8, crew: {carpenter: 1, laborer: 1}}}
