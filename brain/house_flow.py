@@ -48,7 +48,23 @@ def is_project_request(text: str) -> bool:
     return bool(HOUSE_WORDS.search(text) and (ESTIMATE_WORDS.search(text) or SIZE.search(text)))
 
 
+STOREY_N = re.compile(r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)"
+                      r"[- ]?(?:storey|story|stor(?:e)?ys|stories|floors?|levels?)\b", re.I)
+
+
+def storey_count(text: str):
+    m = STOREY_N.search(text)
+    if not m:
+        return None
+    w = m.group(1).lower()
+    n = NUMWORDS.get(w)
+    return int(n) if n is not None else int(w)
+
+
 def is_later_level(text: str) -> bool:
+    n = storey_count(text)
+    if n is not None and n >= 3:
+        return bool(ESTIMATE_WORDS.search(text) or HOUSE_WORDS.search(text))
     return bool(LATER_LEVELS.search(text)) and bool(ESTIMATE_WORDS.search(text))
 
 
@@ -58,7 +74,15 @@ def is_confirm(text: str) -> bool:
 
 _NUM = r"(\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)"
 NUMWORDS.update({"eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20})
-SIZE = re.compile(_NUM + r"\s*" + LEN_UNITS + r"?\s*(?:x|×|by|\*)\s*" + _NUM + r"\s*" + LEN_UNITS + r"?", re.I)
+SIZE = re.compile(r"(?<![\d.\-−])" + _NUM + r"\s*" + LEN_UNITS + r"?\s*(?:x|×|by|\*)\s*" + _NUM + r"\s*" + LEN_UNITS + r"?", re.I)
+
+
+NEG_SIZE = re.compile(r"(?<![\w.])[-−]\s*\d+(?:\.\d+)?\s*" + LEN_UNITS + r"?\s*(?:x|×|by|\*)\s*\d|"
+                      r"\d\s*" + LEN_UNITS + r"?\s*(?:x|×|by|\*)\s*[-−]\s*\d", re.I)
+
+
+def has_negative_size(text: str) -> bool:
+    return bool(NEG_SIZE.search(text))
 
 
 def extract(text: str) -> dict:
@@ -439,6 +463,6 @@ def engineer_note(llm, r: dict) -> str:
     return "Engineer's note (AI, no numbers): " + txt
 
 
-__all__ = ["is_project_request", "is_confirm", "is_later_level", "extract", "llm_extract", "validate_llm_facts",
+__all__ = ["has_negative_size", "storey_count", "is_project_request", "is_confirm", "is_later_level", "extract", "llm_extract", "validate_llm_facts",
            "merge", "missing", "ask_text", "assumptions_text", "estimate_text", "engine_facts", "FACT_SCHEMA",
            "parse_edits", "parse_lesson", "engineer_note"]

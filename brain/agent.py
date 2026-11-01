@@ -200,12 +200,31 @@ class Agent:
             les = house_flow.parse_lesson(text, units)
             if les:
                 return self._save_lesson(s, ctx, text, *les)
-        if s.house_pending:
-            if house_flow.is_confirm(text):
-                return self.price_house(s, ctx, text)
-            facts = {k: v for k, v in house_flow.extract(text).items() if not k.startswith("_")}
+        rx0 = house_flow.extract(text)
+        new_house = house_flow.is_project_request(text) and bool(
+            rx0.get("length") or rx0.get("_size_no_unit") or house_flow.has_negative_size(text))
+        other_path = guard.is_code_question(text) or guard.is_calc_request(text)
+        if (s.house_pending or s.house_last) and new_house:
+            s.house_pending, s.house_last, s.house_waiting = None, None, False
+            s.house_facts, s.house_overrides = {}, {}
+        elif s.house_pending and house_flow.is_confirm(text):
+            return self.price_house(s, ctx, text)
+        elif (s.house_pending or s.house_last) and not (other_path and not house_flow.parse_edits(text, units) and not rx0.get("bedrooms")) and not _re.search(
+                r"\b(excel|export|report|boq)\b", text, _re.I):
+            facts = {k: v for k, v in rx0.items() if not k.startswith("_")}
             edits = house_flow.parse_edits(text, units)
+            if set(facts) == {"country"} and not edits:
+                # a country alone is not an edit: keep the assumptions and say what to do
+                if s.house_pending:
+                    reply = ("The assumptions are shown above. Say \"use these assumptions\" to price the house, "
+                             "or tell me what to change (for example \"3 bedrooms\" or \"footing 1.5 m\").")
+                    s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+                    return self._out(s, reply, ctx.cards, "rule: house estimator")
+                facts = {}
             if facts or edits:
+                if not s.house_pending:  # edit after pricing: reopen the assumptions
+                    s.house_pending = {"assumptions": s.house_last["assumptions"]}
+                    s.house_last = None
                 s.house_facts.update(facts)
                 for k in list(s.house_overrides):
                     if k.split(".")[0] in facts or k in facts:
@@ -237,6 +256,11 @@ class Agent:
                     s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
                     return self._out(s, reply, ctx.cards, "rule: house estimator", asks_country="country" in need)
                 return self._show_assumptions(s, ctx, text)
+        if house_flow.has_negative_size(text) and house_flow.is_project_request(text.replace("-", " ")):
+            reply = ("A house size cannot be negative. Please send the length and width as positive numbers, "
+                     "for example \"7 x 7 m\".")
+            s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+            return self._out(s, reply, ctx.cards, "rule: house estimator")
         if house_flow.is_later_level(text):
             reply = ("That is a bigger project than ARIA's current experience level. ARIA now estimates 1-storey and "
                      "2-storey houses (levels 1 and 2 of 6). Duplex / row houses, commercial buildings, subdivision "
@@ -270,9 +294,14 @@ class Agent:
             s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
             return self._out(s, reply, ctx.cards, "rule: lessons")
         saved = []
-        for path, val in edits.items():
-            saved.append(lessons.add({"kind": "assumption", "country": a["country"], "building_type": a["building_type"],
-                                      "path": path, "value": val, "reason": reason}))
+        try:
+            for path, val in edits.items():
+                saved.append(lessons.add({"kind": "assumption", "country": a["country"], "building_type": a["building_type"],
+                                          "path": path, "value": val, "reason": reason}))
+        except ARIAError as e:
+            reply = f"I did not save that lesson: {e}. Please check the value and try again."
+            s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+            return self._out(s, reply, ctx.cards, "rule: lessons")
         s.house_overrides.update(edits)
         what = ", ".join(f"{x['path']} = {x['value']}" for x in saved)
         btype = "bungalows" if a["building_type"] == "bungalow" else "2-storey houses"

@@ -153,6 +153,8 @@ class Builder:
         """Edited value > lesson > given/typical default. Records an editable entry."""
         src = "given" if given else "typical"
         val = default
+        if unit in ("m", "ft"):
+            check = self._limited(path, unit, check)
         if path in self.over and self.over[path] not in (None, ""):
             val, src = self.over[path], "edited"
         elif path in self.lessons and self.lessons[path].get("enabled", True):
@@ -171,6 +173,43 @@ class Builder:
                              "group": group, "note": note, "typical": src == "typical",
                              "tag": LABEL if src == "typical" else ""})
         return val
+
+    def _limit_key(self, path):
+        head, _, tail = path.partition(".")
+        if path in ("length", "width", "height", "slab_on_grade_t"):
+            return path
+        if tail == "overhang":
+            return "overhang"
+        if head in ("footing", "strip_footing"):
+            return "wall_length" if tail == "length" else "footing"
+        if head == "column":
+            return "column_height" if tail == "height" else "column"
+        if head in ("tie_beam", "roof_beam", "floor_beam"):
+            return "wall_length" if tail == "total_length" else "beam"
+        if head in ("tb_room", "bedroom"):
+            return "tile_height" if tail == "tile_height" else "room"
+        if head == "interior_wall" or head == "exterior_wall":
+            return "wall_length"
+        if head == "openings":
+            return "door"
+        return None
+
+    def _limited(self, path, unit, check):
+        key = self._limit_key(path)
+        lim = (pbm.common().get("limits") or {}).get(key) if key else None
+        if lim is None:
+            return check
+        lim_native = float(lim) if unit == "m" else float(lim) * 3.280839895
+
+        def run(v):
+            out = check(v) if check is not None else v
+            vals = out if isinstance(out, (list, tuple)) else [out]
+            for x in vals:
+                if isinstance(x, (int, float)) and not isinstance(x, bool) and x > lim_native:
+                    raise ARIAError(f"{path} = {fmt(x)} {unit} is more than the typical limit "
+                                    f"({fmt(round(lim_native, 3))} {unit}); check for a typing mistake")
+            return out
+        return run
 
     def fact(self, key):
         v = self.facts.get(key)
@@ -223,7 +262,7 @@ class Builder:
 
         bt = self.fact("building_type")
         st_default = 2 if bt in ("two_storey", "two-storey", "2-storey") else dfl.get("storeys", 1)
-        storeys = self.pick("storeys", int(_num(self.fact("storeys") or st_default, "storeys", integer=True)),
+        storeys = self.pick("storeys", int(_num(st_default if self.fact("storeys") is None else self.fact("storeys"), "storeys", integer=True)),
                             "Storeys", "", group="Size", given=self.fact("storeys") is not None or bt is not None,
                             check=lambda v: _num(v, "storeys", integer=True))
         if storeys not in (1, 2):

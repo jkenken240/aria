@@ -247,3 +247,48 @@ def test_llm_fact_validation_rules():
     assert "length" not in v or v["length"] == "12 m"
     assert "finish" not in v and "storeys" not in v
     assert house_flow.validate_llm_facts("junk", "x") == {}
+
+
+# ---- round-2 MUST FIX: storeys, negative size, bad lesson, flow routing ----
+@pytest.mark.parametrize("msg", ["Estimate a 3-storey house 8x8 m PH", "estimate a four storey house 8x8 m PH",
+                                 "Estimate a 5 story house, 8x8 m, PH"])
+def test_three_or_more_storeys_is_a_later_level(make_agent, msg):
+    (a,) = run(make_agent(), msg)
+    assert "levels 1 and 2" in a["reply"] and not a["cards"]
+
+
+def test_negative_size_is_refused(make_agent):
+    (a,) = run(make_agent(), "Estimate a -7x7 m bungalow, PH")
+    assert "cannot be negative" in a["reply"] and not a["cards"]
+
+
+def test_zero_value_lesson_answers_in_plain_words(make_agent):
+    a, b = run(make_agent(), "Estimate a 7x7 m bungalow, PH", "remember: footing 0 m because we always do")
+    assert "did not save" in b["reply"] and "Traceback" not in b["reply"]
+
+
+def test_country_alone_is_not_an_edit(make_agent):
+    a, b = run(make_agent(), "Estimate a 7x7 m bungalow, PH", "PH")
+    assert not b["cards"] or b["reply"] != "Updated."
+
+
+def test_new_house_request_starts_fresh(make_agent):
+    a, b = run(make_agent(), "Estimate a 7x7 m bungalow, premium, PH", "Estimate a 9 x 9 m bungalow, standard, AU")
+    r = b["cards"][0]["result"]["assumptions"]
+    assert r["country"] == "AU" and r["finish"] == "standard" and r["length"] == 9
+
+
+def test_code_question_while_assumptions_wait(make_agent):
+    seen = []
+
+    def script(system, history, tools):
+        seen.append(1)
+        return Reply(text="ok")
+    a, b = run(make_agent(script), "Estimate a 7x7 m bungalow, PH", "What is the minimum ceiling height in PH?")
+    assert not any(x["type"] == "house_assumptions" for x in b["cards"])
+
+
+def test_edit_after_pricing_reopens_assumptions(make_agent):
+    a, b, c = run(make_agent(), "Estimate a 7x7 m bungalow, premium, PH", "use these assumptions", "set the footing to 1.5 m")
+    assert c["cards"][0]["type"] == "house_assumptions"
+    assert c["cards"][0]["result"]["assumptions"]["footing"]["l"] == 1.5

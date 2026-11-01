@@ -114,3 +114,22 @@ levels:
   - {level: 4, name: "Small commercial building", template: null}
   - {level: 5, name: "Subdivision road and drainage package", template: null}
   - {level: 6, name: "Mid-rise building", template: null}
+
+# Plausibility limits (metric, TYPICAL). A value above its limit is refused as a probable typing error
+# (for example a footing of 40 m instead of 4.0 m). Keys match the end of an assumption path. Imperial
+# values are converted before the check.
+limits:
+  length: 100
+  width: 100
+  height: 15
+  overhang: 3
+  footing: 6
+  column: 2
+  column_height: 30
+  beam: 2
+  slab_on_grade_t: 1
+  room: 20
+  total_length: 2000
+  wall_length: 2000
+  door: 6
+  tile_height: 5

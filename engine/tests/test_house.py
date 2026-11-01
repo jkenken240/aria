@@ -552,7 +552,7 @@ def test_planted_10x_lintels_caught(tmp_env):
 def test_planted_10x_tile_area_caught(tmp_env):
     r = est(overrides={"tb_room.l": 2.0, "tb_room.w": 2.0, "toilets": 1}, run_code_checks=False)
     assert "tile_per_toilet" not in _warn_ids(r)
-    bad = est({"toilets": 1, "height": "6 m"}, overrides={"tb_room.l": 6.5, "tb_room.w": 6.5, "tb_room.tile_height": 6.0})
+    bad = est({"toilets": 1, "height": "5 m"}, overrides={"tb_room.l": 6.5, "tb_room.w": 6.5, "tb_room.tile_height": 4.9})
     assert "tile_per_toilet" in _warn_ids(bad)
 
 
@@ -597,3 +597,29 @@ def test_ph_materials_have_waste(tmp_env):
     m = {x["name"]: x for x in est()["materials"]}
     chb = m["CHB 150 mm"]
     assert chb["value"] == 947 and "5% waste" in chb["formula"]   # 901 x 1.05 = 946.05 -> 947
+
+
+# ---- plausibility limits (typing mistakes) ----
+import pytest as _pt
+
+
+@_pt.mark.parametrize("facts,over", [
+    ({}, {"footing.l": 40.0}),
+    ({"height": "30 m"}, {}),
+    ({}, {"roof.overhang": 10.0}),
+    ({"length": "200 m", "width": "200 m"}, {}),
+    ({}, {"column.b": 30.0}),
+])
+def test_typo_values_refused(tmp_env, facts, over):
+    with _pt.raises(ARIAError, match="typical limit"):
+        est(facts, overrides=over)
+
+
+def test_typo_limit_in_feet(tmp_env):
+    with _pt.raises(ARIAError, match="typical limit"):
+        est({"country": "US", "length": "24 ft", "width": "24 ft", "height": "90 ft"})
+
+
+def test_zero_storeys_refused(tmp_env):
+    with _pt.raises(ARIAError):
+        est({"storeys": 0})
