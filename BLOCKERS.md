@@ -44,15 +44,9 @@ Ollama has also downloaded an update installer (1.6 GB) to `C:\Users\kheng\AppDa
 not a model and was left alone, because Ollama uses it to update itself. **What to do:** to get that 1.6 GB back,
 restart Ollama so it installs the update. Empty the Recycle Bin or run Windows "Disk Clean-up" for more space.
 
-## B4. Install test of ARIA 1.1.0 could not run
+## B4. Install test of ARIA 1.1.0 (solved, with one note)
 
-An older ARIA 1.0.4 is installed for all users in `E:\Apps\ARIA`. Because of it, the new installer asks for
-administrator rights, and a silent install stops with exit code 1223. That install is yours, so it was not touched.
-The packaged app (`app\dist\win-unpacked`) passed the same test instead.
-**What to do:** uninstall ARIA 1.0.4 (Windows Settings > Apps), then run
-`scripts\install_test.ps1 -Runs 1 -Setup E:\ARIApp\dist\ARIA-Setup-1.1.0.exe`, or just install 1.1.0 over it.
-
-## B5. Small items not done (SHOULD FIX, low value)
-
-Price per door in the doors line; per-country words in the Level-2 check; area-only input ("40 m2 house") asks for
-length and width instead of guessing a footprint.
+An older ARIA 1.0.4 is installed for all users in `E:\Apps\ARIA`. The real installer shares its app ID, so a silent
+install asks for administrator rights (exit code 1223). That install is yours, so it was not touched.
+The installer was tested with a test copy that has a different app ID: 3 of 3 runs passed (see TEST_REPORT.md).
+**What to do:** to use 1.1.0, run `ARIA-Setup-1.1.0.exe` and allow the administrator question, or uninstall the old ARIA first.

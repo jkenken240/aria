@@ -36,10 +36,9 @@ Levels 3–6 (duplex, small commercial, subdivision road and drainage, mid-rise)
   docs; citation safety work; engine start-up with retry. 407 Python tests, 17/17 Playwright at v1.0.4.
 
 ## Next (resume here)
-Stage 1 Final is built and tested (1 Nov 2026): round-2 and round-3 reviewer items fixed, 624 Python tests, 22 app
-tests, packaged-app test with first-run import (PH 3 documents), installer `app/dist/ARIA-Setup-1.1.0.exe` built.
-Left: (1) Ken uninstalls the old all-users ARIA 1.0.4 (E:\Apps\ARIA) and the install test is run (BLOCKERS B4);
-(2) a live Claude check when a key exists (B2). Release v1.1.0 on GitHub is done as the last step of this session.
+Stage 1 Final is complete (1 Nov 2026), including the B5 items (area-only input, price per door, per-country
+Level-2 words). 630 Python tests, 22 app tests, installer test (test app ID, 3 / 3). Release v1.1.0 is published.
+Only open item: a live Claude check when a key exists (BLOCKERS B2). Next stage: Stage 2 (voice) when Ken says so.
 
 ## Known issues
 - No Claude API key (Ken uses Ollama only). The Claude path is tested with a fake model only.

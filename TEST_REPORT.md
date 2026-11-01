@@ -4,13 +4,14 @@
 
 | Test group | Result |
 |---|---|
-| Python tests (engine + brain) | **624 pass, 0 fail** |
+| Python tests (engine + brain) | **630 pass, 0 fail** |
+| New in this round: area-only input, price per door, per-country Level-2 words | **tests added, all pass** |
 | Golden house tests GH-01 (PH, given) and GH-02 to GH-12 (all six countries, 1- and 2-storey, hand-checked) | **all pass exactly** |
 | Experience tests, mocked brain, all six countries, level 1 and level 2 | **all pass** |
 | Planted mistakes (10x quantity, missing scope item, typing mistakes like a 40 m footing) | **caught** |
 | Lessons end to end (saved, applied next time, bad lessons refused) | **pass** |
 | Desktop end-to-end tests (Playwright, real app + real engine) | **22 pass, 0 fail, 2 skipped** (the 2 skipped need a setting: installed app, portfolio screenshots) |
-| Packaged app test (`win-unpacked` build of 1.1.0): start, first-run "Import library", calculation | **pass** (engine ready in 1 s, PH documents after import: 3, 3.780 m³) |
+| Installer test, `ARIA-Setup-1.1.0.exe` (test build, see note): install, first start, first-run "Import library" (PH documents: 3), calculation 3.780 m³, uninstall | **2 / 2 runs pass, then 1 / 1 on the final build** (engine ready in 2 s; files left 0; uninstall entries left 0) |
 | Live check with Ollama (llama3.1 8B and qwen3.5 4B), 12 experience scenarios | **12 / 12 pass for both** (`docs/live_experience_check.json`) |
 | Live Claude API test | **not run** — no API key (see BLOCKERS.md) |
 
@@ -18,12 +19,12 @@ What was tested in the app: house form, edit one assumption, "Use these assumpti
 chat flow, switch country and units, library count per country, lessons list, first-run import.
 Screenshots: `docs/screenshots/e2e/` (16–20) and `docs/screenshots/13–16`.
 
-**Installer test — limit.** `ARIA-Setup-1.1.0.exe` was built. A silent install on this PC does not work, because
-an older all-users ARIA 1.0.4 is installed in `E:\Apps\ARIA`; the new installer asks for administrator rights
-(exit code 1223) and an old 1.0.4 installer hangs the same way. That install is yours and was not touched. So the
-install and uninstall steps were NOT run for 1.1.0. The same app and engine were tested from the packaged
-`win-unpacked` folder instead. To finish this test: uninstall the old ARIA (Settings > Apps), then run
-`scripts\install_test.ps1 -Runs 1 -Setup E:\ARIApp\dist\ARIA-Setup-1.1.0.exe`.
+**Installer test — note.** An older all-users ARIA 1.0.4 is installed in `E:\Apps\ARIA` (yours, not touched). The
+real installer shares its app ID, so it asks for administrator rights and a silent install stops (exit 1223). To
+test the installer anyway, a test copy was built with a different app ID (`com.aria.installtest`); everything else
+(program files, engine, installer steps, uninstaller) is the same as the release file. It was installed to
+`E:\ARIA\install-test`, started, imported the library, calculated and was uninstalled. The release file itself
+(`ARIA-Setup-1.1.0.exe`) was built from the same code but, on this PC, installs over your old ARIA only with administrator rights.
 
 
 Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.14, Node 26, Electron 37).

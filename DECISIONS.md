@@ -175,3 +175,12 @@ Format: what — why — alternatives.
     "remember: add item <code>, <description>, <price> per <unit> because ...", "remember: remove item <code> because
     ..."). Bare "it" and "us" are not read as countries (only capital "IT" / "US" alone).
     Not done (SHOULD FIX, low value): price per door in the doors line, per-country words in the Level-2 check.
+47. **Area-only input** ("40 m2 house"): ARIA assumes the footprint from `footprint_length_to_width` in common.yaml
+    (1.0 = square), reads the area as the area of one floor, shows the assumption, and continues without asking
+    (6.325 x 6.325 m for 40 m2; the small rounding difference is accepted). Areas above the 100 x 100 m limit are
+    refused. Given length and width always win. Alternative: ask for length and width (rejected by Ken).
+48. **Installer test with a test app ID.** The old all-users ARIA 1.0.4 in `E:\Apps\ARIA` blocks a silent install of the
+    release file (same app ID, needs administrator rights). The test build uses another app ID and GUID
+    (`electron-builder --config.appId=com.aria.installtest ...`, output in `.tmp/`); everything else is identical.
+    Price per door in the doors line = lot price / reference door count. Level-2 tests now check per-country words
+    (stairs and upper-floor system) and that no other country's words appear.

@@ -18,7 +18,7 @@ What is new:
   drainage, mid-rise) come later.
 - **Library:** the installed app starts empty, so there is a first-run **Import library** step and a document count per country.
 
-Tests: 624 Python tests, 22 app tests, all pass (see TEST_REPORT.md).
+Tests: 630 Python tests, 22 app tests and the installer test all pass (see TEST_REPORT.md).
 
 **Model choice.** This PC has an RTX 2060 (6 GB) and 16 GB RAM. llama3.1 8B stays the local model: in the live
 check it made up fewer values than qwen3.5 4B and was faster. A model of about 14B would not fit in 6 GB of video
@@ -27,7 +27,8 @@ memory. The AI only reads the request and writes a short note; every number come
 **What you must know:**
 - All prices, rates and ranges are SAMPLE / TYPICAL values made for this project, not market rates.
 - Member sizes are typical, not designed. A licensed engineer must check everything.
-- The installer for 1.1.0 is built, but the install test could not run here (old ARIA in `E:\Apps\ARIA`). See TEST_REPORT.md.
+- Your old ARIA 1.0.4 (all users, `E:\Apps\ARIA`) needs administrator rights to be replaced. The installer was tested with a test copy that has another app ID (see TEST_REPORT.md).
+- If you give only an area ("40 m2 house"), ARIA assumes a square footprint, says so, and you can change the length and width.
 - No Claude API key yet, so the Claude path is tested with a fake AI only.
 
 
