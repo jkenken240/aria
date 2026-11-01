@@ -16,3 +16,7 @@ Use 3–4 of these. They are honest: Ken designed and directed the project; the 
   "Not in my library" — no invented clauses.
 - Delivered Excel reports (Summary, Inputs, Calculations with formulas, Estimate with live formulas,
   Disclaimer), DXF reading (lengths, lot areas), project saving, and a Windows installer.
+- Version 1.1.0: specified an **experience layer** so ARIA estimates a whole house like a site engineer: an editable
+  playbook (data, not AI) for six countries, assumptions shown before pricing, materials + labor + schedule, benchmark
+  ratio checks, a lessons log that learns from corrections, and gated experience levels (1-storey and 2-storey
+  houses proven in all six countries by hand-checked golden tests).

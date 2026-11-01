@@ -39,11 +39,31 @@ United States (US), United Arab Emirates (AE) and Italy (IT).
 - **Unit price editor** per country. All sample prices are fictional: **SAMPLE — not market rates**.
 - **Two AI brains.** Claude (online) is the main brain. If there is no API key or no internet, ARIA uses
   Ollama (offline, on your PC). The active brain is always shown at the top. Without any brain, the forms still work.
+- **Whole-house estimate (new in 1.1.0).** Give a few facts ("Estimate a 7x7 m bungalow, 3 m height, premium,
+  fully furnished, PH") or use the **House estimate** page. ARIA fills in the typical values for that country,
+  shows them (labeled "TYPICAL — confirm with your engineer") and waits. After you click **Use these assumptions**
+  she prices the house: full scope from permits to turnover, materials and labor, crew-days and a rough schedule,
+  markups and tax, furniture, permits and professional fees, benchmark checks, code checks (PASS / FAIL / NOT
+  CHECKED, only from the library) and a 10-sheet Excel BOQ with live formulas.
+  - **Six ways of building:** RC frame + CHB (PH), RC + block (AE), RC + clay block (IT), wood frame (US, CA),
+    framed brick veneer on a raft slab (AU). You can switch the system.
+  - **1-storey and 2-storey houses** (levels 1 and 2 of 6). A level that is not proven yet is allowed, with a warning
+    in the app and on the Excel Summary. The app shows "Experience level: 2 of 6".
+  - **Typing mistakes are stopped** (for example a 40 m footing). Edits in chat work too: "make it 3 bedrooms".
+  - **Lessons.** Correct ARIA once ("remember: footing 1.5 m because the soil is soft") and she uses it next time
+    for the same country and house type. Lessons can be switched off in Settings.
+  - **Benchmarks.** You can import your own past BOQ data (names are removed) to tune the ratio checks.
+  - **First run:** the installed app has an empty library. Click **Import library** to load the documents from
+    `E:\ARIA\knowledge`. Settings shows the document count per country.
 - Light and dark mode.
 
 | Calculator forms | Project estimate | Code question |
 |---|---|---|
 | ![](docs/screenshots/05-calculator-form.png) | ![](docs/screenshots/08-project-estimate.png) | ![](docs/screenshots/03-chat-code-citation.png) |
+
+| House assumptions | House estimate | House estimate in chat |
+|---|---|---|
+| ![](docs/screenshots/13-house-assumptions.png) | ![](docs/screenshots/14-house-estimate.png) | ![](docs/screenshots/15-chat-house-estimate.png) |
 
 More screenshots are in [docs/screenshots](docs/screenshots).
 

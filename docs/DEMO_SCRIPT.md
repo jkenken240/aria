@@ -47,3 +47,15 @@ Record the screen at 1920×1080. Before you start: open ARIA, make sure the brai
 
 ---
 Tips: speak slowly; keep the mouse still while you talk; cut pauses while ARIA is thinking.
+
+---
+
+**Extra scene for version 1.1.0 · Whole-house estimate (about 1 minute)**
+- *Type:* `Estimate a 7x7 m bungalow, 3 m height, premium, fully furnished, PH.` → Enter.
+- *Show:* the assumptions card (all values marked TYPICAL). *Say:* "ARIA does not ask for what I already gave. She
+  fills in what a senior engineer would assume and lets me change it before any price is shown."
+- *Type:* `make it 3 bedrooms and set the footing to 1.5 m`, then `use these assumptions`.
+- *Show:* the scope from permits to turnover, materials + labor, schedule, fees, benchmark and code checks.
+  *Say:* "Code checks come only from the library. If a rule is not there, she says so."
+- *Click:* **Export Excel** → open the BOQ and show the Summary and BOQ sheets with live formulas.
+- *Show:* the badge "Experience level: 2 of 6".
