@@ -125,7 +125,12 @@ def detect_country(text: str) -> str | None:
 
 def only_country(text: str) -> str | None:
     m = ONLY_COUNTRY.match(text)
-    return ONLY_MAP[m.group(1).lower()] if m else None
+    if not m:
+        return None
+    word = m.group(1)
+    if word.lower() in ("it", "us") and (word != word.upper() or text.strip().strip(".!").lower() != word.lower()):
+        return None  # "it" and "us" are common words: only the capitals "IT" / "US" alone count as a country
+    return ONLY_MAP[word.lower()]
 
 
 # ------------------------------------------------------------------ numbers

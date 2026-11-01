@@ -292,3 +292,29 @@ def test_edit_after_pricing_reopens_assumptions(make_agent):
     a, b, c = run(make_agent(), "Estimate a 7x7 m bungalow, premium, PH", "use these assumptions", "set the footing to 1.5 m")
     assert c["cards"][0]["type"] == "house_assumptions"
     assert c["cards"][0]["result"]["assumptions"]["footing"]["l"] == 1.5
+
+
+# ---- round-2 SHOULD FIX: price / add / remove lessons in chat, strict bare country ----
+def test_price_lesson_in_chat(make_agent):
+    code = json.loads((Path(__file__).resolve().parents[2] / "test_cases" / "golden_house.json").read_text(encoding="utf-8"))
+    a, b = run(make_agent(), "Estimate a 7x7 m bungalow, premium, PH", "remember: price of zzz_not_an_item is 100 because test")
+    assert "did not save" in b["reply"]
+
+
+def test_remove_and_add_item_lessons_in_chat(make_agent):
+    ag = make_agent()
+    a, b = run(ag, "Estimate a 7x7 m bungalow, premium, PH", "remember: add item water_heater, Water heater, 4500 per each because the owner wants hot water in the bath")
+    assert "Saved lesson for PH" in b["reply"] and "Water heater" in b["reply"]
+    (c,) = run(make_agent(), "Estimate a 9 x 9 m bungalow, premium, PH", "use these assumptions")[1:]
+    assert "Water heater" in json.dumps(c["cards"][0]["result"]["scope"])
+
+
+def test_lesson_needs_reason_for_items(make_agent):
+    a, b = run(make_agent(), "Estimate a 7x7 m bungalow, PH", "remember: remove item shower_glass")
+    assert "add the reason" in b["reply"]
+
+
+def test_bare_it_and_us_are_not_countries():
+    assert guard.only_country("it") is None and guard.only_country("us") is None
+    assert guard.only_country("IT") == "IT" and guard.only_country("US") == "US"
+    assert guard.only_country("PH") == "PH"

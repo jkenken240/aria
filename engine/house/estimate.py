@@ -308,7 +308,7 @@ def house_estimate(inp: dict, *, prices: dict | None = None, use_lessons: bool =
                    "furniture": float(ff["furniture"]), "fees_total": float(ff["fees_total"]),
                    "project_total": float(ff["project_total"]), "currency": pb["currency"]})
     phase_names = {p["id"]: p["name"] for p in common["phases"]}
-    scope_list = _scope(boq, ff, a, tot, phase_names, template)
+    scope_list = _scope(boq, ff, a, tot, phase_names, template, pb["currency"])
     res = {
         "tool": "house_estimate",
         "title": f"House estimate — {pb['name']} — {template['name']}, {pb['tiers'][tier]['label']} finish",
@@ -374,15 +374,15 @@ def _pub(lab):
     return None if not lab else {k: v for k, v in lab.items() if not k.startswith("_")}
 
 
-def _scope(boq, ff, a, tot, names, template) -> list[dict]:
+def _scope(boq, ff, a, tot, names, template, cur="") -> list[dict]:
     """Full scope from permits to turnover, in the order of work."""
     rows = {p: [] for p in names}
-    rows["permits"] += [f"{f['label']}: {fmt(f['amount'], 2)}" for f in ff["fees"]]
+    rows["permits"] += [f"{f['label']}: {cur} {fmt(f['amount'], 2)}".replace(":  ", ": ") for f in ff["fees"]]
     rows["mobilization"].append(f"In General requirements ({fmt(a['markups']['general_requirements_pct'])}% = "
-                                f"{fmt(float(tot['general_requirements']), 2)})")
+                                f"{cur} {fmt(float(tot['general_requirements']), 2)})")
     for ln in boq["lines"]:
         rows[ln["phase"]].append(ln["desc"])
-    rows["furnishing"].append(f"Furniture: {fmt(float(ff['furniture']), 2)} ({a.get('furnished', 'none')})")
+    rows["furnishing"].append(f"Furniture: {cur} {fmt(float(ff['furniture']), 2)} ({a.get('furnished', 'none')})")
     rows["turnover"].append("Clean-up, punch list and turnover (in General requirements)")
     return [{"phase": p, "name": names[p], "items": rows[p]} for p in names if rows[p]]
 

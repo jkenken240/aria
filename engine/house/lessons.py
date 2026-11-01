@@ -98,8 +98,10 @@ def validate(ls: dict) -> dict:
         it.setdefault("trade", "architectural")
         if it["trade"] not in ("structure", "architectural", "mepf"):
             raise ARIAError("trade must be structure, architectural or mepf")
-        to_decimal(it["unit_price"], "unit_price")
-        to_decimal(it["qty"], "qty")
+        from ..calcs.units import norm_unit
+        norm_unit(str(it["unit"]))  # refuses an unknown unit now, not at pricing time
+        if to_decimal(it["unit_price"], "unit_price") < 0 or to_decimal(it["qty"], "qty") < 0:
+            raise ARIAError("price and quantity must not be negative")
         ls["item"] = it
     elif kind == "remove_item" and not ls.get("code"):
         raise ARIAError("a remove_item lesson needs the item code")

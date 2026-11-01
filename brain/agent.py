@@ -197,6 +197,9 @@ class Agent:
         import re as _re
         units = (s.house_pending or {}).get("assumptions", {}).get("units") or s.units
         if s.house_pending or s.house_last:
+            il = house_flow.parse_item_lesson(text)
+            if il:
+                return self._save_item_lesson(s, ctx, text, *il)
             les = house_flow.parse_lesson(text, units)
             if les:
                 return self._save_lesson(s, ctx, text, *les)
@@ -284,6 +287,24 @@ class Agent:
                 return self._out(s, reply, ctx.cards, "rule: house estimator", asks_country="country" in need)
             return self._show_assumptions(s, ctx, text, lnote)
         return None
+
+    def _save_item_lesson(self, s: Session, ctx: Context, text: str, fields: dict, reason: str) -> dict:
+        from engine.house import lessons
+        a = (s.house_pending or s.house_last)["assumptions"]
+        if not reason:
+            reply = ("Please add the reason, so the lesson is useful next time. For example: "
+                     "\"remember: remove item shower_glass because the owner supplies it\".")
+        else:
+            try:
+                ls = lessons.add({**fields, "country": a["country"], "building_type": a["building_type"],
+                                  "reason": reason})
+                reply = (f"Saved lesson for {a['country']}: "
+                         f"{lessons.describe(ls).replace('Applied lesson: ', '')}. I will use it next time.")
+                return self._show_assumptions(s, ctx, text, reply)
+            except ARIAError as e:
+                reply = f"I did not save that lesson: {e}. Please check the item code and the value and try again."
+        s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+        return self._out(s, reply, ctx.cards, "rule: lessons")
 
     def _save_lesson(self, s: Session, ctx: Context, text: str, edits: dict, reason: str) -> dict:
         from engine.house import lessons

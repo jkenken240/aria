@@ -623,3 +623,13 @@ def test_typo_limit_in_feet(tmp_env):
 def test_zero_storeys_refused(tmp_env):
     with _pt.raises(ARIAError):
         est({"storeys": 0})
+
+
+def test_level_not_proven_warning(tmp_env, monkeypatch):
+    """Ken's rule: an unproven level is allowed, with a visible warning (also on the Excel Summary)."""
+    monkeypatch.setattr(pbm, "experience", lambda: {"countries": {"PH": {"level": 1}}})
+    r = est({"storeys": 2, "finish": "standard"})
+    w = r["experience"]["warning"]
+    assert "not yet proven" in w and "PH" in w
+    ok = est({"storeys": 1})
+    assert ok["experience"]["warning"] == ""

@@ -294,6 +294,36 @@ def parse_edits(text: str, units: str) -> dict:
 REMEMBER = re.compile(r"^\s*(remember|lesson|correction|note for next time)\b[:,]?\s*(.*)$", re.I | re.S)
 
 
+_RSN = re.compile(r"\b(?:because|since|reason:?)\b\s*(.+)$", re.I | re.S)
+
+
+def parse_item_lesson(text: str) -> tuple[dict, str] | None:
+    """Lessons about prices and scope items, in chat:
+       "remember: price of chb150 is 1400 because ..."
+       "remember: add item water_heater, Water heater, 4500 per unit because ..."
+       "remember: remove item shower_glass because ..."
+    Returns (lesson fields, reason) or None. The engine checks the codes and values when it saves."""
+    m = REMEMBER.match(text)
+    if not m:
+        return None
+    body = m.group(2).strip()
+    r = _RSN.search(body)
+    reason = r.group(1).strip().rstrip(".") if r else ""
+    if r:
+        body = body[: r.start()].strip().rstrip(",;")
+    p = re.match(r"^price(?: of)?[ ]+([A-Za-z0-9_]+)[ ]*(?:is|to|=|:)?[ ]*(?:[A-Z]{3}[ ]*)?(-?[0-9][0-9,]*(?:[.][0-9]+)?)$", body, re.I)
+    if p:
+        return {"kind": "price", "code": p.group(1), "unit_price": p.group(2).replace(",", "")}, reason
+    d = re.match(r"^remove(?: item)?[ ]+([A-Za-z0-9_]+)$", body, re.I)
+    if d:
+        return {"kind": "remove_item", "code": d.group(1)}, reason
+    a = re.match(r"^add(?: item)?[ ]*:?[ ]*([A-Za-z0-9_]+)[ ]*,[ ]*([^,]+),[ ]*(?:[A-Z]{3}[ ]*)?(-?[0-9][0-9,]*(?:[.][0-9]+)?)[ ]*(?:per|/)[ ]*([A-Za-z0-9_]+)$", body, re.I)
+    if a:
+        return {"kind": "add_item", "item": {"code": a.group(1), "desc": a.group(2).strip(), "unit": a.group(4),
+                                             "unit_price": a.group(3).replace(",", ""), "qty": 1}}, reason
+    return None
+
+
 def parse_lesson(text: str, units: str) -> tuple[dict, str] | None:
     """'remember: footing 1.5 m because the soil is soft' -> (edits, reason)."""
     m = REMEMBER.match(text)
@@ -410,7 +440,7 @@ def estimate_text(r: dict, brain_note: str = "") -> str:
     if cpa:
         out.append(f"- About {_m(cpa[0]['money'], cur)} per {au} of floor ({fmt(fa)} {au}).")
     sc = r["schedule"]
-    trades = ", ".join(f"{t.replace('_', ' ')} {fmt(d)}" for t, d in sorted(sc["trade_days"].items(), key=lambda x: -x[1])[:5])
+    trades = ", ".join(f"{t.replace('_', ' ')} {fmt(d)}" for t, d in sorted(sc["trade_days_1dp"].items(), key=lambda x: -x[1])[:5])
     out += ["", f"Workers and time: about {sc['working_days']} working days (≈ {sc['calendar_days']} calendar days, "
                 f"{sc['weeks']} weeks) after permits ({sc['permits_calendar_days'][0]}–{sc['permits_calendar_days'][1]} days). "
                 f"Main trades (person-days): {trades}."]
@@ -463,6 +493,6 @@ def engineer_note(llm, r: dict) -> str:
     return "Engineer's note (AI, no numbers): " + txt
 
 
-__all__ = ["has_negative_size", "storey_count", "is_project_request", "is_confirm", "is_later_level", "extract", "llm_extract", "validate_llm_facts",
+__all__ = ["parse_item_lesson", "has_negative_size", "storey_count", "is_project_request", "is_confirm", "is_later_level", "extract", "llm_extract", "validate_llm_facts",
            "merge", "missing", "ask_text", "assumptions_text", "estimate_text", "engine_facts", "FACT_SCHEMA",
            "parse_edits", "parse_lesson", "engineer_note"]

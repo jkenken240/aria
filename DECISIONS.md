@@ -160,3 +160,18 @@ Format: what — why — alternatives.
     passed 12/12 experience scenarios.
 43. **Member sizes grow with storeys** (footings +0.2 m, columns +0.05 m per added storey, TYPICAL), and wall tiles
     deduct only the tiled part of the door when the tiles stop below the door head.
+
+44. **Round-2 review fixes (1 Nov 2026).** "N-storey" is read for any N (digits or words); N >= 3 gets the later-level
+    answer; storeys 0 is refused. A size with a minus sign is refused, never read as positive. A bad lesson
+    (zero value, unknown unit, unknown item code) is answered in plain words. TYPICAL plausibility limits
+    (`limits` in common.yaml, metric, converted for imperial) stop typing mistakes such as a 40 m footing, a 30 m
+    height, a 10 m overhang or a 200 x 200 m floor; they apply to given, edited and lesson values.
+    While assumptions wait, code questions and calculations use their normal path, a country alone is not an edit,
+    and a new house request with a size starts fresh; an edit after pricing reopens the assumptions.
+    Alternative for the limits: warnings only (rejected: a typo would still be priced).
+45. **Bedrooms default = floor area / per-bedroom area, rounded to the nearest whole number** (minimum 1), so a house
+    size always gives a sensible room count; the value is shown as TYPICAL and can be edited.
+46. **Lessons in chat** now cover price, add-item and remove-item ("remember: price of <code> is <price> because ...",
+    "remember: add item <code>, <description>, <price> per <unit> because ...", "remember: remove item <code> because
+    ..."). Bare "it" and "us" are not read as countries (only capital "IT" / "US" alone).
+    Not done (SHOULD FIX, low value): price per door in the doors line, per-country words in the Level-2 check.

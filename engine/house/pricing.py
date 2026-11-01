@@ -305,6 +305,7 @@ def schedule(lines: list[dict], pb: dict, phases: list[dict]) -> dict:
     return {"phases": rows, "working_days": total_days, "working_days_per_week": wpw, "calendar_days": cal,
             "weeks": weeks, "permits_calendar_days": [pmin, pmax],
             "trade_days": {t: r3(v) for t, v in sorted(by_trade.items())},
+            "trade_days_1dp": {t: round(float(r3(v)), 1) for t, v in sorted(by_trade.items())},
             "note": (f"Phases run one after another (a simple, safe plan). Calendar days = working days × 7 / {wpw}, "
                      f"rounded up. Permits and plans take about {pmin}–{pmax} calendar days before site work starts "
                      "(not included).")}
