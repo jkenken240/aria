@@ -174,6 +174,12 @@ class Builder:
                              "tag": LABEL if src == "typical" else ""})
         return val
 
+    @staticmethod
+    def _max(v, limit, name, what):
+        if v > limit:
+            raise ARIAError(f"{fmt(v)} {name} is not realistic for one house (limit {limit}); check {what}")
+        return v
+
     def _limit_key(self, path):
         head, _, tail = path.partition(".")
         if path in ("length", "width", "height", "slab_on_grade_t"):
@@ -296,7 +302,8 @@ class Builder:
             b0, bg = max(1, int((D(fa_native) / D(dfl["bedrooms_per_floor_area"])).quantize(Decimal(1), rounding=ROUND_HALF_UP))), False
             self.defaults_used.append(f"Bedrooms not given: assumed {b0} for {fmt(r3(floor_area))} {au} of floor.")
         bedrooms = self.pick("bedrooms", b0, "Bedrooms", "", group="Rooms", given=bg,
-                             check=lambda v: _num(v, "bedrooms", integer=True, allow_zero=True))
+                             check=lambda v: self._max(_num(v, "bedrooms", integer=True, allow_zero=True), 12, "bedrooms",
+                                                       "a bedroom count"))
         if self.fact("toilets") is not None:
             t0, tg = _num(f["toilets"], "toilets", integer=True, allow_zero=True), True
         else:

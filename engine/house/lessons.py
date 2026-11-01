@@ -85,8 +85,18 @@ def validate(ls: dict) -> dict:
         if ls["code"] not in {i["code"] for i in pbm.country(ls["country"])["items"]}:
             raise ARIAError(f"'{ls['code']}' is not a work item in the {ls['country']} playbook")
         v = to_decimal(ls.get("unit_price"), "unit_price")
-        if v < 0:
-            raise ARIAError("unit price must not be negative")
+        if v <= 0:
+            raise ARIAError("unit price must be more than zero (to leave an item out, use a remove-item lesson)")
+        from . import pricing
+        top = 0
+        for tier in ("economy", "standard", "premium"):
+            try:
+                top = max(top, to_decimal(pricing.load_prices(ls["country"], tier)[ls["code"]]["unit_price"], "p"))
+            except (ARIAError, KeyError):
+                pass
+        if top and v > top * 10:
+            raise ARIAError(f"unit price {v} is more than 10 times the usual price of '{ls['code']}' ({top}); "
+                            "check for a typing mistake")
         ls["unit_price"] = str(v)
     elif kind == "add_item":
         it = ls.get("item") or {}
@@ -103,8 +113,12 @@ def validate(ls: dict) -> dict:
         if to_decimal(it["unit_price"], "unit_price") < 0 or to_decimal(it["qty"], "qty") < 0:
             raise ARIAError("price and quantity must not be negative")
         ls["item"] = it
-    elif kind == "remove_item" and not ls.get("code"):
-        raise ARIAError("a remove_item lesson needs the item code")
+    elif kind == "remove_item":
+        if not ls.get("code"):
+            raise ARIAError("a remove_item lesson needs the item code")
+        from . import playbook as pbm
+        if ls["code"] not in {i["code"] for i in pbm.country(ls["country"])["items"]}:
+            raise ARIAError(f"'{ls['code']}' is not a work item in the {ls['country']} playbook")
     ls["enabled"] = bool(ls.get("enabled", True))
     return ls
 

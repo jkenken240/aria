@@ -466,7 +466,7 @@ def test_edit_house_price_saved_in_data_folder(tmp_env):
     ({"kind": "playbook", "path": "no.such", "value": 1}, "playbook has no"),
     ({"kind": "playbook", "path": "labor.rates.mason", "value": -5}, "must not be negative"),
     ({"kind": "price", "code": "nothing", "unit_price": 5}, "not a work item"),
-    ({"kind": "price", "code": "paint", "unit_price": -5}, "must not be negative"),
+    ({"kind": "price", "code": "paint", "unit_price": -5}, "more than zero"),
 ])
 def test_bad_lessons_are_refused_when_saved(tmp_env, ls, msg):
     with pytest.raises(ARIAError) as e:

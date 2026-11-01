@@ -318,3 +318,21 @@ def test_bare_it_and_us_are_not_countries():
     assert guard.only_country("it") is None and guard.only_country("us") is None
     assert guard.only_country("IT") == "IT" and guard.only_country("US") == "US"
     assert guard.only_country("PH") == "PH"
+
+
+def test_remove_unknown_code_and_huge_price_refused(make_agent):
+    a, b, c, d = run(make_agent(), "Estimate a 7x7 m bungalow, premium, PH", "remember: remove item ALL because x",
+                     "remember: price of chb150 is 99999999 because x", "remember: price of chb150 is 0 because x")
+    assert "did not save" in b["reply"] and "did not save" in c["reply"] and "did not save" in d["reply"]
+
+
+def test_followups_get_plain_words(make_agent):
+    a, b, c = run(make_agent(), "Estimate a 7x7 m bungalow, premium, PH", "use these assumptions", "add swimming pool")
+    assert "The house is priced" in c["reply"]
+    x, y = run(make_agent(), "Estimate a bungalow 7x7 m", "banana")
+    assert "country" in y["reply"].lower()
+
+
+def test_absurd_bedrooms_named(make_agent):
+    (a,) = run(make_agent(), "Estimate a 7x7 m bungalow, 500 bedrooms, PH")
+    assert "500 bedrooms" in a["reply"]

@@ -259,9 +259,23 @@ class Agent:
                     s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
                     return self._out(s, reply, ctx.cards, "rule: house estimator", asks_country="country" in need)
                 return self._show_assumptions(s, ctx, text)
+            if not (guard.is_code_question(text) or guard.is_calc_request(text)):
+                reply = ("I am waiting for the house facts. " + house_flow.ask_text(
+                    house_flow.missing(s.house_facts) or ["size"], s.house_facts))
+                s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+                return self._out(s, reply, ctx.cards, "rule: house estimator")
         if house_flow.has_negative_size(text) and house_flow.is_project_request(text.replace("-", " ")):
             reply = ("A house size cannot be negative. Please send the length and width as positive numbers, "
                      "for example \"7 x 7 m\".")
+            s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+            return self._out(s, reply, ctx.cards, "rule: house estimator")
+        if s.house_last and not s.house_pending and _re.match(
+                r"^\s*(add|remove|change|set|make|price of|delete|swap|replace)\b", text, _re.I) and not (
+                guard.is_code_question(text) or guard.is_calc_request(text)):
+            reply = ("The house is priced. To change it, say for example \"make it 9 x 11 m\", \"3 bedrooms\" or "
+                     "\"footing 1.5 m\" (I will show the assumptions again), or \"remember: price of <code> is <price> "
+                     "because ...\" / \"remember: add item ...\" / \"remember: remove item <code> because ...\" "
+                     "to keep a correction for next time.")
             s.history += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
             return self._out(s, reply, ctx.cards, "rule: house estimator")
         if house_flow.is_later_level(text):
