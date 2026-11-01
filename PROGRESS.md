@@ -1,6 +1,6 @@
 # ARIA Stage 1 — Progress
 
-> **STAGE 1 IS UNFROZEN for "Stage 1 Final" (target version 1.1.0).** Ken's rule: ARIA cannot move to Stage 2 until
+> **STAGE 1 FINAL (version 1.1.0) IS COMPLETE; Stage 1 is frozen again.** (It was unfrozen for the work below.) Ken's rule: ARIA cannot move to Stage 2 until
 > she estimates and takes off like an experienced engineer. Task: `STAGE1_FINAL_PROMPT.md`.
 
 ## Experience ladder (status)
@@ -26,9 +26,9 @@ Levels 3–6 (duplex, small commercial, subdivision road and drainage, mid-rise)
 2. **Brain / chat (done, waiting for review).** House flow in chat (fixed reader + checked AI extraction), assumptions
    before pricing, edits and lessons in chat, senior-engineer rules (no re-asking, no no-op tool, no raw JSON or
    internal errors), experience tests in all six countries (mocked) and live with llama3.1 and qwen3.5:4b.
-3. **App (in progress).** House estimate page, house chat cards, experience badge, first-run "Import library" step,
+3. **App (done).** House estimate page, house chat cards, experience badge, first-run "Import library" step,
    library counts per country in Settings, lessons and benchmarks in Settings, all user data on E:.
-4. **Tests, installer, docs, release (next).** Playwright (form, edit assumption, confirm, export Excel, check cells),
+4. **Tests, installer, docs, release (done; install test pending, see B4).** Playwright (form, edit assumption, confirm, export Excel, check cells),
    installer test, README / screenshots / DEMO_SCRIPT / CV_LINES, REPORT.md, release v1.1.0.
 
 ## Done before (Stage 1, v1.0.0 – v1.0.4)
@@ -36,24 +36,10 @@ Levels 3–6 (duplex, small commercial, subdivision road and drainage, mid-rise)
   docs; citation safety work; engine start-up with retry. 407 Python tests, 17/17 Playwright at v1.0.4.
 
 ## Next (resume here)
-Session stopped at the usage limit (31 Oct 2026). Milestone 3 (app) is wired and 5/5 new Playwright tests pass
-(app/tests/house.e2e.spec.js). Reviewer round 2 (engine + brain) is done; its MUST FIX items are NOT fixed yet:
-1. Read "N-storey" for any N in chat; N >= 3 -> later-level reply; engine: facts storeys 0 must be refused
-   (assume.py uses `self.fact("storeys") or default` -> use an explicit None check).
-2. Chat size with a minus sign ("-7x7 m") must be refused, not read as 7 x 7 (house_flow.SIZE).
-3. `_save_lesson` in brain/agent.py must catch ARIAError and answer in plain words (zero-value lesson crash).
-4. TYPICAL plausibility limits (common.yaml `limits`, metric, converted for imperial) checked in Builder.pick for
-   given, edited and lesson values (footing 40 m, height 30 m, overhang 10 m, 200 x 200 m floor); 10x typo tests.
-5. While assumptions wait: code questions and calculations go to their normal path; a country alone is not an
-   edit; a new house request with a size starts fresh. Edits after pricing reopen the assumptions.
-6. SHOULD FIX from round 2: price/add/remove lessons in chat, currency on scope money lines, person-days 1 decimal,
-   door count and price per door in the doors line, stricter bare country codes (IT/US), no silent unit for AI height,
-   number words blocked in the AI note, numbers with units flagged in general-knowledge text, stronger Level-2 check
-   (per-country words), a test for the "level not proven" warning, DECISIONS entry for bedroom rounding
-   (bedrooms = floor area / per-bedroom area, rounded to nearest).
-Then: reviewer round 3 (milestones 2+3), full pytest + all Playwright, installer build + install test, README /
-screenshots / DEMO_SCRIPT / CV_LINES, TEST_REPORT.md, REPORT.md (include model choice and the larger-model note:
-this PC has an RTX 2060 6 GB + 16 GB RAM; llama3.1 8B is kept; a ~14B model would not fit in 6 GB VRAM), release v1.1.0.
+Stage 1 Final is built and tested (1 Nov 2026): round-2 and round-3 reviewer items fixed, 624 Python tests, 22 app
+tests, packaged-app test with first-run import (PH 3 documents), installer `app/dist/ARIA-Setup-1.1.0.exe` built.
+Left: (1) Ken uninstalls the old all-users ARIA 1.0.4 (E:\Apps\ARIA) and the install test is run (BLOCKERS B4);
+(2) a live Claude check when a key exists (B2). Release v1.1.0 on GitHub is done as the last step of this session.
 
 ## Known issues
 - No Claude API key (Ken uses Ollama only). The Claude path is tested with a fake model only.

@@ -1,4 +1,35 @@
-# ARIA Stage 1 — Final Report (version 1.0.4, Stage 1 frozen)
+# ARIA — Report (version 1.1.0 first; older report below)
+
+## Version 1.1.0 — Stage 1 Final
+
+**ARIA now estimates a whole house like a site engineer.** You give a few facts, she fills in the typical values,
+shows them, and prices only after you say "Use these assumptions".
+
+What is new:
+- **House estimate** (page and chat) for **1-storey and 2-storey houses** in all six countries, each with its own
+  way of building (RC + CHB in PH, wood frame in US/CA, brick veneer in AU, and so on).
+- **Full scope** from permits to turnover; **materials and labor** separately, crew-days, a rough schedule,
+  markups and tax, furniture, permits and professional fees. Excel BOQ with 10 sheets and live formulas.
+- **Experience layer:** she does not ask for what you already gave, does not show raw JSON, and warns about
+  risks. Benchmark checks warn when a ratio looks wrong. A **lessons log** keeps your corrections and uses them next time.
+- **Code checks** show PASS / FAIL / NOT CHECKED with a citation, only from the library. AU, AE, IT and US have no
+  house rules in the library, so those checks say "Not in my library".
+- **Experience level: 2 of 6** is shown in the app. Levels 3–6 (duplex, small commercial, subdivision road and
+  drainage, mid-rise) come later.
+- **Library:** the installed app starts empty, so there is a first-run **Import library** step and a document count per country.
+
+Tests: 624 Python tests, 22 app tests, all pass (see TEST_REPORT.md).
+
+**Model choice.** This PC has an RTX 2060 (6 GB) and 16 GB RAM. llama3.1 8B stays the local model: in the live
+check it made up fewer values than qwen3.5 4B and was faster. A model of about 14B would not fit in 6 GB of video
+memory. The AI only reads the request and writes a short note; every number comes from the tested engine.
+
+**What you must know:**
+- All prices, rates and ranges are SAMPLE / TYPICAL values made for this project, not market rates.
+- Member sizes are typical, not designed. A licensed engineer must check everything.
+- The installer for 1.1.0 is built, but the install test could not run here (old ARIA in `E:\Apps\ARIA`). See TEST_REPORT.md.
+- No Claude API key yet, so the Claude path is tested with a fake AI only.
+
 
 **Status: Stage 1 is done.** ARIA installs on Windows, chats, runs all 9 calculations from chat and from forms,
 saves projects, makes estimates and exports Excel reports. Every Definition of Done item is met except one part:

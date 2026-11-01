@@ -12,7 +12,8 @@ test('installed app: launches, disclaimer, one calculation', async () => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'aria-inst-'));
   const env = { ...process.env, ARIA_DATA_DIR: path.join(base, 'data'), ARIA_REPORTS_DIR: path.join(base, 'reports'),
     ARIA_KNOWLEDGE_DIR: path.join(base, 'knowledge'), ARIA_ENV_FILE: path.join(base, '.env'), OPENBLAS_NUM_THREADS: '1',
-    ARIA_USER_DATA_DIR: path.join(base, 'userdata') };
+    ARIA_USER_DATA_DIR: path.join(base, 'userdata'),
+    ARIA_KB_DB: path.join(base, 'data', 'kb.db'), ARIA_LIBRARY_SOURCE: process.env.ARIA_LIBRARY_SOURCE || 'E:\ARIA\knowledge' };
   delete env.ARIA_TEST_BRAIN;
   const app = await electron.launch({ executablePath: EXE, env });
   try {
@@ -27,6 +28,14 @@ test('installed app: launches, disclaimer, one calculation', async () => {
       console.log('ENGINE-LOG ' + lines.join(' | '));
     }
     await page.getByTestId('disclaimer-ok').click();
+    // first run: the installed app has an empty library -> "Import library" step must load the documents (PH > 0)
+    await expect(page.getByTestId('import-modal')).toBeVisible({ timeout: 60000 });
+    await page.getByTestId('import-go').click();
+    await expect(page.getByTestId('import-progress')).toContainText('Done:', { timeout: 20 * 60 * 1000 });
+    const ph = /PH (\d+)/.exec(await page.getByTestId('import-progress').innerText());
+    console.log('PH-DOCS ' + (ph && ph[1]));
+    expect(Number(ph && ph[1])).toBeGreaterThan(0);
+    await expect(page.getByTestId('import-modal')).toBeHidden({ timeout: 30000 });
     await page.getByTestId('nav-calc').click();
     await page.getByTestId('tab-concrete_volume').click();
     await page.getByTestId('calc-run').click();

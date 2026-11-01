@@ -1,4 +1,30 @@
-# ARIA Stage 1 — Test Report (version 1.0.4, Stage 1 frozen)
+# ARIA — Test Report (version 1.1.0 first; older reports below)
+
+## Version 1.1.0 — Stage 1 Final (1 November 2026)
+
+| Test group | Result |
+|---|---|
+| Python tests (engine + brain) | **624 pass, 0 fail** |
+| Golden house tests GH-01 (PH, given) and GH-02 to GH-12 (all six countries, 1- and 2-storey, hand-checked) | **all pass exactly** |
+| Experience tests, mocked brain, all six countries, level 1 and level 2 | **all pass** |
+| Planted mistakes (10x quantity, missing scope item, typing mistakes like a 40 m footing) | **caught** |
+| Lessons end to end (saved, applied next time, bad lessons refused) | **pass** |
+| Desktop end-to-end tests (Playwright, real app + real engine) | **22 pass, 0 fail, 2 skipped** (the 2 skipped need a setting: installed app, portfolio screenshots) |
+| Packaged app test (`win-unpacked` build of 1.1.0): start, first-run "Import library", calculation | **pass** (engine ready in 1 s, PH documents after import: 3, 3.780 m³) |
+| Live check with Ollama (llama3.1 8B and qwen3.5 4B), 12 experience scenarios | **12 / 12 pass for both** (`docs/live_experience_check.json`) |
+| Live Claude API test | **not run** — no API key (see BLOCKERS.md) |
+
+What was tested in the app: house form, edit one assumption, "Use these assumptions", export Excel and check cells,
+chat flow, switch country and units, library count per country, lessons list, first-run import.
+Screenshots: `docs/screenshots/e2e/` (16–20) and `docs/screenshots/13–16`.
+
+**Installer test — limit.** `ARIA-Setup-1.1.0.exe` was built. A silent install on this PC does not work, because
+an older all-users ARIA 1.0.4 is installed in `E:\Apps\ARIA`; the new installer asks for administrator rights
+(exit code 1223) and an old 1.0.4 installer hangs the same way. That install is yours and was not touched. So the
+install and uninstall steps were NOT run for 1.1.0. The same app and engine were tested from the packaged
+`win-unpacked` folder instead. To finish this test: uninstall the old ARIA (Settings > Apps), then run
+`scripts\install_test.ps1 -Runs 1 -Setup E:\ARIApp\dist\ARIA-Setup-1.1.0.exe`.
+
 
 Date: 30 October 2026. All tests were run on the build PC (Windows 11, Python 3.14, Node 26, Electron 37).
 
