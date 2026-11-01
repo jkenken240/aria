@@ -81,6 +81,15 @@ def test_level2_two_storey_in_every_country(make_agent, cc):
         assert w not in r, (cc, w)
     est = b["cards"][0]["result"]
     assert est["template"] if "template" in est else est["title"].find("Two-storey") > 0
+    # per-country words: the 2-storey answer must use THIS country's way of building (stairs and upper floor)
+    for word in c["level2_words"]:
+        assert word in r, (cc, word)
+    assert c["currency"] in r and c["tax"] in r, cc
+    assert any(x.lower() in r.lower() for x in c["system_words"]), cc
+    others = {w for k, v in EXP["countries"].items() if k != cc for w in v["level2_words"]} - set(c["level2_words"])
+    assert not [w for w in others if w in r], (cc, "words from another country's system")
+    if cc == "US":
+        assert "ft2" in r
 
 
 def test_missing_roof_type_assumes_gable(make_agent):
@@ -336,3 +345,21 @@ def test_followups_get_plain_words(make_agent):
 def test_absurd_bedrooms_named(make_agent):
     (a,) = run(make_agent(), "Estimate a 7x7 m bungalow, 500 bedrooms, PH")
     assert "500 bedrooms" in a["reply"]
+
+
+# ---- B5: area-only input
+@pytest.mark.parametrize("msg,cc,area,sq", [("Estimate a 40 m2 house in Italy", "IT", 40.0, 6.325),
+                                            ("1 bedroom house, 40 sqm, PH", "PH", 40.0, 6.325),
+                                            ("Estimate a 400 sq ft house, US", "US", 400.0, 20.0)])
+def test_area_only_assumes_square_footprint_and_says_so(make_agent, msg, cc, area, sq):
+    (a,) = run(make_agent(), msg)
+    assert a["cards"] and a["cards"][0]["type"] == "house_assumptions"
+    r = a["cards"][0]["result"]["assumptions"]
+    assert r["country"] == cc and r["length"] == sq and r["width"] == sq
+    assert "Only the floor area" in a["reply"] and "square footprint" in a["reply"]
+    assert "?" not in a["reply"].split("Check the assumptions card")[0]
+
+
+def test_huge_area_is_refused_in_plain_words(make_agent):
+    (a,) = run(make_agent(), "Estimate a 100000 sqm house in PH")
+    assert "typical limit" in a["reply"] and not a["cards"]

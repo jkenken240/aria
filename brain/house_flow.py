@@ -45,7 +45,7 @@ def _unit(u: str | None) -> str:
 
 def is_project_request(text: str) -> bool:
     """A whole-house estimate ("Estimate a 7x7 m bungalow ..."), not a single calculation."""
-    return bool(HOUSE_WORDS.search(text) and (ESTIMATE_WORDS.search(text) or SIZE.search(text)))
+    return bool(HOUSE_WORDS.search(text) and (ESTIMATE_WORDS.search(text) or SIZE.search(text) or AREA.search(text)))
 
 
 STOREY_N = re.compile(r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)"
@@ -81,6 +81,10 @@ NEG_SIZE = re.compile(r"(?<![\w.])[-−]\s*\d+(?:\.\d+)?\s*" + LEN_UNITS + r"?\s
                       r"\d\s*" + LEN_UNITS + r"?\s*(?:x|×|by|\*)\s*[-−]\s*\d", re.I)
 
 
+AREA = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)\s*(m2|m²|sq\.? ?m|sqm|square met(?:er|re)s?|"
+                  r"ft2|ft²|sq\.? ?ft|sqft|square f(?:ee|oo)t)\b", re.I)
+
+
 def has_negative_size(text: str) -> bool:
     return bool(NEG_SIZE.search(text))
 
@@ -99,6 +103,10 @@ def extract(text: str) -> dict:
     elif m and HOUSE_WORDS.search(t):
         # "7x7 bungalow" without a unit: metres are not assumed silently -> ask (see missing())
         f["_size_no_unit"] = [a, b]
+    if not m:
+        ar = AREA.search(t)
+        if ar and HOUSE_WORDS.search(t):
+            f["area"] = f"{ar.group(1)} " + ("ft2" if "f" in ar.group(2).lower() else "m2")
     h = (re.search(r"(\d+(?:\.\d+)?)\s*" + LEN_UNITS + r"\s*(?:floor[- ]to[- ]ceiling\s*)?(?:height|high|tall|ceiling|ceiling height|clear height)\b", t, re.I)
          or re.search(r"\b(?:height|ceiling height|floor[- ]to[- ]ceiling|ceiling)\s*(?:of|is|=|:)?\s*(\d+(?:\.\d+)?)\s*" + LEN_UNITS, t, re.I))
     if h:
@@ -344,7 +352,7 @@ def missing(f: dict) -> list[str]:
     need = []
     if not f.get("country"):
         need.append("country")
-    if not f.get("length") or not f.get("width"):
+    if (not f.get("length") or not f.get("width")) and not f.get("area"):
         need.append("size_unit" if f.get("_size_no_unit") else "size")
     return need
 

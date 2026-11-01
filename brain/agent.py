@@ -205,7 +205,7 @@ class Agent:
                 return self._save_lesson(s, ctx, text, *les)
         rx0 = house_flow.extract(text)
         new_house = house_flow.is_project_request(text) and bool(
-            rx0.get("length") or rx0.get("_size_no_unit") or house_flow.has_negative_size(text))
+            rx0.get("length") or rx0.get("area") or rx0.get("_size_no_unit") or house_flow.has_negative_size(text))
         other_path = guard.is_code_question(text) or guard.is_calc_request(text)
         if (s.house_pending or s.house_last) and new_house:
             s.house_pending, s.house_last, s.house_waiting = None, None, False

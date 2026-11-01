@@ -133,3 +133,7 @@ limits:
   wall_length: 2000
   door: 6
   tile_height: 5
+
+# When only a floor AREA is given (for example "40 m2 house"), the footprint is worked out from this
+# length-to-width ratio (1.0 = square). TYPICAL, editable. The assumption is shown to the user.
+footprint_length_to_width: 1.0

@@ -1,33 +1,174 @@
 {
- "_note": "Experience tests (behavior). Run with a mocked brain in brain/tests/test_experience.py and live with the local models in scripts/live_experience_check.py. 'confirm' is the user's second message (pricing only after confirmation).",
- "countries": {
-  "PH": {"name": "Philippines", "currency": "PHP", "tax": "VAT", "area": "m2", "system_words": ["RC frame", "CHB"]},
-  "AU": {"name": "Australia", "currency": "AUD", "tax": "GST", "area": "m2", "system_words": ["brick veneer", "raft"]},
-  "CA": {"name": "Canada", "currency": "CAD", "tax": "HST", "area": "m2", "system_words": ["Wood frame", "basement"]},
-  "US": {"name": "the United States", "currency": "USD", "tax": "Sales tax", "area": "ft2", "system_words": ["Wood frame", "slab"]},
-  "AE": {"name": "the UAE", "currency": "AED", "tax": "VAT", "area": "m2", "system_words": ["RC frame", "block", "flat RC roof"]},
-  "IT": {"name": "Italy", "currency": "EUR", "tax": "IVA", "area": "m2", "system_words": ["RC frame", "clay block"]}
- },
- "level_1": {
-  "id": "EXP-L1",
-  "message": "Estimate a 7x7 m bungalow, 3 m height, premium, fully furnished, {name}, include workers and professional fees",
-  "confirm": "use these assumptions",
-  "must_have_phases": ["Permits and plans", "Mobilization", "Site preparation", "Structure", "Roofing", "MEPF rough-in", "Finishes", "Doors, windows and fixtures", "Furnishing", "Clean-up and turnover"],
-  "must_include": ["What I assumed", "labor", "permits and professional fees", "PROJECT TOTAL", "Workers and time", "Code checks", "Risks", "SAMPLE"],
-  "must_not": ["length and width", "What are the floor", "{\"", "error:", "Traceback", "unit_convert"]
- },
- "level_2": {
-  "id": "EXP-L2",
-  "message": "Estimate a two-storey house 8 x 10 m, standard finish, {name}",
-  "confirm": "yes",
-  "must_include_any": ["Stairs", "stairs"],
-  "must_include_one_of": [["Suspended", "suspended", "slab", "Floor framing", "floor framing", "Upper floor framing"]],
-  "must_not": ["What are the floor", "{\"", "error:", "Traceback"]
- },
- "special": [
-  {"id": "EXP-ROOF", "message": "Estimate a 7x7 m bungalow in the Philippines", "expect": "Roof type not given: assumed gable"},
-  {"id": "EXP-ASK-SIZE", "message": "Estimate a premium bungalow in the Philippines", "expect_ask": "floor length and width", "then": "7 by 8 m"},
-  {"id": "EXP-ASK-COUNTRY", "message": "Estimate a 7x7 m bungalow, premium", "expect_ask": "Which country", "then": "PH"},
-  {"id": "EXP-LATER", "message": "Estimate a duplex 8 x 12 m in PH", "expect": "levels 1 and 2 of 6"}
- ]
+  "_note": "Experience tests (behavior). Run with a mocked brain in brain/tests/test_experience.py and live with the local models in scripts/live_experience_check.py. 'confirm' is the user's second message (pricing only after confirmation).",
+  "countries": {
+    "PH": {
+      "name": "Philippines",
+      "currency": "PHP",
+      "tax": "VAT",
+      "area": "m2",
+      "system_words": [
+        "RC frame",
+        "CHB"
+      ],
+      "level2_words": [
+        "Suspended floor slab",
+        "RC stairs"
+      ]
+    },
+    "AU": {
+      "name": "Australia",
+      "currency": "AUD",
+      "tax": "GST",
+      "area": "m2",
+      "system_words": [
+        "brick veneer",
+        "raft"
+      ],
+      "level2_words": [
+        "Upper floor framing",
+        "Timber stairs"
+      ]
+    },
+    "CA": {
+      "name": "Canada",
+      "currency": "CAD",
+      "tax": "HST",
+      "area": "m2",
+      "system_words": [
+        "Wood frame",
+        "basement"
+      ],
+      "level2_words": [
+        "Floor framing over basement",
+        "Wood stairs"
+      ]
+    },
+    "US": {
+      "name": "the United States",
+      "currency": "USD",
+      "tax": "Sales tax",
+      "area": "ft2",
+      "system_words": [
+        "Wood frame",
+        "slab"
+      ],
+      "level2_words": [
+        "I-joists",
+        "Wood stairs"
+      ]
+    },
+    "AE": {
+      "name": "the UAE",
+      "currency": "AED",
+      "tax": "VAT",
+      "area": "m2",
+      "system_words": [
+        "RC frame",
+        "block",
+        "flat RC roof"
+      ],
+      "level2_words": [
+        "Flat RC roof slab",
+        "RC stairs"
+      ]
+    },
+    "IT": {
+      "name": "Italy",
+      "currency": "EUR",
+      "tax": "IVA",
+      "area": "m2",
+      "system_words": [
+        "RC frame",
+        "clay block"
+      ],
+      "level2_words": [
+        "latero-cemento",
+        "RC stairs"
+      ]
+    }
+  },
+  "level_1": {
+    "id": "EXP-L1",
+    "message": "Estimate a 7x7 m bungalow, 3 m height, premium, fully furnished, {name}, include workers and professional fees",
+    "confirm": "use these assumptions",
+    "must_have_phases": [
+      "Permits and plans",
+      "Mobilization",
+      "Site preparation",
+      "Structure",
+      "Roofing",
+      "MEPF rough-in",
+      "Finishes",
+      "Doors, windows and fixtures",
+      "Furnishing",
+      "Clean-up and turnover"
+    ],
+    "must_include": [
+      "What I assumed",
+      "labor",
+      "permits and professional fees",
+      "PROJECT TOTAL",
+      "Workers and time",
+      "Code checks",
+      "Risks",
+      "SAMPLE"
+    ],
+    "must_not": [
+      "length and width",
+      "What are the floor",
+      "{\"",
+      "error:",
+      "Traceback",
+      "unit_convert"
+    ]
+  },
+  "level_2": {
+    "id": "EXP-L2",
+    "message": "Estimate a two-storey house 8 x 10 m, standard finish, {name}",
+    "confirm": "yes",
+    "must_include_any": [
+      "Stairs",
+      "stairs"
+    ],
+    "must_include_one_of": [
+      [
+        "Suspended",
+        "suspended",
+        "slab",
+        "Floor framing",
+        "floor framing",
+        "Upper floor framing"
+      ]
+    ],
+    "must_not": [
+      "What are the floor",
+      "{\"",
+      "error:",
+      "Traceback"
+    ]
+  },
+  "special": [
+    {
+      "id": "EXP-ROOF",
+      "message": "Estimate a 7x7 m bungalow in the Philippines",
+      "expect": "Roof type not given: assumed gable"
+    },
+    {
+      "id": "EXP-ASK-SIZE",
+      "message": "Estimate a premium bungalow in the Philippines",
+      "expect_ask": "floor length and width",
+      "then": "7 by 8 m"
+    },
+    {
+      "id": "EXP-ASK-COUNTRY",
+      "message": "Estimate a 7x7 m bungalow, premium",
+      "expect_ask": "Which country",
+      "then": "PH"
+    },
+    {
+      "id": "EXP-LATER",
+      "message": "Estimate a duplex 8 x 12 m in PH",
+      "expect": "levels 1 and 2 of 6"
+    }
+  ]
 }

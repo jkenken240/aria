@@ -633,3 +633,28 @@ def test_level_not_proven_warning(tmp_env, monkeypatch):
     assert "not yet proven" in w and "PH" in w
     ok = est({"storeys": 1})
     assert ok["experience"]["warning"] == ""
+
+
+def test_doors_line_shows_count_and_price_per_door(tmp_env):
+    r = est()
+    ln = next(x for x in r["boq"] if x["code"] == "doors")
+    assert ln["door_count"] >= 1 and ln["price_per_door"] > 0
+    text = json.dumps(r["scope"])
+    assert f"{ln['door_count']} doors" in text and "per door" in text and r["values"]["currency"] in text
+
+
+def test_area_only_makes_square_footprint_and_says_so(tmp_env):
+    a = assumptions({"country": "PH", "area": "40 m2"})
+    assert a["assumptions"]["length"] == 6.325 == a["assumptions"]["width"]
+    assert any("Only the floor area" in d for d in a["defaults_used"])
+    us = assumptions({"country": "US", "area": "400 sq ft"})
+    assert us["assumptions"]["length"] == 20.0
+    sqm = assumptions({"country": "US", "area": "40 m2"})
+    assert any("40 m2 = 430.556 ft2" in c for c in sqm["conversions"])
+    with _pt.raises(ARIAError, match="typical limit"):
+        assumptions({"country": "PH", "area": "100000 m2"})
+    with _pt.raises(ARIAError):
+        assumptions({"country": "PH", "area": "0 m2"})
+    # given length and width win over an area
+    b = assumptions({"country": "PH", "area": "40 m2", "length": "7 m", "width": "8 m"})
+    assert b["assumptions"]["length"] == 7.0

@@ -13,6 +13,7 @@ Only the floor size (length and width) and the country have no default.
 from __future__ import annotations
 
 import math
+import re
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 
 from ..calcs.common import ARIAError, fmt, r3
@@ -30,7 +31,7 @@ AREA_UNIT = {"metric": "m2", "imperial": "ft2"}
 VOL_UNIT = {"metric": "m3", "imperial": "yd3"}
 TOP_FACTS = ("country", "units", "storeys", "building_type", "system", "finish", "furnished", "length", "width",
              "height", "bedrooms", "toilets", "kitchen", "roof_type", "slope_deg", "overhang", "roofing",
-             "sewer_available", "foundation", "name")
+             "sewer_available", "foundation", "name", "area")
 
 
 def D(x) -> Decimal:
@@ -174,6 +175,34 @@ class Builder:
                              "tag": LABEL if src == "typical" else ""})
         return val
 
+    def _footprint_from_area(self, common, units, lu, au):
+        raw = self.fact("area")
+        if isinstance(raw, dict):
+            val, un = raw.get("value"), raw.get("unit")
+        else:
+            m = re.match(r"^\s*([0-9][0-9,]*(?:[.][0-9]+)?)\s*(.*)$", str(raw))
+            if not m:
+                raise ARIAError("area must be a number with a unit, e.g. '40 m2'")
+            val, un = m.group(1).replace(",", ""), m.group(2).strip()
+        a = _num(val, "area")
+        un = norm_unit(un or au)
+        a_t = r3(convert_value(a, un, au)) if un != au else a
+        if un != au:
+            self.conversions.append(f"area: {fmt(a)} {un} = {fmt(a_t)} {au}")
+        lim = float((common.get("limits") or {}).get("length", 100)) ** 2
+        lim_t = lim if au == "m2" else lim * 10.763910417
+        if a_t > lim_t:
+            raise ARIAError(f"area = {fmt(a_t)} {au} is more than the typical limit for one house "
+                            f"({fmt(r3(lim_t))} {au}); check for a typing mistake")
+        ratio = float(common.get("footprint_length_to_width", 1.0))
+        L = r3(math.sqrt(a_t * ratio))
+        W = r3(L / ratio)
+        self.facts["length"], self.facts["width"] = f"{L} {lu}", f"{W} {lu}"
+        how = "square" if ratio == 1.0 else f"length : width = {fmt(ratio)} : 1"
+        self.defaults_used.append(
+            f"Only the floor area ({fmt(a_t)} {au}) was given: assumed a {how} footprint of {fmt(L)} x {fmt(W)} {lu} "
+            "(read as the area of one floor). Change the length and width if the house is different.")
+
     @staticmethod
     def _max(v, limit, name, what):
         if v > limit:
@@ -244,7 +273,11 @@ class Builder:
                              "note": f"{pb['name']} default: {pb['units']}", "typical": not self.fact("units"),
                              "tag": "" if self.fact("units") else LABEL})
 
-        # ---- size (no default: must be given)
+        # ---- size (no default: must be given). Area only -> footprint from the playbook ratio, stated.
+        if (self.fact("area") is not None and self.fact("length") is None and self.fact("width") is None
+                and "length" not in self.over and "width" not in self.over):
+            self._footprint_from_area(common, units, lu, au)
+        # ---- size
         missing = [k for k in ("length", "width") if self.fact(k) is None and k not in self.over]
         if missing:
             raise ARIAError("missing floor " + " and ".join(missing) + " (with units); a house estimate needs "

@@ -381,7 +381,9 @@ def _scope(boq, ff, a, tot, names, template, cur="") -> list[dict]:
     rows["mobilization"].append(f"In General requirements ({fmt(a['markups']['general_requirements_pct'])}% = "
                                 f"{cur} {fmt(float(tot['general_requirements']), 2)})")
     for ln in boq["lines"]:
-        rows[ln["phase"]].append(ln["desc"])
+        rows[ln["phase"]].append(ln["desc"] + (
+            f" ({ln['door_count']} doors, about {cur} {fmt(ln['price_per_door'], 2)} per door)"
+            if ln.get("price_per_door") is not None else ""))
     rows["furnishing"].append(f"Furniture: {cur} {fmt(float(ff['furniture']), 2)} ({a.get('furnished', 'none')})")
     rows["turnover"].append("Clean-up, punch list and turnover (in General requirements)")
     return [{"phase": p, "name": names[p], "items": rows[p]} for p in names if rows[p]]

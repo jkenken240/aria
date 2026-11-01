@@ -196,6 +196,10 @@ def price_boq(a: dict, q, pb: dict, prices: dict, extra_items: list | None = Non
                 "qty": float(qty), "unit": punit, "qty_formula": qformula, "conversion": conv,
                 "unit_price": float(price), "amount": float(amount), "_amount": amount,
                 "labor": lab, "added_by": item.get("added_by", "")}
+        if basis == "lot_per_door" and q.get("doors_count"):
+            ref_d = D(pb["rules"].get("lot_reference_doors", 1))
+            line["door_count"] = int(q.get("doors_count"))
+            line["price_per_door"] = float(money(price / ref_d))  # one lot is priced for ref_d doors
         lab_amt = lab["_amount"] if lab else Decimal("0.00")
         line["labor_amount"] = float(lab_amt)
         line["materials_amount"] = float(amount - lab_amt)
